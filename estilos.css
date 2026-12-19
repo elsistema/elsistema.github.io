@@ -235,6 +235,79 @@ input[type="checkbox"] {
   border-color: var(--acento);
 }
 
+/* ----- Paso 7: récords, jefes y expediente ----- */
+.modo {
+  color: #fbbf24;
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.falta {
+  display: block;
+  font-size: 12px;
+  color: var(--suave);
+}
+
+.boton-mini {
+  width: auto;
+  padding: 2px 8px;
+  margin: 0 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.jefe {
+  font-size: 20px;
+  font-weight: bold;
+  color: #f87171;
+  margin: 8px 0;
+}
+
+.barra.vida div {
+  background: #f87171;
+}
+
+.victoria {
+  color: #4ade80;
+  font-size: 22px;
+  font-weight: bold;
+  margin: 12px 0;
+}
+
+.derrota {
+  color: #f87171;
+  font-size: 22px;
+  font-weight: bold;
+  margin: 12px 0;
+}
+
+.mejora {
+  color: #4ade80;
+}
+
+.empeora {
+  color: #f87171;
+}
+
+.fila-stat .mejora {
+  color: #4ade80;
+}
+
+.fila-stat .empeora {
+  color: #f87171;
+}
+
+.fila-stat .falta {
+  color: var(--suave);
+}
+
+#expedienteGrafica svg {
+  width: 100%;
+  height: auto;
+  margin-bottom: 16px;
+}
+
 .oculto {
   display: none;
 }

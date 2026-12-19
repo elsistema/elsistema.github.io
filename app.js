@@ -82,7 +82,10 @@ function factorEdad(edad) {
   return 1.26;
 }
 
-// Misión diaria según el rango: [flexiones, sentadillas, plancha (min), movilidad (min)]
+// =====================================================
+// MISIÓN DIARIA
+// =====================================================
+// Cantidades base según el rango: [empuje (reps), pierna (reps), core (min), movilidad (min)]
 const MISIONES = [
   [20, 30, 1, 10],    // Iniciado / Hierro
   [25, 40, 1, 10],    // Bronce
@@ -94,12 +97,95 @@ const MISIONES = [
   [100, 120, 4, 15]   // Maestro
 ];
 
-// Puntos de Liga (PL)
+// Ejercicios que van rotando cada día.
+// base: qué cantidad usa (0 empuje, 1 pierna, 2 core, 3 movilidad) · f: multiplicador
+const EJERCICIOS = {
+  empuje: [
+    { nombre: "flexiones", base: 0, f: 1 },
+    { nombre: "flexiones de tríceps (manos juntas)", base: 0, f: 0.6 },
+    { nombre: "flexiones en pica", base: 0, f: 0.5 },
+    { nombre: "flexiones abiertas", base: 0, f: 0.9 },
+    { nombre: "flexiones de bíceps (manos hacia atrás)", base: 0, f: 0.4 }
+  ],
+  pierna: [
+    { nombre: "sentadillas", base: 1, f: 1 },
+    { nombre: "zancadas (total de las dos piernas)", base: 1, f: 0.8 },
+    { nombre: "hip thrust en el suelo", base: 1, f: 1 },
+    { nombre: "sentadillas sumo", base: 1, f: 1 },
+    { nombre: "sentadillas búlgaras por pierna (pie atrás en una silla)", base: 1, f: 0.25 }
+  ],
+  core: [
+    { nombre: "de plancha", base: 2, f: 1 },
+    { nombre: "de hollow hold (barquito)", base: 2, f: 0.5 },
+    { nombre: "de plancha lateral por lado", base: 2, f: 0.5 },
+    { nombre: "de superman (tumbado boca abajo)", base: 2, f: 0.75 }
+  ],
+  movilidad: [
+    { nombre: "de movilidad de cadera e isquios", base: 3, f: 1 },
+    { nombre: "de movilidad de hombros y espalda", base: 3, f: 1 },
+    { nombre: "de movilidad de tobillos y cadera", base: 3, f: 1 },
+    { nombre: "de estiramientos de cuerpo completo", base: 3, f: 1 }
+  ]
+};
+
+// Tarea extra según tu punto débil (el stat más bajo)
+const EXTRAS = {
+  fuerza: [
+    { nombre: "zancadas por pierna", base: 1, f: 0.35 },
+    { nombre: "sentadillas búlgaras por pierna", base: 1, f: 0.25 },
+    { nombre: "hip thrust a una pierna, por pierna", base: 1, f: 0.25 }
+  ],
+  control: [
+    { nombre: "de hollow hold (barquito)", base: 2, f: 0.5 },
+    { nombre: "flexiones en pica", base: 0, f: 0.4 },
+    { nombre: "toques de hombro en plancha", base: 0, f: 0.8 }
+  ],
+  resistencia: [
+    { nombre: "burpees", base: 0, f: 0.75 },
+    { nombre: "mountain climbers", base: 1, f: 1 },
+    { nombre: "jumping jacks", base: 1, f: 1.5 }
+  ],
+  potencia: [
+    { nombre: "sentadillas con salto", base: 1, f: 0.35 },
+    { nombre: "saltos de rana", base: 1, f: 0.2 },
+    { nombre: "zancadas con salto (total)", base: 1, f: 0.3 }
+  ],
+  movilidad: [
+    { nombre: "extra de estiramientos de isquios", base: 3, f: 1 },
+    { nombre: "extra de movilidad de hombros", base: 3, f: 1 }
+  ]
+};
+
+// =====================================================
+// JEFES (exámenes de ascenso): uno por cada salto de rango
+// armadura: puntos extra que hay que superar (más alto = más difícil)
+// =====================================================
+const JEFES = [
+  { nombre: "Soldado Ryan", armadura: 0 },        // Hierro → Bronce
+  { nombre: "Cabo Miller", armadura: 5 },         // Bronce → Plata
+  { nombre: "Sargento Walker", armadura: 10 },    // Plata → Oro
+  { nombre: "Teniente Jackson", armadura: 15 },   // Oro → Platino
+  { nombre: "Capitán Hayes", armadura: 20 },      // Platino → Esmeralda
+  { nombre: "Comandante Brooks", armadura: 25 },  // Esmeralda → Diamante
+  { nombre: "Coronel Graves", armadura: 35 }      // Diamante → Maestro
+];
+
+// =====================================================
+// PUNTOS DE LIGA (PL) Y REGLAS
+// =====================================================
 const PL_MISION = 5;
 const PL_ENTRENO = 20;
+const PL_RECORD = 10;
+const PL_VICTORIA = 30;
+const PL_REEVALUACION = 30;
 const PL_PENALIZACION = 10;
 const PL_CASTIGO_DURO = 100;
 const PL_DECAIMIENTO = 5;
+const PL_PARA_EXAMEN = 100;     // PL ganados en el mes para poder hacer un examen
+const MEJORA_RECORD = 0.10;     // 10 % de mejora para dar PL
+const MEJORA_CAJON = 3;         // en el cajón: 3 cm
+const DIAS_TRAS_DERROTA = 14;
+const DIAS_REEVALUACION = 56;   // 8 semanas
 const MAX_PENALIZACIONES = 7;
 const DIAS_SIN_ENTRENO = 10;
 const RACHA_PERDON = 14;
@@ -118,7 +204,7 @@ function guardar() {
   localStorage.setItem(CLAVE, JSON.stringify(datos));
 }
 
-// Añade los datos nuevos del Paso 6 si todavía no existen
+// Añade los datos nuevos si todavía no existen (así no se pierde nada al actualizar)
 function completarDatos() {
   if (datos.pl === undefined) datos.pl = 0;
   if (datos.reserva === undefined) datos.reserva = 0;
@@ -131,6 +217,24 @@ function completarDatos() {
   if (datos.dias === undefined) datos.dias = {};
   if (datos.ultimoDiaRevisado === undefined) datos.ultimoDiaRevisado = hoy();
   if (datos.ultimoEntreno === undefined) datos.ultimoEntreno = hoy();
+  // Paso 7
+  if (datos.historial === undefined) datos.historial = {};
+  if (datos.premio === undefined) datos.premio = {};
+  if (datos.techo === undefined) datos.techo = {};
+  if (datos.derrotas === undefined) datos.derrotas = {};
+  if (datos.plMes === undefined) datos.plMes = {};
+  if (datos.evolucion === undefined) datos.evolucion = [];
+  if (datos.reevaluacion === undefined) datos.reevaluacion = null;
+  if (datos.diaUno === undefined) datos.diaUno = null;
+
+  // Las marcas antiguas (de antes del Paso 7) pasan al historial con la fecha de hoy
+  for (const prueba of PRUEBAS) {
+    const marca = datos.marcas[prueba.id];
+    if (marca !== undefined && datos.historial[prueba.id] === undefined) {
+      datos.historial[prueba.id] = [{ fecha: hoy(), marca: marca, origen: "despertar" }];
+      datos.premio[prueba.id] = valorComparable(prueba, marca);
+    }
+  }
 }
 
 // =====================================================
@@ -163,6 +267,10 @@ function diasEntre(desde, hasta) {
 
 function fechaBonita(texto) {
   return leerFecha(texto).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+}
+
+function fechaCorta(texto) {
+  return leerFecha(texto).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
 }
 
 function esDescanso(texto) {
@@ -211,14 +319,23 @@ function maximoEstimado(kg, reps) {
   return kg * (1 + reps / 30);
 }
 
-// Puntos de una prueba (o null si está pendiente)
-function puntosPrueba(prueba) {
-  const marca = datos.marcas[prueba.id];
-  if (marca === undefined) return null;
+// Un número para comparar marcas: el máximo estimado en las de peso, la marca en las demás
+function valorComparable(prueba, marca) {
+  if (prueba.tipo === "peso") return maximoEstimado(marca.kg, marca.reps);
+  return marca;
+}
 
+// ¿La marca nueva es mejor que la vieja?
+function esMejor(prueba, nueva, vieja) {
+  if (prueba.tipo === "menos") return nueva < vieja;
+  return nueva > vieja;
+}
+
+// Puntos de una marca concreta (sin techo)
+function puntosDeMarca(prueba, marca, peso) {
   let valor = marca;
   if (prueba.tipo === "peso") {
-    valor = maximoEstimado(marca.kg, marca.reps) / datos.perfil.peso;
+    valor = maximoEstimado(marca.kg, marca.reps) / peso;
   }
   if (prueba.edad) {
     valor = valor * factorEdad(datos.perfil.edad);
@@ -230,14 +347,51 @@ function puntosPrueba(prueba) {
   return calcularPuntos(valor, prueba.marcas);
 }
 
-// Texto de la marca para enseñarla en pantalla
-function textoMarca(prueba) {
+// Puntos de una prueba con tu marca actual (o null si está pendiente)
+function puntosPrueba(prueba) {
   const marca = datos.marcas[prueba.id];
+  if (marca === undefined) return null;
+  return puntosDeMarca(prueba, marca, datos.perfil.peso);
+}
+
+// Texto de una marca para enseñarla en pantalla
+function textoDe(prueba, marca) {
   if (prueba.tipo === "peso") {
     const maximo = Math.round(maximoEstimado(marca.kg, marca.reps));
     return marca.kg + " kg × " + marca.reps + " (máx. ≈ " + maximo + " kg)";
   }
   return marca + " " + prueba.unidad;
+}
+
+function textoMarca(prueba) {
+  return textoDe(prueba, datos.marcas[prueba.id]);
+}
+
+// ¿Qué marca necesitas para la siguiente división?
+function textoObjetivo(prueba) {
+  const puntos = puntosPrueba(prueba);
+  if (puntos >= 700) return "Has llegado a Maestro";
+  const objetivo = puntos + 25;
+  const rango = Math.floor(objetivo / 100);
+  const division = Math.floor((objetivo % 100) / 25);
+  const m = prueba.marcas;
+  let necesario = rango >= 7 ? m[7] : m[rango] + (m[rango + 1] - m[rango]) * division / 4;
+
+  if (prueba.edad) {
+    necesario = necesario / factorEdad(datos.perfil.edad);
+  }
+
+  let texto;
+  if (prueba.tipo === "peso") {
+    texto = "máx. ≈ " + Math.ceil(necesario * datos.perfil.peso) + " kg";
+  } else if (prueba.tipo === "menos") {
+    texto = Math.floor(necesario) + " " + prueba.unidad;
+  } else if (prueba.unidad === "reps" || prueba.unidad === "m") {
+    texto = Math.ceil(necesario) + " " + prueba.unidad;
+  } else {
+    texto = Math.ceil(necesario) + " " + prueba.unidad;
+  }
+  return "Siguiente: " + texto + " → " + nombreRango(objetivo);
 }
 
 // Busca la primera prueba pendiente a partir de una posición (-1 si no hay)
@@ -262,17 +416,32 @@ function estaDespertado() {
   return pruebasCompletadas() === PRUEBAS.length;
 }
 
-// Media de las pruebas de un stat
-function puntosStat(stat) {
+// Media REAL de las pruebas de un stat (sin techo)
+function puntosStatReales(stat, marcas, peso) {
   let suma = 0;
   let cantidad = 0;
   for (const prueba of PRUEBAS) {
     if (prueba.stat === stat) {
-      suma += puntosPrueba(prueba);
+      suma += puntosDeMarca(prueba, marcas[prueba.id], peso);
       cantidad++;
     }
   }
   return suma / cantidad;
+}
+
+// Puntos de un stat CON techo: sin vencer al jefe no pasas de la división I
+function puntosStat(stat) {
+  const reales = puntosStatReales(stat, datos.marcas, datos.perfil.peso);
+  const techo = datos.techo[stat];
+  if (techo === undefined) return reales;
+  return Math.min(reales, techo * 100 + 75);
+}
+
+// ¿Este stat ha chocado contra el techo?
+function estaBloqueado(stat) {
+  const techo = datos.techo[stat];
+  if (techo === undefined || techo >= 7) return false;
+  return puntosStatReales(stat, datos.marcas, datos.perfil.peso) >= (techo + 1) * 100;
 }
 
 // Rango global: media de los 5 stats
@@ -283,6 +452,37 @@ function puntosGlobal() {
     suma += puntosStat(stat);
   }
   return suma / nombresStats.length;
+}
+
+// Stat más bajo (tu punto débil)
+function puntoDebil() {
+  let peor = null;
+  for (const stat of Object.keys(STATS)) {
+    if (peor === null || puntosStat(stat) < puntosStat(peor)) {
+      peor = stat;
+    }
+  }
+  return peor;
+}
+
+// Apunta el rango global de hoy para la gráfica
+function apuntarEvolucion() {
+  if (!estaDespertado()) return;
+  const puntos = puntosGlobal();
+  const ultimo = datos.evolucion[datos.evolucion.length - 1];
+  if (ultimo !== undefined && ultimo.fecha === hoy()) {
+    ultimo.puntos = puntos;
+  } else if (ultimo === undefined || ultimo.puntos !== puntos) {
+    // Solo se apunta un punto nuevo si el rango ha cambiado
+    datos.evolucion.push({ fecha: hoy(), puntos: puntos });
+  }
+}
+
+// Guarda una marca en el historial
+function apuntarMarca(prueba, marca, origen) {
+  datos.marcas[prueba.id] = marca;
+  if (datos.historial[prueba.id] === undefined) datos.historial[prueba.id] = [];
+  datos.historial[prueba.id].push({ fecha: hoy(), marca: marca, origen: origen });
 }
 
 // =====================================================
@@ -297,18 +497,17 @@ function sumarPL(cantidad) {
   } else {
     datos.reserva = Math.max(0, datos.reserva + cantidad);
   }
-}
-
-// El registro de hoy (lo crea si no existe)
-function registroDeHoy() {
-  const fecha = hoy();
-  if (datos.dias[fecha] === undefined) {
-    datos.dias[fecha] = { tareas: [false, false, false, false], completada: false, entreno: false };
+  if (cantidad > 0) {
+    const mes = hoy().slice(0, 7);
+    datos.plMes[mes] = (datos.plMes[mes] || 0) + cantidad;
   }
-  return datos.dias[fecha];
 }
 
-// Las 4 tareas de la misión de hoy (dobles si estás en Zona de Castigo)
+function plEsteMes() {
+  return datos.plMes[hoy().slice(0, 7)] || 0;
+}
+
+// Las tareas de la misión de hoy (dobles si estás en Zona de Castigo)
 function misionDeHoy() {
   let nivel = 0;
   if (estaDespertado()) {
@@ -316,18 +515,75 @@ function misionDeHoy() {
   }
   const base = MISIONES[nivel];
   const multiplicador = datos.castigo ? 2 : 1;
-  return [
-    base[0] * multiplicador + " flexiones",
-    base[1] * multiplicador + " sentadillas sin peso",
-    (base[2] * multiplicador).toLocaleString("es-ES") + " min de plancha",
-    base[3] * multiplicador + " min de movilidad"
+  const numeroDia = diasEntre("2026-01-01", hoy()); // cambia cada día
+
+  // Punto débil (si aún no tienes rango, va rotando)
+  const nombresStats = Object.keys(STATS);
+  const debil = estaDespertado() ? puntoDebil() : nombresStats[numeroDia % nombresStats.length];
+
+  const elegidos = [
+    EJERCICIOS.empuje[numeroDia % EJERCICIOS.empuje.length],
+    EJERCICIOS.pierna[(numeroDia + 1) % EJERCICIOS.pierna.length],
+    EJERCICIOS.core[(numeroDia + 2) % EJERCICIOS.core.length],
+    EJERCICIOS.movilidad[(numeroDia + 3) % EJERCICIOS.movilidad.length]
   ];
+
+  // La tarea extra no puede repetir un ejercicio que ya está en la misión
+  const dosPalabras = texto => texto.split(" ").slice(0, 2).join(" ");
+  let extra = numeroDia;
+  while (elegidos.some(e => dosPalabras(e.nombre) === dosPalabras(EXTRAS[debil][extra % EXTRAS[debil].length].nombre))) {
+    extra++;
+  }
+  elegidos.push(EXTRAS[debil][extra % EXTRAS[debil].length]);
+
+  const tareas = [];
+  for (let i = 0; i < elegidos.length; i++) {
+    const ejercicio = elegidos[i];
+    const cantidad = base[ejercicio.base] * ejercicio.f * multiplicador;
+    let texto;
+    if (ejercicio.base === 2) {
+      texto = textoTiempo(cantidad) + " " + ejercicio.nombre;
+    } else if (ejercicio.base === 3) {
+      texto = Math.round(cantidad) + " min " + ejercicio.nombre;
+    } else {
+      texto = Math.max(1, Math.round(cantidad)) + " " + ejercicio.nombre;
+    }
+    if (i === 4) {
+      texto = "⭐ " + texto + " (punto débil: " + STATS[debil] + ")";
+    }
+    tareas.push(texto);
+  }
+  return tareas;
+}
+
+// Minutos → "1 min 30 s"
+function textoTiempo(minutos) {
+  const segundos = Math.round(minutos * 60 / 5) * 5;
+  const min = Math.floor(segundos / 60);
+  const seg = segundos % 60;
+  if (min === 0) return seg + " s";
+  if (seg === 0) return min + " min";
+  return min + " min " + seg + " s";
+}
+
+// El registro de hoy (lo crea si no existe)
+function registroDeHoy() {
+  const fecha = hoy();
+  const numeroTareas = misionDeHoy().length;
+  if (datos.dias[fecha] === undefined) {
+    datos.dias[fecha] = { tareas: [], completada: false, entreno: false };
+  }
+  const registro = datos.dias[fecha];
+  while (registro.tareas.length < numeroTareas) {
+    registro.tareas.push(registro.completada);
+  }
+  return registro;
 }
 
 // Cuando la misión se completa (con las casillas o entrenando)
 function completarMision(registro) {
   registro.completada = true;
-  registro.tareas = [true, true, true, true];
+  registro.tareas = registro.tareas.map(() => true);
   datos.racha++;
   datos.castigo = false;
   if (datos.titulo !== "" && datos.racha >= RACHA_PERDON) {
@@ -380,24 +636,45 @@ function revisarDias() {
   guardar();
 }
 
-// Al completar la Prueba de Despertar, la reserva ❄️ se activa
+// Al completar la Prueba de Despertar: se fija el Día 1, los techos y se activa la reserva ❄️
 function comprobarDespertar() {
-  if (estaDespertado() && datos.reserva > 0) {
+  if (!estaDespertado()) return;
+
+  if (datos.diaUno === null) {
+    datos.diaUno = { fecha: hoy(), marcas: JSON.parse(JSON.stringify(datos.marcas)), peso: datos.perfil.peso };
+    datos.ultimaEvaluacion = hoy();
+  }
+  for (const stat of Object.keys(STATS)) {
+    if (datos.techo[stat] === undefined) {
+      datos.techo[stat] = Math.min(7, Math.floor(puntosStatReales(stat, datos.marcas, datos.perfil.peso) / 100));
+    }
+  }
+  if (datos.reserva > 0) {
     datos.pl += datos.reserva;
     avisos.push("❄️→🔥 ¡Despertar completado! Se activan " + datos.reserva + " PL de reserva.");
     datos.reserva = 0;
-    guardar();
   }
+  apuntarEvolucion();
+  guardar();
+}
+
+// ¿Toca reevaluación? (cada 8 semanas)
+function tocaReevaluacion() {
+  return estaDespertado() && datos.ultimaEvaluacion !== undefined &&
+    diasEntre(datos.ultimaEvaluacion, hoy()) >= DIAS_REEVALUACION;
 }
 
 // =====================================================
 // 4. PANTALLAS
 // =====================================================
+const PANTALLAS = ["pantallaRegistro", "pantallaPrueba", "pantallaCombate", "pantallaEstado", "pantallaExpediente"];
+
 function mostrar(idPantalla) {
-  document.getElementById("pantallaRegistro").classList.add("oculto");
-  document.getElementById("pantallaPrueba").classList.add("oculto");
-  document.getElementById("pantallaEstado").classList.add("oculto");
+  for (const id of PANTALLAS) {
+    document.getElementById(id).classList.add("oculto");
+  }
   document.getElementById(idPantalla).classList.remove("oculto");
+  window.scrollTo(0, 0);
 }
 
 function fila(izquierda, derecha) {
@@ -414,23 +691,45 @@ document.getElementById("formRegistro").addEventListener("submit", function (eve
   };
   completarDatos();
   guardar();
-  document.getElementById("ultimoResultado").textContent = "";
-  abrirPrueba(0);
+  empezarPruebas("despertar", PRUEBAS.map((p, i) => i), primeraPendiente(0));
 });
 
 // ----- Pantalla 2: Pruebas -----
-let indice = 0; // qué prueba estamos haciendo
+// modo: "despertar", "record", "examen" o "reevaluacion"
+let modo = "despertar";
+let lista = [];     // posiciones (en PRUEBAS) de las pruebas de esta tanda
+let paso = 0;       // en qué prueba de la lista estamos
+let statExamen = null;
+let marcasExamen = {};
 
-function abrirPrueba(i) {
-  if (i === -1 || i >= PRUEBAS.length) {
-    mostrarEstado();
+function empezarPruebas(nuevoModo, nuevaLista, empezarEn) {
+  modo = nuevoModo;
+  lista = nuevaLista;
+  document.getElementById("ultimoResultado").textContent = "";
+  abrirPaso(Math.max(0, lista.indexOf(empezarEn)));
+}
+
+function abrirPaso(p) {
+  if (p < 0 || p >= lista.length) {
+    terminarPruebas();
     return;
   }
-  indice = i;
-  const prueba = PRUEBAS[i];
-  const marca = datos.marcas[prueba.id];
+  paso = p;
+  const prueba = PRUEBAS[lista[p]];
+  let marca = datos.marcas[prueba.id];
+  if (modo === "examen") marca = marcasExamen[prueba.id];
+  if (modo === "record") marca = undefined;
 
-  document.getElementById("pruebaContador").textContent = "Prueba " + (i + 1) + " de " + PRUEBAS.length;
+  const titulos = {
+    despertar: "PRUEBA DE DESPERTAR",
+    record: "🏆 NUEVO RÉCORD",
+    examen: "⚔ COMBATE: " + (statExamen ? JEFES[datos.techo[statExamen]].nombre.toUpperCase() : ""),
+    reevaluacion: "🔄 REEVALUACIÓN"
+  };
+  document.getElementById("pruebaModo").textContent = titulos[modo];
+  document.getElementById("pruebaContador").textContent = modo === "record"
+    ? "Marca actual: " + textoMarca(prueba)
+    : "Prueba " + (p + 1) + " de " + lista.length;
   document.getElementById("pruebaStat").textContent = STATS[prueba.stat];
   document.getElementById("pruebaNombre").textContent = prueba.nombre;
   document.getElementById("pruebaInstrucciones").textContent = prueba.instrucciones;
@@ -452,53 +751,264 @@ function abrirPrueba(i) {
     }
   }
 
-  document.getElementById("botonAtras").disabled = (i === 0);
+  // Qué botones se ven en cada modo
+  const atras = document.getElementById("botonAtras");
+  const saltar = document.getElementById("botonSaltar");
+  const masTarde = document.getElementById("botonMasTarde");
+  atras.disabled = (p === 0);
+  atras.classList.toggle("oculto", modo === "record");
+  saltar.classList.toggle("oculto", modo !== "despertar");
+  document.getElementById("botonSiguiente").textContent = modo === "record" ? "GUARDAR RÉCORD" : "SIGUIENTE";
+  masTarde.textContent = {
+    despertar: "Hacer pruebas más tarde",
+    record: "Cancelar",
+    examen: "Huir del combate (no cuenta como derrota)",
+    reevaluacion: "Seguir más tarde"
+  }[modo];
+
   mostrar("pantallaPrueba");
 }
 
-// SIGUIENTE: guarda la marca y pasa a la siguiente prueba pendiente
-document.getElementById("formPrueba").addEventListener("submit", function (evento) {
-  evento.preventDefault();
-  const prueba = PRUEBAS[indice];
-
+// Lee lo que has escrito en la pantalla de la prueba
+function leerCampos(prueba) {
   if (prueba.tipo === "peso") {
-    datos.marcas[prueba.id] = {
+    return {
       kg: Number(document.getElementById("campoKg").value),
       reps: Number(document.getElementById("campoReps").value)
     };
-  } else {
-    datos.marcas[prueba.id] = Number(document.getElementById("campoValor").value);
   }
+  return Number(document.getElementById("campoValor").value);
+}
+
+// SIGUIENTE / GUARDAR RÉCORD
+document.getElementById("formPrueba").addEventListener("submit", function (evento) {
+  evento.preventDefault();
+  const prueba = PRUEBAS[lista[paso]];
+  const marca = leerCampos(prueba);
+  const resultado = document.getElementById("ultimoResultado");
+
+  if (modo === "despertar") {
+    datos.marcas[prueba.id] = marca;
+    datos.historial[prueba.id] = [{ fecha: hoy(), marca: marca, origen: "despertar" }];
+    datos.premio[prueba.id] = valorComparable(prueba, marca);
+    guardar();
+    resultado.textContent = "✔ " + prueba.nombre + ": " + nombreRango(puntosPrueba(prueba));
+    // Siguiente prueba pendiente
+    const siguiente = primeraPendiente(lista[paso] + 1);
+    abrirPaso(siguiente === -1 ? -1 : lista.indexOf(siguiente));
+    return;
+  }
+
+  if (modo === "record") {
+    guardarRecord(prueba, marca);
+    return;
+  }
+
+  if (modo === "examen") {
+    marcasExamen[prueba.id] = marca;
+    resultado.textContent = "⚔ " + prueba.nombre + ": golpe registrado";
+    abrirPaso(paso + 1);
+    return;
+  }
+
+  if (modo === "reevaluacion") {
+    apuntarMarca(prueba, marca, "reevaluacion");
+    datos.reevaluacion.hechas.push(prueba.id);
+    guardar();
+    resultado.textContent = "✔ " + prueba.nombre + ": " + nombreRango(puntosPrueba(prueba));
+    abrirPaso(paso + 1);
+  }
+});
+
+// Guarda un récord (solo si es mejor) y da PL si mejora un 10 %
+function guardarRecord(prueba, marca) {
+  const actual = valorComparable(prueba, datos.marcas[prueba.id]);
+  const nueva = valorComparable(prueba, marca);
+
+  if (!esMejor(prueba, nueva, actual)) {
+    document.getElementById("ultimoResultado").textContent =
+      "✖ No supera tu marca actual (" + textoMarca(prueba) + ").";
+    return;
+  }
+
+  const antes = puntosPrueba(prueba);
+  apuntarMarca(prueba, marca, "record");
+  const despues = puntosPrueba(prueba);
+
+  // ¿Mejora suficiente para dar PL?
+  const premiado = datos.premio[prueba.id];
+  let suficiente;
+  if (prueba.id === "cajon") {
+    suficiente = nueva - premiado >= MEJORA_CAJON;
+  } else if (prueba.tipo === "menos") {
+    suficiente = nueva <= premiado * (1 - MEJORA_RECORD);
+  } else {
+    suficiente = nueva >= premiado * (1 + MEJORA_RECORD);
+  }
+
+  let mensaje = "🏆 ¡NUEVO RÉCORD! " + prueba.nombre + ": " + textoMarca(prueba) + ".";
+  if (suficiente) {
+    sumarPL(PL_RECORD);
+    datos.premio[prueba.id] = nueva;
+    mensaje += " +" + PL_RECORD + " PL.";
+  } else {
+    const requisito = prueba.id === "cajon" ? MEJORA_CAJON + " cm" : "un 10 %";
+    mensaje += " (Sin PL: hace falta mejorar " + requisito + " respecto a tu último récord premiado.)";
+  }
+  if (despues > antes) {
+    mensaje += " Sube a " + nombreRango(despues) + ".";
+  }
+  if (estaBloqueado(prueba.stat)) {
+    mensaje += " 🔒 " + STATS[prueba.stat] + " ha llegado a su límite: vence a " + JEFES[datos.techo[prueba.stat]].nombre + " para subir de rango.";
+  }
+  avisos.push(mensaje);
+  apuntarEvolucion();
   guardar();
+  mostrarEstado();
+}
 
-  document.getElementById("ultimoResultado").textContent =
-    "✔ " + prueba.nombre + ": " + nombreRango(puntosPrueba(prueba));
-  abrirPrueba(primeraPendiente(indice + 1));
-});
-
-// SALTAR: la deja pendiente y sigue
+// SALTAR (solo en el despertar)
 document.getElementById("botonSaltar").addEventListener("click", function () {
-  document.getElementById("ultimoResultado").textContent =
-    "⏭ " + PRUEBAS[indice].nombre + ": pendiente";
-  abrirPrueba(primeraPendiente(indice + 1));
+  const prueba = PRUEBAS[lista[paso]];
+  document.getElementById("ultimoResultado").textContent = "⏭ " + prueba.nombre + ": pendiente";
+  const siguiente = primeraPendiente(lista[paso] + 1);
+  abrirPaso(siguiente === -1 ? -1 : lista.indexOf(siguiente));
 });
 
-// ATRÁS: vuelve a la prueba anterior
+// ATRÁS
 document.getElementById("botonAtras").addEventListener("click", function () {
   document.getElementById("ultimoResultado").textContent = "";
-  abrirPrueba(indice - 1);
+  abrirPaso(paso - 1);
 });
 
-// HACER PRUEBAS MÁS TARDE: vuelve a la pantalla de estado
+// MÁS TARDE / CANCELAR / HUIR
 document.getElementById("botonMasTarde").addEventListener("click", function () {
   mostrarEstado();
 });
 
-// ----- Pantalla 3: Estado del cazador -----
+// Al terminar una tanda de pruebas
+function terminarPruebas() {
+  if (modo === "examen") {
+    resolverCombate();
+    return;
+  }
+  if (modo === "reevaluacion" && datos.reevaluacion !== null &&
+      datos.reevaluacion.hechas.length >= PRUEBAS.length) {
+    datos.reevaluacion = null;
+    datos.ultimaEvaluacion = hoy();
+    sumarPL(PL_REEVALUACION);
+    avisos.push("🔄 Reevaluación completada: +" + PL_REEVALUACION + " PL. Mira tu progreso en el Expediente.");
+    apuntarEvolucion();
+    guardar();
+  }
+  mostrarEstado();
+}
+
+// ----- Pantalla 3: Combate contra un jefe -----
+function puedeExaminarse(stat) {
+  if (!estaDespertado() || datos.techo[stat] >= 7) return { si: false, motivo: "" };
+  if (plEsteMes() < PL_PARA_EXAMEN) {
+    return { si: false, motivo: "Necesitas " + PL_PARA_EXAMEN + " PL ganados este mes (llevas " + plEsteMes() + ")." };
+  }
+  const derrota = datos.derrotas[stat];
+  if (derrota !== undefined && diasEntre(derrota, hoy()) < DIAS_TRAS_DERROTA) {
+    const faltan = DIAS_TRAS_DERROTA - diasEntre(derrota, hoy());
+    return { si: false, motivo: "Te recuperas de la última derrota: podrás volver a intentarlo en " + faltan + " días." };
+  }
+  return { si: true, motivo: "" };
+}
+
+function vidaJefe(stat) {
+  const techo = datos.techo[stat];
+  return (techo + 1) * 100 + JEFES[techo].armadura;
+}
+
+function abrirCombate(stat) {
+  statExamen = stat;
+  const techo = datos.techo[stat];
+  const jefe = JEFES[techo];
+  const permiso = puedeExaminarse(stat);
+  const pruebasStat = PRUEBAS.filter(p => p.stat === stat).map(p => p.nombre).join(", ");
+
+  let html = '<p class="modo">EXAMEN DE ASCENSO · ' + STATS[stat].toUpperCase() + "</p>";
+  html += '<p class="jefe">⚔ Enfréntate al ' + jefe.nombre + "</p>";
+  html += '<p class="texto-suave">' + RANGOS[techo] + " → " + RANGOS[techo + 1] + "</p>";
+  html += fila("Vida del jefe", vidaJefe(stat) + " (armadura +" + jefe.armadura + ")");
+  html += fila("Tu ataque con tus récords", Math.round(puntosStatReales(stat, datos.marcas, datos.perfil.peso)));
+  html += '<p class="texto-suave" style="margin-top:12px">Pruebas del combate: ' + pruebasStat +
+    ".<br>Tu ataque será la media de lo que hagas HOY. Si supera su vida, ganas y subes a " + RANGOS[techo + 1] + " IV.</p>";
+  if (!permiso.si) {
+    html += '<p class="castigo">🔒 ' + permiso.motivo + "</p>";
+  }
+  document.getElementById("combateContenido").innerHTML = html;
+  document.getElementById("botonEmpezarCombate").classList.toggle("oculto", !permiso.si);
+  document.getElementById("botonVolverCombate").textContent = "VOLVER";
+  mostrar("pantallaCombate");
+}
+
+document.getElementById("botonEmpezarCombate").addEventListener("click", function () {
+  marcasExamen = {};
+  const posiciones = [];
+  PRUEBAS.forEach((p, i) => { if (p.stat === statExamen) posiciones.push(i); });
+  empezarPruebas("examen", posiciones, posiciones[0]);
+});
+
+document.getElementById("botonVolverCombate").addEventListener("click", function () {
+  mostrarEstado();
+});
+
+// Al terminar las pruebas del combate
+function resolverCombate() {
+  const stat = statExamen;
+  const techo = datos.techo[stat];
+  const jefe = JEFES[techo];
+
+  // Las marcas del examen se guardan en el historial (son tus marcas reales de hoy)
+  for (const prueba of PRUEBAS) {
+    if (prueba.stat === stat && marcasExamen[prueba.id] !== undefined) {
+      apuntarMarca(prueba, marcasExamen[prueba.id], "examen");
+    }
+  }
+  const ataque = puntosStatReales(stat, marcasExamen, datos.perfil.peso);
+  const vida = vidaJefe(stat);
+  const porcentaje = Math.max(0, Math.round((1 - ataque / vida) * 100));
+
+  let html = '<p class="modo">EXAMEN DE ASCENSO · ' + STATS[stat].toUpperCase() + "</p>";
+  html += '<p class="jefe">' + jefe.nombre + "</p>";
+  html += fila("Vida del jefe", vida);
+  html += fila("Tu ataque", Math.round(ataque));
+
+  if (ataque >= vida) {
+    datos.techo[stat] = techo + 1;
+    sumarPL(PL_VICTORIA);
+    delete datos.derrotas[stat];
+    html += '<div class="barra vida"><div style="width: 0%"></div></div>';
+    html += '<p class="victoria">🏆 ¡VICTORIA!</p>';
+    html += '<p class="texto-suave">' + jefe.nombre + " ha caído. " + STATS[stat] + " asciende a " + RANGOS[techo + 1].toUpperCase() + ". +" + PL_VICTORIA + " PL.</p>";
+    avisos.push("⚔ ¡ASCENSO! Has vencido al " + jefe.nombre + ". " + STATS[stat] + ": " + nombreRango(puntosStat(stat)) + ".");
+  } else {
+    datos.derrotas[stat] = hoy();
+    html += '<div class="barra vida"><div style="width: ' + porcentaje + '%"></div></div>';
+    html += '<p class="derrota">💀 DERROTA</p>';
+    html += '<p class="texto-suave">Al ' + jefe.nombre + " le queda un " + porcentaje + " % de vida. Entrena y vuelve en " + DIAS_TRAS_DERROTA + " días.</p>";
+    avisos.push("💀 Derrota contra el " + jefe.nombre + ". Podrás volver a intentarlo en " + DIAS_TRAS_DERROTA + " días.");
+  }
+  apuntarEvolucion();
+  guardar();
+
+  document.getElementById("combateContenido").innerHTML = html;
+  document.getElementById("botonEmpezarCombate").classList.add("oculto");
+  document.getElementById("botonVolverCombate").textContent = "CONTINUAR";
+  mostrar("pantallaCombate");
+}
+
+// ----- Pantalla 4: Estado del cazador -----
 function mostrarEstado() {
   comprobarDespertar();
+  diaMostrado = hoy();
   const perfil = datos.perfil;
   const hechas = pruebasCompletadas();
+  const despertado = estaDespertado();
 
   // Avisos del Sistema (los 5 últimos)
   let htmlAvisos = "";
@@ -518,37 +1028,58 @@ function mostrarEstado() {
   // Rango y stats
   const rango = document.getElementById("estadoRango");
   const stats = document.getElementById("estadoStats");
-  const botonContinuar = document.getElementById("botonContinuar");
 
-  if (hechas < PRUEBAS.length) {
+  if (!despertado) {
     rango.textContent = "ESTADO: INICIADO";
     stats.innerHTML =
       '<p class="texto-suave">Pruebas completadas: ' + hechas + " / " + PRUEBAS.length +
       "<br>Completa todas las pruebas para recibir tu rango.</p>";
-    botonContinuar.classList.remove("oculto");
   } else {
     let html = "";
     for (const stat of Object.keys(STATS)) {
-      html += fila(STATS[stat], nombreRango(puntosStat(stat)));
+      let derecha = nombreRango(puntosStat(stat));
+      if (datos.techo[stat] < 7) {
+        const candado = estaBloqueado(stat) ? "🔒 " : "";
+        derecha += '<button type="button" class="boton-mini" data-jefe="' + stat + '">' + candado + "⚔</button>";
+      }
+      html += fila(STATS[stat], derecha);
     }
+    html += '<p class="texto-suave" style="margin-top:8px">⚔ = Examen de ascenso. PL ganados este mes: ' + plEsteMes() + " / " + PL_PARA_EXAMEN + "</p>";
     rango.textContent = "RANGO: " + nombreRango(puntosGlobal()).toUpperCase();
     stats.innerHTML = html;
-    botonContinuar.classList.add("oculto");
+  }
+  document.getElementById("botonExpediente").classList.toggle("oculto", !despertado);
+
+  // Aviso de reevaluación
+  const caja = document.getElementById("estadoReevaluacion");
+  if (datos.reevaluacion !== null) {
+    caja.innerHTML = '<button type="button" id="botonReevaluar">🔄 CONTINUAR REEVALUACIÓN (' +
+      datos.reevaluacion.hechas.length + "/" + PRUEBAS.length + ")</button>";
+  } else if (tocaReevaluacion()) {
+    caja.innerHTML = '<p class="castigo">📢 El Sistema solicita una reevaluación</p>' +
+      '<button type="button" id="botonReevaluar">🔄 EMPEZAR REEVALUACIÓN (+' + PL_REEVALUACION + " PL)</button>";
+  } else {
+    caja.innerHTML = "";
   }
 
   mostrarMision();
   mostrarDisciplina();
 
-  // Lista de pruebas
-  let lista = "";
+  // Lista de pruebas (con récord y "lo que te falta")
+  let htmlPruebas = "";
   for (const prueba of PRUEBAS) {
     let resultado = "Pendiente";
     if (datos.marcas[prueba.id] !== undefined) {
       resultado = textoMarca(prueba) + " · " + nombreRango(puntosPrueba(prueba));
+      if (despertado) {
+        resultado += '<button type="button" class="boton-mini" data-record="' + prueba.id + '">🏆</button>';
+        resultado += '<span class="falta">' + textoObjetivo(prueba) + "</span>";
+      }
     }
-    lista += fila(prueba.nombre, resultado);
+    htmlPruebas += fila(prueba.nombre, resultado);
   }
-  document.getElementById("estadoPruebas").innerHTML = lista;
+  document.getElementById("estadoPruebas").innerHTML = htmlPruebas;
+  document.getElementById("botonContinuar").classList.toggle("oculto", despertado);
 
   // Días de descanso
   let botonesDias = "";
@@ -628,6 +1159,32 @@ function mostrarDisciplina() {
   html += fila("Penalizaciones este mes", penalizacionesMes + " / " + MAX_PENALIZACIONES);
   document.getElementById("estadoDisciplina").innerHTML = html;
 }
+
+// Botones de jefe (⚔) en los stats
+document.getElementById("estadoStats").addEventListener("click", function (evento) {
+  const stat = evento.target.dataset.jefe;
+  if (stat !== undefined) abrirCombate(stat);
+});
+
+// Botones de récord (🏆) en las pruebas
+document.getElementById("estadoPruebas").addEventListener("click", function (evento) {
+  const id = evento.target.dataset.record;
+  if (id === undefined) return;
+  const posicion = PRUEBAS.findIndex(p => p.id === id);
+  empezarPruebas("record", [posicion], posicion);
+});
+
+// Reevaluación
+document.getElementById("estadoReevaluacion").addEventListener("click", function (evento) {
+  if (evento.target.id !== "botonReevaluar") return;
+  if (datos.reevaluacion === null) {
+    datos.reevaluacion = { hechas: [] };
+    guardar();
+  }
+  const pendientes = [];
+  PRUEBAS.forEach((p, i) => { if (!datos.reevaluacion.hechas.includes(p.id)) pendientes.push(i); });
+  empezarPruebas("reevaluacion", pendientes, pendientes[0]);
+});
 
 // =====================================================
 // RELOJ: cuenta atrás y cambio de día a medianoche
@@ -721,18 +1278,125 @@ document.getElementById("botonPausa").addEventListener("click", function () {
   mostrarEstado();
 });
 
-// CONTINUAR PRUEBAS: va a la primera pendiente
+// CONTINUAR PRUEBAS (despertar): va a la primera pendiente
 document.getElementById("botonContinuar").addEventListener("click", function () {
-  document.getElementById("ultimoResultado").textContent = "";
-  abrirPrueba(primeraPendiente(0));
+  empezarPruebas("despertar", PRUEBAS.map((p, i) => i), primeraPendiente(0));
 });
 
 // REINICIAR: borra todo (pide confirmación)
 document.getElementById("botonReiniciar").addEventListener("click", function () {
-  if (confirm("¿Seguro? Se borrarán tu perfil, tus marcas y tus PL.")) {
+  if (confirm("¿Seguro? Se borrarán tu perfil, tus marcas, tu historial y tus PL.")) {
     localStorage.removeItem(CLAVE);
     location.reload();
   }
+});
+
+// ----- Pantalla 5: Expediente -----
+document.getElementById("botonExpediente").addEventListener("click", function () {
+  mostrarExpediente();
+});
+
+document.getElementById("botonVolverExpediente").addEventListener("click", function () {
+  mostrarEstado();
+});
+
+function mostrarExpediente() {
+  const uno = datos.diaUno;
+  document.getElementById("expedienteFechas").textContent =
+    "Día 1: " + fechaCorta(uno.fecha) + " · Hoy: " + fechaCorta(hoy()) +
+    " (" + diasEntre(uno.fecha, hoy()) + " días)";
+
+  // Stats: día 1 → ahora
+  let htmlStats = "";
+  for (const stat of Object.keys(STATS)) {
+    const antes = Math.min(puntosStatReales(stat, uno.marcas, uno.peso), 700);
+    const ahora = puntosStat(stat);
+    htmlStats += fila(STATS[stat], nombreRango(antes) + " → " + nombreRango(ahora) + " " + flecha(ahora - antes));
+  }
+  document.getElementById("expedienteStats").innerHTML = htmlStats;
+
+  // Pruebas: día 1 → ahora, con % de mejora
+  let htmlPruebas = "";
+  for (const prueba of PRUEBAS) {
+    const inicial = uno.marcas[prueba.id];
+    const actual = datos.marcas[prueba.id];
+    const a = valorComparable(prueba, inicial);
+    const b = valorComparable(prueba, actual);
+    let cambio;
+    if (prueba.id === "cajon") {
+      const diferencia = b - a;
+      cambio = (diferencia >= 0 ? "+" : "") + diferencia + " cm";
+    } else {
+      let porcentaje = a === 0 ? 0 : Math.round((b - a) / Math.abs(a) * 100);
+      if (prueba.tipo === "menos") porcentaje = -porcentaje;
+      cambio = (porcentaje >= 0 ? "+" : "") + porcentaje + " %";
+    }
+    const mejor = esMejor(prueba, b, a);
+    const igual = a === b;
+    const clase = igual ? "" : (mejor ? "mejora" : "empeora");
+    htmlPruebas += fila(prueba.nombre,
+      textoDe(prueba, inicial) + " → " + textoDe(prueba, actual) + ' <span class="' + clase + '">(' + cambio + ")</span>");
+  }
+  document.getElementById("expedientePruebas").innerHTML = htmlPruebas;
+
+  document.getElementById("expedienteGrafica").innerHTML = graficaEvolucion();
+  document.getElementById("nuevoPeso").value = "";
+  mostrar("pantallaExpediente");
+}
+
+function flecha(diferencia) {
+  if (diferencia > 0) return '<span class="mejora">▲</span>';
+  if (diferencia < 0) return '<span class="empeora">▼</span>';
+  return "=";
+}
+
+// Gráfica de línea del rango global (dibujada con SVG)
+function graficaEvolucion() {
+  const puntos = datos.evolucion;
+  if (puntos.length < 2) {
+    return '<p class="texto-suave">La gráfica aparecerá cuando tengas al menos 2 días con cambios (récords, exámenes o reevaluaciones).</p>';
+  }
+  const ancho = 340, alto = 200, margenIzq = 60, margenAbajo = 24, margenArriba = 10;
+  const valores = puntos.map(p => p.puntos);
+  const minimo = Math.max(0, Math.floor(Math.min(...valores) / 100) * 100);
+  const maximo = Math.min(800, Math.ceil((Math.max(...valores) + 1) / 100) * 100);
+  const inicio = leerFecha(puntos[0].fecha);
+  const totalDias = Math.max(1, diasEntre(puntos[0].fecha, puntos[puntos.length - 1].fecha));
+
+  const x = fecha => margenIzq + (diasEntre(puntos[0].fecha, fecha) / totalDias) * (ancho - margenIzq - 10);
+  const y = valor => margenArriba + (1 - (valor - minimo) / (maximo - minimo)) * (alto - margenArriba - margenAbajo);
+
+  let svg = '<svg viewBox="0 0 ' + ancho + " " + alto + '" role="img" aria-label="Evolución del rango global">';
+  // Líneas de cada rango (el fondo)
+  for (let v = minimo; v <= maximo; v += 100) {
+    svg += '<line x1="' + margenIzq + '" x2="' + (ancho - 10) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#2a2347" stroke-width="1"/>';
+    if (v < 800) {
+      svg += '<text x="' + (margenIzq - 6) + '" y="' + (y(v) + 4) + '" fill="#b9b2d9" font-size="11" text-anchor="end">' + RANGOS[v / 100] + "</text>";
+    }
+  }
+  // La línea
+  const camino = puntos.map(p => x(p.fecha) + "," + y(p.puntos)).join(" ");
+  svg += '<polyline points="' + camino + '" fill="none" stroke="#a78bfa" stroke-width="2"/>';
+  // Los puntos (pasa el dedo o el ratón por encima para ver el detalle)
+  for (const p of puntos) {
+    svg += '<circle cx="' + x(p.fecha) + '" cy="' + y(p.puntos) + '" r="5" fill="#a78bfa" stroke="#140e28" stroke-width="2">' +
+      "<title>" + fechaCorta(p.fecha) + ": " + nombreRango(p.puntos) + "</title></circle>";
+  }
+  // Fechas de inicio y fin
+  svg += '<text x="' + margenIzq + '" y="' + (alto - 6) + '" fill="#b9b2d9" font-size="11">' + fechaCorta(puntos[0].fecha) + "</text>";
+  svg += '<text x="' + (ancho - 10) + '" y="' + (alto - 6) + '" fill="#b9b2d9" font-size="11" text-anchor="end">' + fechaCorta(puntos[puntos.length - 1].fecha) + "</text>";
+  svg += "</svg>";
+  return svg;
+}
+
+// Actualizar el peso corporal
+document.getElementById("formPeso").addEventListener("submit", function (evento) {
+  evento.preventDefault();
+  datos.perfil.peso = Number(document.getElementById("nuevoPeso").value);
+  avisos.push("⚖ Peso actualizado: " + datos.perfil.peso + " kg. Tus rangos de fuerza se han recalculado.");
+  apuntarEvolucion();
+  guardar();
+  mostrarEstado();
 });
 
 // =====================================================

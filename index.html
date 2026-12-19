@@ -22,8 +22,9 @@
       </form>
     </section>
 
-    <!-- PANTALLA 2: UNA PRUEBA -->
+    <!-- PANTALLA 2: UNA PRUEBA (despertar, récord, examen o reevaluación) -->
     <section id="pantallaPrueba" class="oculto">
+      <p id="pruebaModo" class="modo"></p>
       <p id="ultimoResultado" class="aviso"></p>
       <p id="pruebaContador" class="texto-suave"></p>
       <p id="pruebaStat" class="prueba"></p>
@@ -31,7 +32,7 @@
       <p id="pruebaInstrucciones" class="texto-suave"></p>
       <form id="formPrueba">
         <div id="pruebaCampos"></div>
-        <button type="submit">SIGUIENTE</button>
+        <button type="submit" id="botonSiguiente">SIGUIENTE</button>
       </form>
       <div class="fila">
         <button type="button" id="botonAtras" class="secundario">ATRÁS</button>
@@ -40,7 +41,14 @@
       <button type="button" id="botonMasTarde" class="enlace">Hacer pruebas más tarde</button>
     </section>
 
-    <!-- PANTALLA 3: ESTADO DEL CAZADOR -->
+    <!-- PANTALLA 3: COMBATE CONTRA UN JEFE (examen de ascenso) -->
+    <section id="pantallaCombate" class="oculto">
+      <div id="combateContenido"></div>
+      <button type="button" id="botonEmpezarCombate">⚔ COMENZAR COMBATE</button>
+      <button type="button" id="botonVolverCombate" class="secundario">VOLVER</button>
+    </section>
+
+    <!-- PANTALLA 4: ESTADO DEL CAZADOR -->
     <section id="pantallaEstado" class="oculto">
       <div id="estadoAvisos"></div>
       <h1 id="estadoNombre"></h1>
@@ -48,6 +56,8 @@
       <p id="estadoDatos" class="texto-suave"></p>
       <p id="estadoRango" class="grande"></p>
       <div id="estadoStats"></div>
+      <div id="estadoReevaluacion"></div>
+      <button type="button" id="botonExpediente" class="secundario">📊 EXPEDIENTE DEL CAZADOR</button>
 
       <p class="prueba">📜 Misión diaria</p>
       <div id="estadoMision"></div>
@@ -64,6 +74,24 @@
       <div id="estadoDescanso" class="dias"></div>
       <button type="button" id="botonPausa" class="secundario"></button>
       <button type="button" id="botonReiniciar" class="enlace">Reiniciar cazador</button>
+    </section>
+
+    <!-- PANTALLA 5: EXPEDIENTE (día 1 frente a ahora) -->
+    <section id="pantallaExpediente" class="oculto">
+      <h1>📊 Expediente del Cazador</h1>
+      <p id="expedienteFechas" class="texto-suave"></p>
+      <p class="prueba">Rango global en el tiempo</p>
+      <div id="expedienteGrafica"></div>
+      <p class="prueba">Stats: día 1 → ahora</p>
+      <div id="expedienteStats"></div>
+      <p class="prueba">Pruebas: día 1 → ahora</p>
+      <div id="expedientePruebas"></div>
+      <p class="prueba">⚖ Peso corporal</p>
+      <form id="formPeso">
+        <input id="nuevoPeso" type="number" min="30" max="250" step="0.1" placeholder="Nuevo peso (kg)" required>
+        <button type="submit" class="secundario">ACTUALIZAR PESO</button>
+      </form>
+      <button type="button" id="botonVolverExpediente">VOLVER</button>
     </section>
   </main>
 
