@@ -48,52 +48,82 @@
       <button type="button" id="botonVolverCombate" class="secundario">VOLVER</button>
     </section>
 
-    <!-- PANTALLA 4: ESTADO DEL CAZADOR -->
-    <section id="pantallaEstado" class="oculto">
+    <!-- PESTAÑA: HOY -->
+    <section id="pantallaHoy" class="oculto">
       <div id="estadoAvisos"></div>
+      <div id="avisoCopia"></div>
       <h1 id="estadoNombre"></h1>
       <p id="estadoTitulo" class="titulo"></p>
       <p id="estadoDatos" class="texto-suave"></p>
       <p id="estadoRango" class="grande"></p>
-      <div id="estadoStats"></div>
       <div id="estadoReevaluacion"></div>
-      <button type="button" id="botonExpediente" class="secundario">📊 EXPEDIENTE DEL CAZADOR</button>
-
+      <div id="estadoRacha"></div>
       <p class="prueba">📜 Misión diaria</p>
       <div id="estadoMision"></div>
       <button type="button" id="botonEntreno">HE ENTRENADO HOY</button>
-
-      <p class="prueba">🔥 Disciplina</p>
-      <div id="estadoDisciplina"></div>
-
-      <p class="prueba">Pruebas</p>
-      <div id="estadoPruebas"></div>
-      <button type="button" id="botonContinuar">CONTINUAR PRUEBAS</button>
-
-      <p class="prueba">😴 Días de descanso (máx. 2)</p>
-      <div id="estadoDescanso" class="dias"></div>
-      <button type="button" id="botonPausa" class="secundario"></button>
-      <button type="button" id="botonReiniciar" class="enlace">Reiniciar cazador</button>
     </section>
 
-    <!-- PANTALLA 5: EXPEDIENTE (día 1 frente a ahora) -->
+    <!-- PESTAÑA: STATS -->
+    <section id="pantallaStats" class="oculto">
+      <p class="aviso-reciente"></p>
+      <h1>📈 Stats</h1>
+      <div id="estadoStats"></div>
+    </section>
+
+    <!-- PESTAÑA: PRUEBAS -->
+    <section id="pantallaPruebas" class="oculto">
+      <p class="aviso-reciente"></p>
+      <h1>🏆 Pruebas</h1>
+      <p class="texto-suave">Pulsa 🏆 para registrar un nuevo récord.</p>
+      <div id="estadoPruebas"></div>
+      <button type="button" id="botonContinuar">CONTINUAR PRUEBAS</button>
+    </section>
+
+    <!-- PESTAÑA: EXPEDIENTE (día 1 frente a ahora) -->
     <section id="pantallaExpediente" class="oculto">
-      <h1>📊 Expediente del Cazador</h1>
-      <p id="expedienteFechas" class="texto-suave"></p>
-      <p class="prueba">Rango global en el tiempo</p>
-      <div id="expedienteGrafica"></div>
-      <p class="prueba">Stats: día 1 → ahora</p>
-      <div id="expedienteStats"></div>
-      <p class="prueba">Pruebas: día 1 → ahora</p>
-      <div id="expedientePruebas"></div>
+      <h1>📊 Expediente</h1>
+      <div id="expedienteContenido">
+        <p id="expedienteFechas" class="texto-suave"></p>
+        <p class="prueba">Rango global en el tiempo</p>
+        <div id="expedienteGrafica"></div>
+        <p class="prueba">Stats: día 1 → ahora</p>
+        <div id="expedienteStats"></div>
+        <p class="prueba">Pruebas: día 1 → ahora</p>
+        <div id="expedientePruebas"></div>
+      </div>
+      <p id="expedienteVacio" class="texto-suave">Completa la Prueba de Despertar para abrir tu expediente.</p>
+    </section>
+
+    <!-- PESTAÑA: AJUSTES -->
+    <section id="pantallaAjustes" class="oculto">
+      <h1>⚙ Ajustes</h1>
+      <p class="prueba">😴 Días de descanso (máx. 2)</p>
+      <div id="estadoDescanso" class="dias"></div>
+      <p class="prueba">⏸ Pausa</p>
+      <button type="button" id="botonPausa" class="secundario"></button>
       <p class="prueba">⚖ Peso corporal</p>
       <form id="formPeso">
         <input id="nuevoPeso" type="number" min="30" max="250" step="0.1" placeholder="Nuevo peso (kg)" required>
         <button type="submit" class="secundario">ACTUALIZAR PESO</button>
       </form>
-      <button type="button" id="botonVolverExpediente">VOLVER</button>
+      <p class="prueba">💾 Copia de seguridad</p>
+      <p id="textoCopia" class="texto-suave"></p>
+      <button type="button" id="botonDescargarCopia" class="secundario">DESCARGAR COPIA</button>
+      <button type="button" id="botonRestaurarCopia" class="secundario">RESTAURAR COPIA</button>
+      <input type="file" id="archivoCopia" accept=".json,application/json" class="oculto">
+      <p class="prueba">☠ Zona peligrosa</p>
+      <button type="button" id="botonReiniciar" class="enlace">Reiniciar cazador (borra todo)</button>
     </section>
   </main>
+
+  <!-- BARRA DE PESTAÑAS (abajo) -->
+  <nav id="barraPestanas" class="oculto">
+    <button type="button" data-pestana="pantallaHoy">🏠<span>Hoy</span></button>
+    <button type="button" data-pestana="pantallaStats">📈<span>Stats</span></button>
+    <button type="button" data-pestana="pantallaPruebas">🏆<span>Pruebas</span></button>
+    <button type="button" data-pestana="pantallaExpediente">📊<span>Expediente</span></button>
+    <button type="button" data-pestana="pantallaAjustes">⚙<span>Ajustes</span></button>
+  </nav>
 
   <script src="app.js"></script>
 </body>

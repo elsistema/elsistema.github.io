@@ -189,6 +189,24 @@ const DIAS_REEVALUACION = 56;   // 8 semanas
 const MAX_PENALIZACIONES = 7;
 const DIAS_SIN_ENTRENO = 10;
 const RACHA_PERDON = 14;
+const DIAS_COPIA = 14;          // recordatorio de copia de seguridad
+
+// =====================================================
+// RACHA: niveles de llama (desde: días mínimos · x: multiplicador de PL)
+// color1: exterior · color2: interior
+// =====================================================
+const LLAMAS = [
+  { desde: 0,  nombre: "Ceniza",        x: 1.0,  color1: "#4b5563", color2: "#6b7280", tamano: 0.6 },
+  { desde: 1,  nombre: "Chispa",        x: 1.0,  color1: "#f97316", color2: "#fdba74", tamano: 0.65 },
+  { desde: 3,  nombre: "Brasa",         x: 1.1,  color1: "#ea580c", color2: "#fb923c", tamano: 0.72 },
+  { desde: 7,  nombre: "Llama",         x: 1.2,  color1: "#f97316", color2: "#fde047", tamano: 0.8 },
+  { desde: 14, nombre: "Fuego",         x: 1.35, color1: "#dc2626", color2: "#fb923c", tamano: 0.86 },
+  { desde: 21, nombre: "Hoguera",       x: 1.5,  color1: "#b91c1c", color2: "#facc15", tamano: 0.92 },
+  { desde: 30, nombre: "Llama azul",    x: 1.65, color1: "#2563eb", color2: "#93c5fd", tamano: 0.95 },
+  { desde: 45, nombre: "Fuego violeta", x: 1.8,  color1: "#7c3aed", color2: "#c4b5fd", tamano: 1.0 },
+  { desde: 60, nombre: "Fuego blanco",  x: 1.9,  color1: "#cbd5e1", color2: "#ffffff", tamano: 1.0 },
+  { desde: 90, nombre: "Llama eterna",  x: 2.0,  color1: "#d97706", color2: "#fde68a", tamano: 1.0 }
+];
 
 // Días de la semana (el 0 es domingo, así funciona JavaScript)
 const NOMBRES_DIAS = ["D", "L", "M", "X", "J", "V", "S"];
@@ -226,6 +244,11 @@ function completarDatos() {
   if (datos.evolucion === undefined) datos.evolucion = [];
   if (datos.reevaluacion === undefined) datos.reevaluacion = null;
   if (datos.diaUno === undefined) datos.diaUno = null;
+  // Paso 8
+  if (datos.moribunda === undefined) datos.moribunda = false;
+  if (datos.rachaGuardada === undefined) datos.rachaGuardada = 0;
+  if (datos.ultimaCopia === undefined) datos.ultimaCopia = null;
+  if (datos.inicio === undefined) datos.inicio = hoy();
 
   // Las marcas antiguas (de antes del Paso 7) pasan al historial con la fecha de hoy
   for (const prueba of PRUEBAS) {
@@ -503,6 +526,20 @@ function sumarPL(cantidad) {
   }
 }
 
+// Nivel de llama según los días de racha
+function nivelLlama(dias) {
+  let nivel = LLAMAS[0];
+  for (const llama of LLAMAS) {
+    if (dias >= llama.desde) nivel = llama;
+  }
+  return nivel;
+}
+
+// PL multiplicados por la racha (misión, entreno y récords)
+function plConRacha(base) {
+  return Math.round(base * nivelLlama(datos.racha).x);
+}
+
 function plEsteMes() {
   return datos.plMes[hoy().slice(0, 7)] || 0;
 }
@@ -584,6 +621,13 @@ function registroDeHoy() {
 function completarMision(registro) {
   registro.completada = true;
   registro.tareas = registro.tareas.map(() => true);
+  if (datos.moribunda) {
+    // Has superado la Zona de Castigo: la llama se reaviva
+    datos.racha = datos.rachaGuardada;
+    datos.moribunda = false;
+    datos.rachaGuardada = 0;
+    avisos.push("🔥 ¡LLAMA REAVIVADA! Has superado la Zona de Castigo y conservas tu racha.");
+  }
   datos.racha++;
   datos.castigo = false;
   if (datos.titulo !== "" && datos.racha >= RACHA_PERDON) {
@@ -612,6 +656,16 @@ function revisarDias() {
       if (!cumplido && !esDescanso(dia)) {
         // Penalización suave
         sumarPL(-PL_PENALIZACION);
+        if (datos.moribunda) {
+          // Segunda oportunidad perdida: la llama se apaga
+          avisos.push("🌑 Tu llama se ha apagado. La racha vuelve a cero.");
+          datos.moribunda = false;
+          datos.rachaGuardada = 0;
+        } else if (datos.racha > 0) {
+          datos.moribunda = true;
+          datos.rachaGuardada = datos.racha;
+          avisos.push("💀 Tu llama está moribunda. Completa la Zona de Castigo para reavivarla.");
+        }
         datos.racha = 0;
         datos.castigo = true;
         const mes = dia.slice(0, 7);
@@ -622,6 +676,8 @@ function revisarDias() {
         if (datos.penalizaciones[mes] === MAX_PENALIZACIONES) {
           sumarPL(-PL_CASTIGO_DURO);
           datos.titulo = "Cazador caído";
+          datos.moribunda = false;
+          datos.rachaGuardada = 0;
           avisos.push("☠ HAS FALLADO AL SISTEMA. " + MAX_PENALIZACIONES + " penalizaciones este mes: −" + PL_CASTIGO_DURO + " PL y título «Cazador caído».");
         }
       }
@@ -667,15 +723,38 @@ function tocaReevaluacion() {
 // =====================================================
 // 4. PANTALLAS
 // =====================================================
-const PANTALLAS = ["pantallaRegistro", "pantallaPrueba", "pantallaCombate", "pantallaEstado", "pantallaExpediente"];
+const PANTALLAS = ["pantallaRegistro", "pantallaPrueba", "pantallaCombate",
+  "pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaAjustes"];
+const PESTANAS = ["pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaAjustes"];
+let pestanaActual = "pantallaHoy";
+let avisoReciente = ""; // mensaje de un récord o combate, para enseñarlo en su pestaña
 
 function mostrar(idPantalla) {
   for (const id of PANTALLAS) {
     document.getElementById(id).classList.add("oculto");
   }
   document.getElementById(idPantalla).classList.remove("oculto");
+
+  // La barra de pestañas solo se ve en las pestañas (no en pruebas ni combates)
+  const esPestana = PESTANAS.includes(idPantalla);
+  document.getElementById("barraPestanas").classList.toggle("oculto", !esPestana);
+  if (esPestana) {
+    pestanaActual = idPantalla;
+    for (const boton of document.querySelectorAll("#barraPestanas button")) {
+      boton.classList.toggle("activa", boton.dataset.pestana === idPantalla);
+    }
+  }
   window.scrollTo(0, 0);
 }
+
+// Cambiar de pestaña
+document.getElementById("barraPestanas").addEventListener("click", function (evento) {
+  const boton = evento.target.closest("button");
+  if (boton === null) return;
+  avisoReciente = "";
+  pestanaActual = boton.dataset.pestana;
+  mostrarEstado();
+});
 
 function fila(izquierda, derecha) {
   return '<div class="fila-stat"><span>' + izquierda + "</span><span>" + derecha + "</span></div>";
@@ -848,9 +927,10 @@ function guardarRecord(prueba, marca) {
 
   let mensaje = "🏆 ¡NUEVO RÉCORD! " + prueba.nombre + ": " + textoMarca(prueba) + ".";
   if (suficiente) {
-    sumarPL(PL_RECORD);
+    const ganados = plConRacha(PL_RECORD);
+    sumarPL(ganados);
     datos.premio[prueba.id] = nueva;
-    mensaje += " +" + PL_RECORD + " PL.";
+    mensaje += " +" + ganados + " PL.";
   } else {
     const requisito = prueba.id === "cajon" ? MEJORA_CAJON + " cm" : "un 10 %";
     mensaje += " (Sin PL: hace falta mejorar " + requisito + " respecto a tu último récord premiado.)";
@@ -862,6 +942,7 @@ function guardarRecord(prueba, marca) {
     mensaje += " 🔒 " + STATS[prueba.stat] + " ha llegado a su límite: vence a " + JEFES[datos.techo[prueba.stat]].nombre + " para subir de rango.";
   }
   avisos.push(mensaje);
+  avisoReciente = mensaje;
   apuntarEvolucion();
   guardar();
   mostrarEstado();
@@ -888,6 +969,7 @@ document.getElementById("botonMasTarde").addEventListener("click", function () {
 
 // Al terminar una tanda de pruebas
 function terminarPruebas() {
+  if (modo === "despertar") pestanaActual = "pantallaHoy";
   if (modo === "examen") {
     resolverCombate();
     return;
@@ -1048,7 +1130,6 @@ function mostrarEstado() {
     rango.textContent = "RANGO: " + nombreRango(puntosGlobal()).toUpperCase();
     stats.innerHTML = html;
   }
-  document.getElementById("botonExpediente").classList.toggle("oculto", !despertado);
 
   // Aviso de reevaluación
   const caja = document.getElementById("estadoReevaluacion");
@@ -1063,7 +1144,6 @@ function mostrarEstado() {
   }
 
   mostrarMision();
-  mostrarDisciplina();
 
   // Lista de pruebas (con récord y "lo que te falta")
   let htmlPruebas = "";
@@ -1091,7 +1171,15 @@ function mostrarEstado() {
 
   document.getElementById("botonPausa").textContent = datos.pausa ? "▶ QUITAR PAUSA" : "⏸ ACTIVAR PAUSA (lesión o viaje)";
 
-  mostrar("pantallaEstado");
+  // Mensaje reciente (récord o combate) en Stats y Pruebas
+  for (const elemento of document.querySelectorAll(".aviso-reciente")) {
+    elemento.textContent = avisoReciente;
+  }
+
+  mostrarRacha();
+  mostrarCopia();
+  mostrarExpediente();
+  mostrar(pestanaActual);
 }
 
 function mostrarMision() {
@@ -1137,27 +1225,49 @@ function mostrarMision() {
     botonEntreno.textContent = "✔ ENTRENO REGISTRADO";
     botonEntreno.disabled = true;
   } else {
-    botonEntreno.textContent = "HE ENTRENADO HOY (+" + PL_ENTRENO + " PL)";
+    botonEntreno.textContent = "HE ENTRENADO HOY (+" + plConRacha(PL_ENTRENO) + " PL)";
     botonEntreno.disabled = false;
   }
 }
 
-function mostrarDisciplina() {
-  const puntosDisciplina = Math.min(700, Math.floor(datos.pl / 100) * 25);
-  const progreso = datos.pl % 100;
-  const mes = hoy().slice(0, 7);
-  const penalizacionesMes = datos.penalizaciones[mes] || 0;
+// La llama de la racha (dibujada con SVG)
+function dibujarLlama(llama, apagada) {
+  const c1 = apagada ? "#4b5563" : llama.color1;
+  const c2 = apagada ? "#9ca3af" : llama.color2;
+  const clases = "llama" + (llama.desde > 0 && !apagada ? " viva" : "") + (llama.x >= 2 && !apagada ? " aura" : "");
+  const t = llama.tamano;
+  return '<svg class="' + clases + '" viewBox="0 0 100 120" style="transform: scale(' + t + ')">' +
+    '<path d="M50 5 C60 30 85 45 85 75 C85 100 68 115 50 115 C32 115 15 100 15 75 C15 55 30 45 35 30 C40 45 45 50 48 52 C46 35 48 20 50 5 Z" fill="' + c1 + '"/>' +
+    '<path d="M50 50 C56 65 70 72 70 88 C70 103 61 110 50 110 C39 110 30 103 30 88 C30 76 40 70 44 60 C46 68 49 72 51 73 C50 65 49 58 50 50 Z" fill="' + c2 + '"/>' +
+    "</svg>";
+}
 
-  let html = "";
-  html += fila("Rango de Disciplina", nombreRango(puntosDisciplina));
+function mostrarRacha() {
+  const caja = document.getElementById("estadoRacha");
+  const dias = datos.moribunda ? datos.rachaGuardada : datos.racha;
+  const llama = nivelLlama(dias);
+  const siguiente = LLAMAS.find(l => l.desde > dias);
+  const mes = hoy().slice(0, 7);
+
+  let html = '<div class="racha">' + dibujarLlama(llama, datos.moribunda);
+  html += '<div class="racha-dias">' + dias + (dias === 1 ? " día" : " días") + "</div>";
+  html += '<div class="racha-nombre">' + llama.nombre + "</div>";
+  html += '<div class="multiplicador">PL ×' + nivelLlama(datos.racha).x.toLocaleString("es-ES") + "</div>";
+  if (datos.moribunda) {
+    html += '<p class="moribunda">💀 Llama moribunda: completa la Zona de Castigo para salvar tus ' + dias + " días.</p>";
+  } else if (siguiente !== undefined) {
+    const anterior = llama.desde;
+    const progreso = Math.round((dias - anterior) / (siguiente.desde - anterior) * 100);
+    html += '<div class="barra"><div style="width: ' + progreso + '%"></div></div>';
+    html += '<p class="texto-suave">Faltan ' + (siguiente.desde - dias) + (siguiente.desde - dias === 1 ? " día" : " días") + " para " + siguiente.nombre + " (×" + siguiente.x.toLocaleString("es-ES") + ")</p>";
+  }
+  html += "</div>";
   html += fila("Puntos de Liga", datos.pl + " PL");
-  html += '<div class="barra"><div style="width: ' + progreso + '%"></div></div>';
   if (!estaDespertado()) {
     html += '<p class="texto-suave">PL en reserva: ' + datos.reserva + " ❄️<br>Se activarán al completar la Prueba de Despertar.</p>";
   }
-  html += fila("Racha", datos.racha + (datos.racha === 1 ? " día" : " días") + " 🔥");
-  html += fila("Penalizaciones este mes", penalizacionesMes + " / " + MAX_PENALIZACIONES);
-  document.getElementById("estadoDisciplina").innerHTML = html;
+  html += fila("Penalizaciones este mes", (datos.penalizaciones[mes] || 0) + " / " + MAX_PENALIZACIONES);
+  caja.innerHTML = html;
 }
 
 // Botones de jefe (⚔) en los stats
@@ -1196,7 +1306,7 @@ function actualizarReloj() {
   if (hoy() !== diaMostrado) {
     diaMostrado = hoy();
     revisarDias();
-    if (!document.getElementById("pantallaEstado").classList.contains("oculto")) {
+    if (!document.getElementById("barraPestanas").classList.contains("oculto")) {
       mostrarEstado();
     }
     return;
@@ -1223,8 +1333,9 @@ document.getElementById("estadoMision").addEventListener("change", function (eve
 
   if (!registro.completada && registro.tareas.every(hecha => hecha)) {
     completarMision(registro);
-    sumarPL(PL_MISION);
-    avisos.push("✔ Misión diaria completada: +" + PL_MISION + " PL.");
+    const ganados = plConRacha(PL_MISION);
+    sumarPL(ganados);
+    avisos.push("✔ Misión diaria completada: +" + ganados + " PL.");
   }
   guardar();
   mostrarEstado();
@@ -1236,10 +1347,16 @@ document.getElementById("botonEntreno").addEventListener("click", function () {
   if (registro.entreno) return;
   registro.entreno = true;
   datos.ultimoEntreno = hoy();
-  sumarPL(PL_ENTRENO);
-  avisos.push("💪 Entreno registrado: +" + PL_ENTRENO + " PL. Cuenta como misión de hoy.");
-  if (!registro.completada) {
-    completarMision(registro);
+  const ganados = plConRacha(PL_ENTRENO);
+  sumarPL(ganados);
+  if (datos.castigo && !registro.completada) {
+    // En Zona de Castigo el entreno NO sustituye a la misión doble
+    avisos.push("💪 Entreno registrado: +" + ganados + " PL. Estás en Zona de Castigo: aún debes completar la misión doble.");
+  } else {
+    avisos.push("💪 Entreno registrado: +" + ganados + " PL. Cuenta como misión de hoy.");
+    if (!registro.completada) {
+      completarMision(registro);
+    }
   }
   guardar();
   mostrarEstado();
@@ -1285,23 +1402,73 @@ document.getElementById("botonContinuar").addEventListener("click", function () 
 
 // REINICIAR: borra todo (pide confirmación)
 document.getElementById("botonReiniciar").addEventListener("click", function () {
-  if (confirm("¿Seguro? Se borrarán tu perfil, tus marcas, tu historial y tus PL.")) {
+  if (!confirm("¿Seguro? Se borrarán tu perfil, tus marcas, tu historial y tus PL.")) return;
+  const respuesta = prompt("Esto no se puede deshacer. Escribe BORRAR para confirmar:");
+  if (respuesta === "BORRAR") {
     localStorage.removeItem(CLAVE);
     location.reload();
   }
 });
 
-// ----- Pantalla 5: Expediente -----
-document.getElementById("botonExpediente").addEventListener("click", function () {
-  mostrarExpediente();
-});
+// ----- Copia de seguridad -----
+function mostrarCopia() {
+  const texto = datos.ultimaCopia === null
+    ? "Todavía no has hecho ninguna copia."
+    : "Última copia: " + fechaCorta(datos.ultimaCopia) + ".";
+  document.getElementById("textoCopia").textContent = texto;
 
-document.getElementById("botonVolverExpediente").addEventListener("click", function () {
+  // Recordatorio cada 2 semanas
+  const desde = datos.ultimaCopia === null ? datos.inicio : datos.ultimaCopia;
+  const toca = diasEntre(desde, hoy()) >= DIAS_COPIA;
+  document.getElementById("avisoCopia").innerHTML = toca
+    ? '<p>💾 Han pasado más de 2 semanas sin copia de seguridad. Hazla en ⚙ Ajustes.</p>'
+    : "";
+}
+
+// DESCARGAR COPIA: guarda todos tus datos en un archivo
+document.getElementById("botonDescargarCopia").addEventListener("click", function () {
+  datos.ultimaCopia = hoy();
+  guardar();
+  const archivo = new Blob([JSON.stringify(datos)], { type: "application/json" });
+  const enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(archivo);
+  enlace.download = "el-sistema-copia-" + hoy() + ".json";
+  enlace.click();
   mostrarEstado();
 });
 
+// RESTAURAR COPIA: abre el selector de archivos
+document.getElementById("botonRestaurarCopia").addEventListener("click", function () {
+  document.getElementById("archivoCopia").click();
+});
+
+document.getElementById("archivoCopia").addEventListener("change", function (evento) {
+  const archivo = evento.target.files[0];
+  if (archivo === undefined) return;
+  const lector = new FileReader();
+  lector.onload = function () {
+    try {
+      const copia = JSON.parse(lector.result);
+      if (!copia.perfil) throw new Error("no es una copia");
+      if (confirm("¿Restaurar la copia de " + copia.perfil.nombre + "? Se sustituirán los datos actuales.")) {
+        localStorage.setItem(CLAVE, JSON.stringify(copia));
+        location.reload();
+      }
+    } catch (error) {
+      alert("Ese archivo no es una copia válida de EL SISTEMA.");
+    }
+  };
+  lector.readAsText(archivo);
+  evento.target.value = "";
+});
+
+// ----- Pestaña: Expediente -----
 function mostrarExpediente() {
   const uno = datos.diaUno;
+  document.getElementById("expedienteContenido").classList.toggle("oculto", uno === null);
+  document.getElementById("expedienteVacio").classList.toggle("oculto", uno !== null);
+  if (uno === null) return;
+
   document.getElementById("expedienteFechas").textContent =
     "Día 1: " + fechaCorta(uno.fecha) + " · Hoy: " + fechaCorta(hoy()) +
     " (" + diasEntre(uno.fecha, hoy()) + " días)";
@@ -1340,8 +1507,6 @@ function mostrarExpediente() {
   document.getElementById("expedientePruebas").innerHTML = htmlPruebas;
 
   document.getElementById("expedienteGrafica").innerHTML = graficaEvolucion();
-  document.getElementById("nuevoPeso").value = "";
-  mostrar("pantallaExpediente");
 }
 
 function flecha(diferencia) {
@@ -1393,6 +1558,8 @@ function graficaEvolucion() {
 document.getElementById("formPeso").addEventListener("submit", function (evento) {
   evento.preventDefault();
   datos.perfil.peso = Number(document.getElementById("nuevoPeso").value);
+  document.getElementById("nuevoPeso").value = "";
+  pestanaActual = "pantallaHoy";
   avisos.push("⚖ Peso actualizado: " + datos.perfil.peso + " kg. Tus rangos de fuerza se han recalculado.");
   apuntarEvolucion();
   guardar();

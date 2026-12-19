@@ -157,7 +157,8 @@ button.enlace:hover {
 }
 
 /* ----- Paso 6: misiones y disciplina ----- */
-#estadoAvisos p {
+#estadoAvisos p,
+#avisoCopia p {
   padding: 8px;
   margin-bottom: 8px;
   border: 1px solid #5b4a99;
@@ -306,6 +307,106 @@ input[type="checkbox"] {
   width: 100%;
   height: auto;
   margin-bottom: 16px;
+}
+
+/* ----- Paso 8: pestañas y racha ----- */
+body {
+  padding-bottom: 90px; /* hueco para la barra de pestañas */
+}
+
+#barraPestanas {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  background: #0f0b1e;
+  border-top: 1px solid #3b3160;
+}
+
+#barraPestanas button {
+  flex: 1;
+  margin: 0;
+  padding: 8px 0 10px;
+  border: none;
+  border-radius: 0;
+  font-size: 20px;
+  letter-spacing: 0;
+  color: var(--suave);
+}
+
+#barraPestanas button span {
+  display: block;
+  font-size: 11px;
+}
+
+#barraPestanas button.activa {
+  color: var(--acento);
+  background: #1a1433;
+}
+
+#barraPestanas button:hover {
+  background: #1a1433;
+}
+
+#barraPestanas.oculto {
+  display: none;
+}
+
+.aviso-reciente {
+  color: var(--acento);
+  font-size: 13px;
+}
+
+.racha {
+  margin: 8px 0 16px;
+}
+
+.llama {
+  width: 90px;
+  height: 110px;
+  margin: 0 auto;
+  transform-origin: 50% 100%;
+}
+
+.llama.viva {
+  animation: parpadeo 1.2s ease-in-out infinite alternate;
+}
+
+.llama.aura {
+  filter: drop-shadow(0 0 12px #fde68a);
+}
+
+.racha-dias {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.racha-nombre {
+  color: var(--suave);
+  font-size: 14px;
+}
+
+.multiplicador {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--acento);
+  border-radius: 12px;
+  color: var(--acento);
+  font-size: 14px;
+}
+
+.moribunda {
+  color: #f87171;
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+@keyframes parpadeo {
+  0%   { transform: scale(1, 1) rotate(-1deg); }
+  50%  { transform: scale(1.03, 0.97) rotate(1deg); }
+  100% { transform: scale(0.98, 1.04) rotate(-0.5deg); }
 }
 
 .oculto {
