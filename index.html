@@ -9,22 +9,48 @@
 <body>
   <main class="ventana">
     <p class="etiqueta">[ SISTEMA ]</p>
-    <h1 id="titulo">Has sido elegido como Jugador.</h1>
-    <p id="mensaje">¿Aceptas?</p>
 
-    <form id="formulario">
-      <input id="nombre" type="text" placeholder="Tu nombre de cazador" required>
-      <button type="submit">ACEPTAR</button>
-    </form>
+    <!-- PANTALLA 1: REGISTRO -->
+    <section id="pantallaRegistro" class="oculto">
+      <h1>Has sido elegido como Jugador.</h1>
+      <p class="texto-suave">¿Aceptas?</p>
+      <form id="formRegistro">
+        <input id="nombre" type="text" placeholder="Tu nombre de cazador" required>
+        <input id="edad" type="number" min="10" max="100" placeholder="Edad" required>
+        <input id="peso" type="number" min="30" max="250" step="0.1" placeholder="Peso corporal (kg)" required>
+        <button type="submit">ACEPTAR</button>
+      </form>
+    </section>
 
-    <form id="formPrueba" class="oculto">
-      <p class="prueba">🤸 Stat: CONTROL</p>
-      <input id="flexiones" type="number" min="0" placeholder="Nº de flexiones seguidas" required>
-      <input id="dominadas" type="number" min="0" placeholder="Nº de dominadas estrictas" required>
-      <button type="submit">EVALUAR</button>
-    </form>
+    <!-- PANTALLA 2: UNA PRUEBA -->
+    <section id="pantallaPrueba" class="oculto">
+      <p id="ultimoResultado" class="aviso"></p>
+      <p id="pruebaContador" class="texto-suave"></p>
+      <p id="pruebaStat" class="prueba"></p>
+      <h1 id="pruebaNombre"></h1>
+      <p id="pruebaInstrucciones" class="texto-suave"></p>
+      <form id="formPrueba">
+        <div id="pruebaCampos"></div>
+        <button type="submit">SIGUIENTE</button>
+      </form>
+      <div class="fila">
+        <button type="button" id="botonAtras" class="secundario">ATRÁS</button>
+        <button type="button" id="botonSaltar" class="secundario">SALTAR</button>
+      </div>
+      <button type="button" id="botonMasTarde" class="enlace">Hacer pruebas más tarde</button>
+    </section>
 
-    <p id="resultado"></p>
+    <!-- PANTALLA 3: ESTADO DEL CAZADOR -->
+    <section id="pantallaEstado" class="oculto">
+      <h1 id="estadoNombre"></h1>
+      <p id="estadoDatos" class="texto-suave"></p>
+      <p id="estadoRango" class="grande"></p>
+      <div id="estadoStats"></div>
+      <p class="prueba">Pruebas</p>
+      <div id="estadoPruebas"></div>
+      <button type="button" id="botonContinuar">CONTINUAR PRUEBAS</button>
+      <button type="button" id="botonReiniciar" class="enlace">Reiniciar cazador</button>
+    </section>
   </main>
 
   <script src="app.js"></script>

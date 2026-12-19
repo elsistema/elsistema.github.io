@@ -2,6 +2,7 @@
   --acento: #a78bfa;
   --fondo: #07060d;
   --texto: #ece9ff;
+  --suave: #b9b2d9;
 }
 
 * {
@@ -45,9 +46,30 @@ h1 {
   margin-bottom: 12px;
 }
 
-#mensaje {
-  color: #b9b2d9;
-  margin-bottom: 24px;
+.texto-suave {
+  color: var(--suave);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.prueba {
+  margin: 8px 0 12px;
+  letter-spacing: 1px;
+  color: var(--acento);
+}
+
+.aviso {
+  color: var(--acento);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.grande {
+  display: block;
+  margin: 12px 0 16px;
+  font-size: 24px;
+  font-weight: bold;
+  color: var(--acento);
 }
 
 input {
@@ -70,6 +92,7 @@ input:focus {
 button {
   width: 100%;
   padding: 12px;
+  margin-bottom: 8px;
   background: transparent;
   border: 1px solid var(--acento);
   border-radius: 4px;
@@ -84,31 +107,60 @@ button:hover {
   color: var(--fondo);
 }
 
-@keyframes aparecer {
-  from { opacity: 0; transform: scale(0.9); }
-  to   { opacity: 1; transform: scale(1); }
+button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+button.secundario {
+  border-color: #3b3160;
+  color: var(--suave);
+  font-size: 14px;
+}
+
+button.enlace {
+  border: none;
+  color: var(--suave);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-decoration: underline;
+}
+
+button.enlace:hover {
+  background: transparent;
+  color: var(--texto);
+}
+
+.fila {
+  display: flex;
+  gap: 8px;
+}
+
+.fila-stat {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #2a2347;
+  font-size: 14px;
+  text-align: left;
+}
+
+.fila-stat span:last-child {
+  color: var(--acento);
+  text-align: right;
+}
+
+#estadoStats,
+#estadoPruebas {
+  margin-bottom: 20px;
 }
 
 .oculto {
   display: none;
 }
 
-.prueba {
-  margin-bottom: 12px;
-  letter-spacing: 1px;
-}
-
-#resultado {
-  margin-top: 20px;
-  font-size: 16px;
-  line-height: 1.8;
-  color: #b9b2d9;
-}
-
-.grande {
-  display: block;
-  margin-top: 12px;
-  font-size: 24px;
-  font-weight: bold;
-  color: var(--acento);
+@keyframes aparecer {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
 }
