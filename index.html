@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EL SISTEMA</title>
   <link rel="stylesheet" href="estilos.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icono-192.png">
+  <link rel="apple-touch-icon" href="icono-192.png">
+  <meta name="theme-color" content="#07060d">
 </head>
 <body>
   <main class="ventana">
@@ -126,5 +130,11 @@
   </nav>
 
   <script src="app.js"></script>
+  <script>
+    // Activa el modo sin internet (solo funciona cuando la app está publicada)
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
 </body>
 </html>
