@@ -156,6 +156,85 @@ button.enlace:hover {
   margin-bottom: 20px;
 }
 
+/* ----- Paso 6: misiones y disciplina ----- */
+#estadoAvisos p {
+  padding: 8px;
+  margin-bottom: 8px;
+  border: 1px solid #5b4a99;
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--texto);
+  text-align: left;
+}
+
+.titulo {
+  color: #f87171;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.castigo {
+  color: #f87171;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.tarea {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #2a2347;
+  text-align: left;
+  cursor: pointer;
+}
+
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--acento);
+}
+
+.hecho {
+  color: var(--acento);
+  margin: 12px 0;
+}
+
+.barra {
+  height: 8px;
+  margin: 4px 0 8px;
+  background: #2a2347;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.barra div {
+  height: 100%;
+  background: var(--acento);
+}
+
+.dias {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.dias button {
+  padding: 10px 0;
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0;
+  border-color: #3b3160;
+  color: var(--suave);
+}
+
+.dias button.activo {
+  background: var(--acento);
+  color: var(--fondo);
+  border-color: var(--acento);
+}
+
 .oculto {
   display: none;
 }

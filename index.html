@@ -42,13 +42,27 @@
 
     <!-- PANTALLA 3: ESTADO DEL CAZADOR -->
     <section id="pantallaEstado" class="oculto">
+      <div id="estadoAvisos"></div>
       <h1 id="estadoNombre"></h1>
+      <p id="estadoTitulo" class="titulo"></p>
       <p id="estadoDatos" class="texto-suave"></p>
       <p id="estadoRango" class="grande"></p>
       <div id="estadoStats"></div>
+
+      <p class="prueba">📜 Misión diaria</p>
+      <div id="estadoMision"></div>
+      <button type="button" id="botonEntreno">HE ENTRENADO HOY</button>
+
+      <p class="prueba">🔥 Disciplina</p>
+      <div id="estadoDisciplina"></div>
+
       <p class="prueba">Pruebas</p>
       <div id="estadoPruebas"></div>
       <button type="button" id="botonContinuar">CONTINUAR PRUEBAS</button>
+
+      <p class="prueba">😴 Días de descanso (máx. 2)</p>
+      <div id="estadoDescanso" class="dias"></div>
+      <button type="button" id="botonPausa" class="secundario"></button>
       <button type="button" id="botonReiniciar" class="enlace">Reiniciar cazador</button>
     </section>
   </main>
