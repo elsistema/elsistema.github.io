@@ -578,6 +578,11 @@ function mostrarMision() {
   const tareas = misionDeHoy();
   let html = "";
 
+  // Fecha de hoy y cuenta atrás hasta medianoche
+  const fecha = fechaBonita(hoy());
+  html += '<p class="texto-suave">📅 ' + fecha.charAt(0).toUpperCase() + fecha.slice(1) +
+    '<br>⏳ Nueva misión en <span id="cuentaAtras"></span></p>';
+
   if (datos.castigo && !registro.completada) {
     html += '<p class="castigo">🔴 ZONA DE CASTIGO: misión doble</p>';
   }
@@ -595,6 +600,7 @@ function mostrarMision() {
     html += '<p class="hecho">✔ Misión de hoy completada</p>';
   }
   caja.innerHTML = html;
+  actualizarReloj();
 
   if (registro.entreno) {
     botonEntreno.textContent = "✔ ENTRENO REGISTRADO";
@@ -622,6 +628,35 @@ function mostrarDisciplina() {
   html += fila("Penalizaciones este mes", penalizacionesMes + " / " + MAX_PENALIZACIONES);
   document.getElementById("estadoDisciplina").innerHTML = html;
 }
+
+// =====================================================
+// RELOJ: cuenta atrás y cambio de día a medianoche
+// =====================================================
+let diaMostrado = hoy();
+
+function actualizarReloj() {
+  // ¿Ha pasado la medianoche con la app abierta?
+  if (hoy() !== diaMostrado) {
+    diaMostrado = hoy();
+    revisarDias();
+    if (!document.getElementById("pantallaEstado").classList.contains("oculto")) {
+      mostrarEstado();
+    }
+    return;
+  }
+
+  const cuentaAtras = document.getElementById("cuentaAtras");
+  if (cuentaAtras === null) return;
+
+  const ahora = new Date();
+  const medianoche = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1);
+  const minutos = Math.ceil((medianoche - ahora) / 60000);
+  const horas = Math.floor(minutos / 60);
+  cuentaAtras.textContent = horas + " h " + (minutos % 60) + " min";
+}
+
+// Revisa el reloj cada 30 segundos
+setInterval(actualizarReloj, 30000);
 
 // Marcar una casilla de la misión
 document.getElementById("estadoMision").addEventListener("change", function (evento) {
