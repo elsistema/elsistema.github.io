@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Borrar mi cuenta · ÉLITE</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <main>
+    <section>
+      <h1>Borrar mi cuenta</h1>
+      <p class="texto-suave">Si ya no tienes la app (por ejemplo, has perdido el móvil), desde aquí puedes borrar tu cuenta de ÉLITE.</p>
+      <p>Se borra de la nube, al momento y para siempre: tus datos, tu Placa, tu escuadra y tus hazañas del muro. No se puede deshacer.</p>
+      <p class="texto-suave">Si todavía tienes la app, también puedes hacerlo en Ajustes → Cuenta.</p>
+      <form id="formBorrar">
+        <input id="email" type="email" placeholder="Tu email" autocomplete="email" required>
+        <input id="contrasena" type="password" placeholder="Tu contraseña" autocomplete="current-password" required>
+        <label class="consentimiento"><input id="seguro" type="checkbox" required> Entiendo que se borra todo y no se puede recuperar.</label>
+        <button type="submit">BORRAR MI CUENTA</button>
+      </form>
+      <p id="aviso" class="texto-suave"></p>
+      <p class="texto-suave">¿Has olvidado la contraseña? Abre la app, ve a Ajustes → Cuenta y pulsa «He olvidado mi contraseña».</p>
+      <p><a href="./">← Volver a ÉLITE</a></p>
+    </section>
+  </main>
+  <script>
+    // Misma dirección y clave pública que la app (nube.js)
+    const NUBE_URL = "https://zggwlvnofohsrsjoqnaw.supabase.co";
+    const NUBE_CLAVE = "sb_publishable_QGCSwoRBJwWVPt0MkMgOlw_VuNbe2Va";
+    document.getElementById("formBorrar").addEventListener("submit", async function (evento) {
+      evento.preventDefault();
+      const aviso = document.getElementById("aviso");
+      const boton = this.querySelector("button");
+      boton.disabled = true;
+      aviso.textContent = "Comprobando…";
+      try {
+        const entrada = await fetch(NUBE_URL + "/auth/v1/token?grant_type=password", {
+          method: "POST",
+          headers: { apikey: NUBE_CLAVE, "Content-Type": "application/json" },
+          body: JSON.stringify({ email: document.getElementById("email").value.trim(), password: document.getElementById("contrasena").value })
+        });
+        if (!entrada.ok) throw new Error("Email o contraseña incorrectos.");
+        const sesion = await entrada.json();
+        const borrado = await fetch(NUBE_URL + "/rest/v1/rpc/borrar_cuenta", {
+          method: "POST",
+          headers: { apikey: NUBE_CLAVE, Authorization: "Bearer " + sesion.access_token, "Content-Type": "application/json" },
+          body: "{}"
+        });
+        if (!borrado.ok) throw new Error("No se ha podido borrar. Inténtalo de nuevo más tarde.");
+        this.remove();
+        aviso.textContent = "✔ Tu cuenta y todos tus datos de la nube se han borrado.";
+      } catch (e) {
+        aviso.textContent = "✖ " + (e.message === "Failed to fetch" ? "Sin conexión. Inténtalo cuando tengas internet." : e.message);
+        boton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
