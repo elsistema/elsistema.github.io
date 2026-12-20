@@ -22,7 +22,8 @@ function mostrar(idPantalla) {
   if (esPestana) {
     pestanaActual = idPantalla;
     for (const boton of document.querySelectorAll("#barraPestanas button")) {
-      boton.classList.toggle("activa", boton.dataset.pestana === idPantalla);
+      // El Códice vive dentro de Ajustes
+      boton.classList.toggle("activa", boton.dataset.pestana === (idPantalla === "pantallaCodice" ? "pantallaAjustes" : idPantalla));
     }
   }
   // Solo se sube arriba al cambiar de pantalla (no al marcar una tarea)
@@ -35,6 +36,15 @@ document.getElementById("barraPestanas").addEventListener("click", function (eve
   if (boton === null) return;
   avisoReciente = "";
   pestanaActual = boton.dataset.pestana;
+  mostrarEstado();
+});
+
+// Botones que llevan de una pantalla a otra (Ajustes ↔ Códice)
+document.addEventListener("click", function (evento) {
+  const boton = evento.target.closest("[data-ir]");
+  if (boton === null) return;
+  sonar("click");
+  pestanaActual = boton.dataset.ir;
   mostrarEstado();
 });
 

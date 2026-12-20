@@ -1219,5 +1219,10 @@ button:disabled { opacity: 0.5; cursor: default; }
 .form-cuenta input { width: 100%; }
 .ya-tengo-cuenta { margin-top: 18px; }
 .ya-tengo-cuenta summary { cursor: pointer; color: var(--acento); }
-#barraPestanas button span { font-size: 9.5px; letter-spacing: 0; }
+#barraPestanas button span { font-size: 10.5px; letter-spacing: 0.02em; }
 #barraPestanas { padding: 2px 2px; }
+
+/* 10.1: el Códice dentro de Ajustes */
+.boton-codice { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 18px; }
+.boton-codice .icono { width: 20px; height: 20px; }
+.volver-ajustes { margin: 0 0 6px; padding: 0; text-align: left; }
