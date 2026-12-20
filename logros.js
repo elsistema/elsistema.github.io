@@ -318,7 +318,7 @@ document.getElementById("botonCompartirTarjeta").addEventListener("click", async
     const blob = await new Promise(r => lienzo.toBlob(r, "image/png"));
     const archivo = new File([blob], "placa-elite.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-      await navigator.share({ files: [archivo], title: NOMBRE_APP, text: "Mi placa de Rankora · elsistema.github.io" });
+      await navigator.share({ files: [archivo], title: NOMBRE_APP, text: "Mi placa de Vyxto · elsistema.github.io" });
     } else {
       const enlace = document.createElement("a");
       enlace.href = URL.createObjectURL(blob);

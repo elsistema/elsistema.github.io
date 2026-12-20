@@ -974,7 +974,7 @@ document.getElementById("archivoCopia").addEventListener("change", function (eve
         location.reload();
       }
     } catch (error) {
-      alert("Ese archivo no es una copia válida de Rankora.");
+      alert("Ese archivo no es una copia válida de Vyxto.");
     }
   };
   lector.readAsText(archivo);

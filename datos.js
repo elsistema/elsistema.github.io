@@ -1,8 +1,8 @@
 // =====================================================
 // 1. DATOS DEL JUEGO
 // =====================================================
-const VERSION = "10.5";
-const NOMBRE_APP = "Rankora";
+const VERSION = "10.6";
+const NOMBRE_APP = "Vyxto";
 // Cómo te llama el Mando según tu rango global (antes de las pruebas: Iniciado)
 const TRATAMIENTOS = ["Recluta", "Aspirante", "Luchador", "Guerrero", "Veterano", "Campeón", "Titán", "Leyenda"];
 
