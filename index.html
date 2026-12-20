@@ -337,6 +337,19 @@
     </div>
   </div>
 
+  <!-- PANTALLA DE ASCENSO (al vencer a un guardián) y aviso de subida de división -->
+  <div id="ascenso" class="oculto">
+    <div class="foco"></div><div class="suelo"></div>
+    <p class="asc-sistema" id="ascSistema">[ SISTEMA ]</p>
+    <p class="asc-texto" id="ascTexto"></p>
+    <p class="asc-frase" id="ascFrase"></p>
+    <div class="asc-galon" id="ascGalon"></div>
+    <p class="asc-rango" id="ascRango"></p>
+    <p class="asc-pl" id="ascPl"></p>
+    <button type="button" id="botonCerrarAscenso" class="secundario oculto">CONTINUAR</button>
+  </div>
+  <div id="subidaDivision" class="oculto"></div>
+
   <!-- BARRA DE PESTAÑAS (abajo) -->
   <nav id="barraPestanas" class="oculto">
     <button type="button" data-pestana="pantallaHoy">🏠<span>Hoy</span></button>
@@ -353,6 +366,7 @@
   <script src="calendario.js"></script>
   <script src="cronometro.js"></script>
   <script src="insignias.js"></script>
+  <script src="sonidos.js"></script>
   <script src="pantallas.js"></script>
   <script>
     // Activa el modo sin internet (solo funciona cuando la app está publicada)

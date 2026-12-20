@@ -290,7 +290,9 @@ document.getElementById("formPrueba").addEventListener("submit", function (event
   }
 
   if (modo === "reevaluacion") {
+    const statAntes = puntosStat(prueba.stat);
     apuntarMarca(prueba, marca, "reevaluacion");
+    comprobarSubida(prueba.stat, statAntes);
     datos.reevaluacion.hechas.push(prueba.id);
     guardar();
     resultado.textContent = "✔ " + prueba.nombre + ": " + nombreRango(puntosPrueba(prueba));
@@ -310,6 +312,7 @@ function guardarRecord(prueba, marca) {
   }
 
   const antes = puntosPrueba(prueba);
+  const statAntes = puntosStat(prueba.stat);
   apuntarMarca(prueba, marca, "record");
   const despues = puntosPrueba(prueba);
 
@@ -345,6 +348,8 @@ function guardarRecord(prueba, marca) {
   apuntarEvolucion();
   guardar();
   mostrarEstado();
+  sonar("record");
+  comprobarSubida(prueba.stat, statAntes);
 }
 
 // Solo se puede corregir una marca durante las 24 horas siguientes a apuntarla
@@ -450,14 +455,10 @@ function abrirCombate(stat) {
   const permiso = puedeExaminarse(stat);
   const pruebasStat = PRUEBAS.filter(p => p.stat === stat).map(p => p.nombre).join(", ");
 
-  let html = '<p class="modo">EXAMEN DE ASCENSO · ' + STATS[stat].toUpperCase() + "</p>";
-  html += '<p class="jefe">⚔ Enfréntate al ' + jefe.nombre + "</p>";
-  html += '<p class="frase-jefe">' + jefe.reto + "</p>";
-  html += '<p class="texto-suave">' + RANGOS[techo] + " → " + RANGOS[techo + 1] + "</p>";
-  html += fila("Vida del jefe", vidaJefe(stat) + " (armadura +" + jefe.armadura + ")");
-  html += fila("Tu ataque con tus récords", Math.round(puntosStatReales(stat, datos.marcas, datos.perfil.peso)));
+  let html = '<p class="modo">EXAMEN DE ASCENSO · ' + nombreStat(stat).toUpperCase() + "</p>";
+  html += expedienteJefe(techo, stat);
   html += '<p class="texto-suave" style="margin-top:12px">Pruebas del combate: ' + pruebasStat +
-    ".<br>Tu ataque será la media de lo que hagas HOY. Si supera su vida, ganas y subes a " + RANGOS[techo + 1] + " IV.</p>";
+    ".<br>Tu ataque será la media de lo que hagas HOY. Si supera su vida, ganas y " + nombreStat(stat) + " sube a " + RANGOS[techo + 1] + ".</p>";
   if (!permiso.si) {
     html += '<p class="castigo">🔒 ' + permiso.motivo + "</p>";
   } else {
@@ -511,12 +512,15 @@ function resolverCombate() {
     html += '<p class="frase-jefe">' + jefe.victoria + "</p>";
     html += '<p class="texto-suave">' + jefe.nombre + " ha caído. " + STATS[stat] + " asciende a " + RANGOS[techo + 1].toUpperCase() + ". +" + PL_VICTORIA + " PL.</p>";
     avisos.push("⚔ ¡ASCENSO! Has vencido al " + jefe.nombre + ". " + STATS[stat] + ": " + nombreRango(puntosStat(stat)) + ".");
+    pantallaAscenso(jefe, techo, stat);
   } else {
     datos.derrotas[stat] = hoy();
     html += '<div class="barra vida"><div style="width: ' + porcentaje + '%"></div></div>';
     html += '<p class="derrota">💀 DERROTA</p>';
     html += '<p class="frase-jefe">' + jefe.derrota + "</p>";
     html += '<p class="texto-suave">Al ' + jefe.nombre + " le queda un " + porcentaje + " % de vida. Entrena y vuelve en " + DIAS_TRAS_DERROTA + " días.</p>";
+    sonar("derrota");
+    vibrar([300]);
     avisos.push("💀 Derrota contra el " + jefe.nombre + ". Podrás volver a intentarlo en " + DIAS_TRAS_DERROTA + " días.");
   }
   apuntarEvolucion();
@@ -1052,8 +1056,8 @@ document.getElementById("ajusteSexo").addEventListener("change", function (event
 function mostrarAjustes() {
   document.getElementById("ajusteSexo").value = datos.perfil.sexo;
   document.getElementById("textoMaterial").textContent = datos.perfil.material === "casa"
-    ? "🏠 Sin material (en casa). Se elige al registrarte."
-    : "🏋️ Gimnasio o casa con barra y discos. Se elige al registrarte.";
+    ? "🏠 En casa: pruebas con tu propio peso corporal. Se elige al registrarte."
+    : "🏋️ Gimnasio: pruebas con barra y discos. Se elige al registrarte.";
   document.getElementById("textoVersion").textContent = "EL SISTEMA · Versión " + VERSION;
   const sugerencia = document.getElementById("botonSugerencia");
   sugerencia.classList.toggle("oculto", URL_SUGERENCIAS === "");
@@ -1106,6 +1110,129 @@ function mostrarCabecera() {
   const orden = String(diasEntre(datos.inicio, hoy()) + 1).padStart(4, "0");
   const titulo = document.getElementById("tituloMision");
   titulo.lastChild.textContent = "Misión diaria · Orden Nº " + orden;
+}
+
+// ----- Paso 9.9.2: expediente del guardián, ascenso y subida de división -----
+function nombreStat(stat) {
+  return STATS[stat].replace(/^\S+\s/, "");
+}
+
+// ¿Este guardián ya ha caído (o lo has superado) en algún atributo?
+function jefeDesclasificado(indice) {
+  return Object.keys(STATS).some(st => datos.techo[st] !== undefined && datos.techo[st] > indice);
+}
+
+function expedienteJefe(indice, stat) {
+  const jefe = JEFES[indice];
+  const exp = EXPEDIENTES[indice];
+  const abierto = jefeDesclasificado(indice);
+  const perfil = exp.perfil.replace(/\[\[(.+?)\]\]/g, abierto ? "$1" : '<span class="tachado">$1</span>');
+  return '<div class="expediente">' +
+    '<div class="exp-meta"><span>EXP. Nº ' + exp.num + "</span><span>GUARDIÁN " + (indice + 1) + "/" + JEFES.length + "</span></div>" +
+    '<h3 class="exp-nombre">' + jefe.nombre.toUpperCase() + "</h3>" + simboloJefe(indice) +
+    '<div class="sello' + (abierto ? " verde" : "") + '">' + (abierto ? "DESCLASIFICADO" : "CLASIFICADO") + "</div>" +
+    '<p><span class="maquina">PELDAÑO:</span> ' + RANGOS[indice] + " → " + RANGOS[indice + 1] + "</p>" +
+    '<p><span class="maquina">ATRIBUTO:</span> ' + nombreStat(stat) + "</p>" +
+    '<p><span class="maquina">VIDA:</span> ' + vidaJefe(stat) + " (armadura +" + jefe.armadura + ")</p>" +
+    '<p><span class="maquina">TU ATAQUE:</span> ' + Math.round(puntosStatReales(stat, datos.marcas, datos.perfil.peso)) + " con tus récords</p>" +
+    '<p><span class="maquina">PERFIL:</span> ' + perfil + "</p>" +
+    '<p class="maquina exp-reto">ÚLTIMAS PALABRAS ANTES DEL COMBATE:</p>' +
+    '<p class="frase-jefe">' + jefe.reto + "</p></div>";
+}
+
+let tiemposAscenso = [];
+
+function escribirLento(elemento, texto, velocidad, alAcabar) {
+  let i = 0;
+  elemento.textContent = "";
+  const paso = function () {
+    elemento.textContent = texto.slice(0, ++i);
+    if (i % 2) sonar("tecla");
+    if (i < texto.length) tiemposAscenso.push(setTimeout(paso, velocidad));
+    else if (alAcabar) alAcabar();
+  };
+  paso();
+}
+
+function pantallaAscenso(jefe, rangoViejo, stat) {
+  const caja = document.getElementById("ascenso");
+  const galonCaja = document.getElementById("ascGalon");
+  const rangoNuevo = Math.min(7, Math.floor(puntosStat(stat) / 100));
+  tiemposAscenso.forEach(clearTimeout);
+  tiemposAscenso = [];
+  caja.className = "";
+  caja.style.setProperty("--acento", ASPECTO_RANGOS[rangoViejo].c);
+  for (const id of ["ascTexto", "ascFrase", "ascRango", "ascPl"]) document.getElementById(id).textContent = "";
+  document.getElementById("botonCerrarAscenso").classList.add("oculto");
+  galonCaja.className = "asc-galon";
+  galonCaja.innerHTML = galon(rangoViejo);
+
+  tiemposAscenso.push(setTimeout(function () {
+    document.getElementById("ascSistema").classList.add("parpadeo");
+    sonar("aviso");
+  }, 300));
+  tiemposAscenso.push(setTimeout(function () {
+    escribirLento(document.getElementById("ascTexto"), "⚔ HAS VENCIDO AL " + jefe.nombre.toUpperCase(), 45, function () {
+      escribirLento(document.getElementById("ascFrase"), jefe.victoria, 40, function () {
+        caja.style.setProperty("--acento", ASPECTO_RANGOS[rangoNuevo].c);
+        caja.classList.add("luz");
+        sonar("sello");
+        vibrar([120, 80, 300]);
+        galonCaja.innerHTML = galon(rangoNuevo);
+        void galonCaja.offsetWidth;
+        galonCaja.classList.add("sube");
+        chispas(caja);
+        tiemposAscenso.push(setTimeout(function () {
+          document.getElementById("ascRango").textContent = nombreStat(stat).toUpperCase() + " · " + nombreRango(puntosStat(stat)).toUpperCase();
+          let n = 0;
+          const contar = function () {
+            document.getElementById("ascPl").textContent = "+" + n + " PL";
+            if (n++ < PL_VICTORIA) tiemposAscenso.push(setTimeout(contar, 35));
+            else document.getElementById("botonCerrarAscenso").classList.remove("oculto");
+          };
+          contar();
+        }, 900));
+      });
+    });
+  }, 1500));
+}
+
+function chispas(caja) {
+  for (let k = 0; k < 40; k++) {
+    const c = document.createElement("i");
+    c.className = "chispa";
+    c.style.left = (45 + Math.random() * 10) + "%";
+    c.style.top = "50%";
+    c.style.setProperty("--dx", (Math.random() * 300 - 150) + "px");
+    c.style.setProperty("--dy", (-80 - Math.random() * 260) + "px");
+    c.style.animationDelay = (Math.random() * 0.6) + "s";
+    caja.appendChild(c);
+  }
+}
+
+document.getElementById("botonCerrarAscenso").addEventListener("click", function () {
+  tiemposAscenso.forEach(clearTimeout);
+  const caja = document.getElementById("ascenso");
+  caja.querySelectorAll(".chispa").forEach(c => c.remove());
+  caja.className = "oculto";
+  document.getElementById("ascSistema").classList.remove("parpadeo");
+});
+
+// Versión corta (2 s) cuando un atributo sube de división
+function comprobarSubida(stat, antes) {
+  const despues = puntosStat(stat);
+  if (Math.floor(despues / 25) <= Math.floor(antes / 25)) return;
+  const aviso = document.getElementById("subidaDivision");
+  const indice = Math.min(7, Math.floor(despues / 100));
+  aviso.style.setProperty("--acento", ASPECTO_RANGOS[indice].c);
+  aviso.innerHTML = galon(indice) + '<div><p class="sub-titulo">▲ SUBES DE DIVISIÓN</p><p class="sub-rango">' +
+    nombreStat(stat) + " · " + nombreRango(despues) + "</p></div>";
+  aviso.className = "";
+  void aviso.offsetWidth;
+  aviso.className = "visible";
+  sonar("mision");
+  vibrar([60, 40, 60]);
+  setTimeout(function () { aviso.className = "oculto"; }, 2600);
 }
 
 // =====================================================

@@ -129,3 +129,33 @@ function ponerIconos() {
     el.insertAdjacentHTML("afterbegin", icono(el.dataset.icono));
   }
 }
+
+// ----- Símbolo de cada guardián (insignia militar de línea) -----
+// 0 Ryan: 1 galón · 1 Miller: 2 · 2 Walker: 3 y arco · 3 Jackson: 1 barra · 4 Hayes: 2 barras
+// 5 Brooks: 1 estrella · 6 Graves: 2 estrellas
+function simboloJefe(i) {
+  const escudo = '<path d="M32 4l24 9v17c0 15-10 26-24 30C18 56 8 45 8 30V13z"/>';
+  const hexagono = '<path d="M32 3l25 14.5v29L32 61 7 46.5v-29z"/>';
+  const estrella = (x, y, r) => {
+    let d = "";
+    for (let k = 0; k < 10; k++) {
+      const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.42 : r;
+      d += (k ? "L" : "M") + (x + Math.cos(a) * rr).toFixed(1) + " " + (y + Math.sin(a) * rr).toFixed(1);
+    }
+    return '<path d="' + d + 'Z"/>';
+  };
+  const galones = n => {
+    let d = "";
+    for (let k = 0; k < n; k++) d += '<path d="M19 ' + (30 + k * 8) + "l13-8 13 8" + '"/>';
+    return d;
+  };
+  let s;
+  if (i === 0) s = escudo + galones(1);
+  else if (i === 1) s = escudo + galones(2);
+  else if (i === 2) s = escudo + galones(3) + '<path d="M19 50q13 7 26 0"/>';
+  else if (i === 3) s = escudo + '<rect x="27" y="18" width="10" height="26" rx="1"/>';
+  else if (i === 4) s = escudo + '<rect x="21" y="18" width="8" height="26" rx="1"/><rect x="35" y="18" width="8" height="26" rx="1"/>';
+  else if (i === 5) s = hexagono + estrella(32, 31, 13);
+  else s = hexagono + estrella(23, 30, 9) + estrella(41, 30, 9) + '<path d="M20 46h24"/>';
+  return '<svg class="simbolo-jefe" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">' + s + "</svg>";
+}
