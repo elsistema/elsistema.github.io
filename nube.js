@@ -537,7 +537,7 @@ function mostrarCuenta() {
   if (!datos.consentimiento) {
     caja.innerHTML = '<p>☁ Conectado como <b>' + esc(sesion.usuario.email) + "</b></p>" +
       '<div class="caja-consentimiento"><p class="texto-suave">⚠ Para guardar tus datos en la nube y usar la escuadra necesitamos tu permiso. Mientras tanto no se sube nada.</p>' +
-      '<label class="consentimiento"><input type="checkbox" id="casillaConsentimiento"> ' + esc(TEXTO_CONSENTIMIENTO) + "</label>" +
+      '<label class="consentimiento"><input type="checkbox" id="casillaConsentimiento"> ' + esc(TEXTO_CONSENTIMIENTO) + "</label>" + '<p class="texto-suave enlace-politica"><a href="privacidad.html" target="_blank" rel="noopener">📜 Leer la política de privacidad</a></p>' +
       '<button type="button" id="botonDarConsentimiento">ACEPTAR</button></div>' +
       '<button type="button" id="botonCerrarSesion" class="secundario">CERRAR SESIÓN</button>' +
       '<button type="button" id="botonBorrarCuenta" class="enlace">Borrar mi cuenta y mis datos de la nube</button>' +
@@ -564,7 +564,7 @@ function formularioCuenta(soloEntrar) {
     '<input type="password" name="contrasena" placeholder="Contraseña (mínimo 6)" autocomplete="current-password" minlength="6" required>' +
     '<button type="submit" name="accion" value="entrar">ENTRAR</button>' +
     (soloEntrar ? "" :
-      '<label class="consentimiento"><input type="checkbox" name="acepto"> ' + esc(TEXTO_CONSENTIMIENTO) + "</label>" +
+      '<label class="consentimiento"><input type="checkbox" name="acepto"> ' + esc(TEXTO_CONSENTIMIENTO) + "</label>" + '<p class="texto-suave enlace-politica"><a href="privacidad.html" target="_blank" rel="noopener">📜 Leer la política de privacidad</a></p>' +
       '<button type="submit" name="accion" value="crear" class="secundario">CREAR CUENTA</button>') +
     '<button type="button" class="enlace olvido">He olvidado mi contraseña</button>' +
     '<p class="texto-suave aviso-cuenta"></p></form>';
