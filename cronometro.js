@@ -172,3 +172,22 @@ document.getElementById("descansoOpciones").addEventListener("click", function (
   cronoDescanso = crearCrono(caja, segundos, {});
   marchaCrono(cronoDescanso);
 });
+
+// Descanso libre: eliges tú los minutos y segundos (se recuerda el último)
+document.getElementById("botonDescansoLibre").addEventListener("click", function () {
+  const caja = document.getElementById("descansoLibre");
+  caja.classList.toggle("oculto");
+  const ultimo = datos.descansoLibre || 300;
+  document.getElementById("libreMin").value = Math.floor(ultimo / 60);
+  document.getElementById("libreSeg").value = ultimo % 60;
+});
+
+document.getElementById("botonEmpezarLibre").addEventListener("click", function () {
+  const segundos = Number(document.getElementById("libreMin").value || 0) * 60 +
+    Number(document.getElementById("libreSeg").value || 0);
+  if (segundos <= 0) return;
+  datos.descansoLibre = segundos;
+  guardar();
+  cronoDescanso = crearCrono(document.getElementById("cronoDescanso"), segundos, {});
+  marchaCrono(cronoDescanso);
+});

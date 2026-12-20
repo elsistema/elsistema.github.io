@@ -111,6 +111,12 @@
           <button type="button" class="chip" data-descanso="90">1:30</button>
           <button type="button" class="chip" data-descanso="120">2:00</button>
           <button type="button" class="chip" data-descanso="180">3:00</button>
+          <button type="button" class="chip" id="botonDescansoLibre">✏ Libre</button>
+        </div>
+        <div id="descansoLibre" class="fila oculto">
+          <label class="mini">Minutos<input id="libreMin" type="number" min="0" max="59" inputmode="numeric"></label>
+          <label class="mini">Segundos<input id="libreSeg" type="number" min="0" max="59" inputmode="numeric"></label>
+          <button type="button" id="botonEmpezarLibre" class="boton-libre">▶</button>
         </div>
         <div id="cronoDescanso" class="crono"></div>
       </div>
@@ -203,7 +209,7 @@
           <p class="relato">La fuerza no se construye en un día épico, sino en cien días normales.</p>
           <p class="claro">📖 <b>En claro:</b> 5 ejercicios que cambian cada día y suben con tu rango. Puedes repartirlos a lo largo del día. Los días que entrenas, pulsa <b>"He entrenado hoy"</b> y cuenta como misión. La misión se renueva a medianoche.</p>
           <p class="claro">📖 <b>Todo se cuenta a las 00:00.</b> Durante el día puedes marcar y desmarcar las casillas y el botón de entreno las veces que quieras. A medianoche el Sistema mira lo que está marcado y suma los PL, la racha o la penalización.</p>
-          <p class="claro">📖 <b>Registro de entrenos:</b> con "📝 Apuntar entreno" anotas qué has hecho (tipo de entreno, ejercicios con series × repeticiones × kg, cardio en minutos y km, tu WOD y una nota). Al guardarlo, "He entrenado hoy" se marca solo. En Progreso verás tu historial y tu mejor marca de cada ejercicio. Los ejercicios que escribas tú se recuerdan para la próxima vez. Arriba tienes un <b>cronómetro de descanso</b> entre series (1, 1:30, 2 o 3 minutos): pita y vibra al acabar.</p>
+          <p class="claro">📖 <b>Registro de entrenos:</b> con "📝 Apuntar entreno" anotas qué has hecho (tipo de entreno, ejercicios con series × repeticiones × kg, cardio en minutos y km, tu WOD y una nota). Al guardarlo, "He entrenado hoy" se marca solo. En Progreso verás tu historial y tu mejor marca de cada ejercicio. Los ejercicios que escribas tú se recuerdan para la próxima vez. Arriba tienes un <b>cronómetro de descanso</b> entre series (1, 1:30, 2 o 3 minutos, o el tiempo que tú quieras con "✏ Libre"): pita y vibra al acabar.</p>
           <p class="claro">📖 <b>Calendario de la racha:</b> en Progreso ves cada día del mes: 🔥 cumplido, 💀 fallado, 😴 descanso, ⏸ pausa y ⚫ días sin abrir la app.</p>
         </details>
         <details><summary>VI. La Llama</summary>

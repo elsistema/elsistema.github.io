@@ -1,7 +1,7 @@
 // =====================================================
 // 1. DATOS DEL JUEGO
 // =====================================================
-const VERSION = "9.8";
+const VERSION = "9.8.1";
 
 // Enlace al formulario de sugerencias (Google Forms). Vacío = no se enseña el botón.
 const URL_SUGERENCIAS = "";

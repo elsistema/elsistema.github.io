@@ -812,3 +812,17 @@ textarea {
 .cal-leyenda {
   font-size: 12px;
 }
+
+#descansoLibre {
+  align-items: flex-end;
+  margin-bottom: 8px;
+}
+
+#descansoLibre input {
+  margin-bottom: 0;
+}
+
+#descansoLibre .boton-libre {
+  flex: 0 0 56px;
+  margin-bottom: 0;
+}
