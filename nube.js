@@ -255,7 +255,7 @@ async function comprobarNube() {
   }
 }
 
-// ----- Invitaciones: el enlace lleva el código (elsistema.github.io/?amigo=ELT-XXXXX) -----
+// ----- Invitaciones: el enlace lleva el código (vencexfit.com/?amigo=ELT-XXXXX) -----
 const CLAVE_INVITACION = "eliteInvitacion";
 (function () {
   const codigo = new URLSearchParams(location.search).get("amigo");
@@ -450,7 +450,7 @@ document.getElementById("escuadraContenido").addEventListener("click", async fun
   }
   if (evento.target.id === "botonCompartirCodigo") {
     const yo = escuadra.perfiles.find(p => p.id === escuadra.yo);
-    const texto = "Únete a mi escuadra en " + NOMBRE_APP + ". Abre este enlace y, cuando tengas tu cuenta, te añadirá solo: https://elsistema.github.io/?amigo=" + yo.codigo;
+    const texto = "Únete a mi escuadra en " + NOMBRE_APP + ". Abre este enlace y, cuando tengas tu cuenta, te añadirá solo: https://vencexfit.com/?amigo=" + yo.codigo;
     if (navigator.share) {
       navigator.share({ title: NOMBRE_APP, text: texto }).catch(() => {});
     } else {

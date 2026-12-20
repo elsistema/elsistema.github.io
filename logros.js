@@ -213,7 +213,7 @@ function tarjetaSVG(fuentes) {
     s += '<text x="' + x + '" y="' + (y + 8) + '" text-anchor="middle" ' + plantilla + ' font-size="24" fill="' + c + '">' + esc(valor) + "</text>";
     s += '<text x="' + x + '" y="' + (y + 21) + '" text-anchor="middle" ' + letra + ' font-size="8.5" letter-spacing="1.5" fill="#9a97a8">' + nombre + "</text>";
   });
-  s += '<text x="' + cx + '" y="' + (alto - 14) + '" text-anchor="middle" ' + letra + ' font-size="9" letter-spacing="3" fill="#ffffff" fill-opacity=".4">ELSISTEMA.GITHUB.IO</text>';
+  s += '<text x="' + cx + '" y="' + (alto - 14) + '" text-anchor="middle" ' + letra + ' font-size="9" letter-spacing="3" fill="#ffffff" fill-opacity=".4">VENCEXFIT.COM</text>';
   return s + "</svg>";
 }
 
@@ -318,7 +318,7 @@ document.getElementById("botonCompartirTarjeta").addEventListener("click", async
     const blob = await new Promise(r => lienzo.toBlob(r, "image/png"));
     const archivo = new File([blob], "placa-elite.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-      await navigator.share({ files: [archivo], title: NOMBRE_APP, text: "Mi placa de Vencex · elsistema.github.io" });
+      await navigator.share({ files: [archivo], title: NOMBRE_APP, text: "Mi placa de Vencex · vencexfit.com" });
     } else {
       const enlace = document.createElement("a");
       enlace.href = URL.createObjectURL(blob);
