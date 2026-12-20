@@ -1,13 +1,13 @@
 // =====================================================
 // 1. DATOS DEL JUEGO
 // =====================================================
-const VERSION = "10.10";
+const VERSION = "10.11";
 const NOMBRE_APP = "Vencex";
 // Cómo te llama el Mando según tu rango global (antes de las pruebas: Iniciado)
 const TRATAMIENTOS = ["Recluta", "Aspirante", "Luchador", "Guerrero", "Veterano", "Campeón", "Titán", "Leyenda"];
 
 // Enlace al formulario de sugerencias (Google Forms). Vacío = no se enseña el botón.
-const URL_SUGERENCIAS = "";
+const URL_SUGERENCIAS = "https://docs.google.com/forms/d/e/1FAIpQLSdMpD8afT8KUK02_3j__OoPs83E0WP5sfoKUoiW-FLUydQT_w/viewform";
 
 const RANGOS = ["Hierro", "Bronce", "Plata", "Oro", "Platino", "Esmeralda", "Diamante", "Maestro"];
 const DIVISIONES = ["IV", "III", "II", "I"];
