@@ -5,6 +5,7 @@ const PANTALLAS = ["pantallaPrologo", "pantallaRegistro", "pantallaEntreno", "pa
   "pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaCodice", "pantallaAjustes"];
 const PESTANAS = ["pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaCodice", "pantallaAjustes"];
 let pestanaActual = "pantallaHoy";
+let pantallaVisible = null;
 let avisoReciente = ""; // mensaje de un récord o combate, para enseñarlo en su pestaña
 
 function mostrar(idPantalla) {
@@ -12,6 +13,8 @@ function mostrar(idPantalla) {
     document.getElementById(id).classList.add("oculto");
   }
   document.getElementById(idPantalla).classList.remove("oculto");
+  const cambiaDePantalla = idPantalla !== pantallaVisible;
+  pantallaVisible = idPantalla;
 
   // La barra de pestañas solo se ve en las pestañas (no en pruebas ni combates)
   const esPestana = PESTANAS.includes(idPantalla);
@@ -22,7 +25,8 @@ function mostrar(idPantalla) {
       boton.classList.toggle("activa", boton.dataset.pestana === idPantalla);
     }
   }
-  window.scrollTo(0, 0);
+  // Solo se sube arriba al cambiar de pantalla (no al marcar una tarea)
+  if (cambiaDePantalla) window.scrollTo(0, 0);
 }
 
 // Cambiar de pestaña
@@ -804,8 +808,11 @@ document.getElementById("estadoMision").addEventListener("change", function (eve
   const casilla = evento.target;
   if (casilla.dataset.tarea === undefined) return;
   const registro = registroDeHoy();
+  const antes = nivelMision(registro);
   registro.tareas[Number(casilla.dataset.tarea)] = casilla.checked;
   guardar();
+  if (casilla.checked && nivelMision(registro) === "completa" && antes !== "completa") sonar("mision");
+  else if (casilla.checked) sonar("click");
   mostrarEstado();
 });
 
