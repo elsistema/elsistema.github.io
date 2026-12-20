@@ -462,6 +462,20 @@ function esMayor() {
   return datos.perfil && datos.perfil.edad >= 45;
 }
 
+// ¿Tu marca de flexiones es de 3 o menos? Entonces los ejercicios de brazos van con las rodillas apoyadas
+function pocasFlexiones() {
+  const marca = datos.marcas ? datos.marcas.flexiones : undefined;
+  return typeof marca === "number" && marca <= 3;
+}
+
+// La versión que te toca de un ejercicio: primero la de rodillas y, si tienes 45 o más, la suave (manda)
+function versionEjercicio(e) {
+  let r = e;
+  if (pocasFlexiones() && e.rodillas) r = Object.assign({}, r, e.rodillas);
+  if (esMayor() && e.suave) r = Object.assign({}, r, e.suave);
+  return r;
+}
+
 // Semana de descarga: ¿activa? ¿cuándo se puede pedir otra?
 function descargaActiva() {
   return datos.descarga !== null && diasEntre(datos.descarga, hoy()) < DESCARGA_DIAS;
@@ -492,7 +506,7 @@ function misionDeHoy() {
   let multiplicador = (datos.castigo ? 2 : 1) * factorEdadMision();
   if (descargaActiva() && !datos.castigo) multiplicador *= DESCARGA_FACTOR;
   const numeroDia = diasEntre("2026-01-01", hoy()); // cambia cada día
-  const version = e => (esMayor() && e.suave) ? Object.assign({}, e, e.suave) : e;
+  const version = versionEjercicio;
 
   // Punto débil (si aún no tienes rango, va rotando)
   const nombresStats = Object.keys(STATS);
@@ -505,12 +519,11 @@ function misionDeHoy() {
     EJERCICIOS.movilidad[(numeroDia + 3) % EJERCICIOS.movilidad.length]
   ].map(version);
 
-  // La tarea extra no puede repetir un ejercicio que ya está en la misión
-  const dosPalabras = texto => texto.split(" ").slice(0, 2).join(" ");
+  // La tarea extra no puede repetir un ejercicio que ya está en la misión (se compara la técnica)
   const lista = EXTRAS[debil].map(version);
   let extra = numeroDia;
   for (let intentos = 0; intentos < lista.length &&
-       elegidos.some(e => dosPalabras(e.nombre) === dosPalabras(lista[extra % lista.length].nombre)); intentos++) {
+       elegidos.some(e => e.tec === lista[extra % lista.length].tec); intentos++) {
     extra++;
   }
   elegidos.push(lista[extra % lista.length]);
@@ -519,9 +532,11 @@ function misionDeHoy() {
   for (let i = 0; i < elegidos.length; i++) {
     const ejercicio = elegidos[i];
     // La movilidad no baja con la edad ni con la descarga: siempre viene bien
+    // Las chicas: 60 % en los ejercicios de brazos (base 0)
+    const sexo = (ejercicio.base === 0 && datos.perfil && datos.perfil.sexo === "m") ? FACTOR_EMPUJE_MUJER : 1;
     const cantidad = ejercicio.base === 3
       ? base[3] * ejercicio.f * (datos.castigo ? 2 : 1)
-      : base[ejercicio.base] * ejercicio.f * multiplicador;
+      : base[ejercicio.base] * ejercicio.f * multiplicador * sexo;
     let texto;
     if (ejercicio.base === 2) {
       texto = textoTiempo(cantidad) + " " + ejercicio.nombre;
