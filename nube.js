@@ -1,0 +1,619 @@
+// =====================================================
+// NUBE: cuenta, copia en la nube, escuadra (amigos), clasificación y muro
+// Servidor: Supabase. La clave de abajo es PÚBLICA (va en la app a propósito):
+// las tablas están protegidas para que cada uno solo vea lo suyo y lo de sus amigos.
+// =====================================================
+const NUBE_URL = "https://zggwlvnofohsrsjoqnaw.supabase.co";
+const NUBE_CLAVE = "sb_publishable_QGCSwoRBJwWVPt0MkMgOlw_VuNbe2Va";
+const CLAVE_SESION = "eliteSesion"; // separada de los datos: la copia de seguridad no lleva tu sesión
+const CLAVE_NUBE = "eliteNube";
+
+let sesion = JSON.parse(localStorage.getItem(CLAVE_SESION) || "null");
+let nube = Object.assign({ version: null, pendiente: false, muro: [], ultimaSubida: null },
+  JSON.parse(localStorage.getItem(CLAVE_NUBE) || "{}"));
+const pendienteAlAbrir = nube.pendiente; // antes de que la app toque nada al abrirse
+let nubeLista = false;      // hasta comprobar la nube al abrir, no se sube nada
+let temporizadorSubida = null;
+let escuadra = null;        // { yo, perfiles, muro } la última vez que se cargó
+let ordenClasificacion = "semana";
+
+function guardarSesion() {
+  if (sesion) localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
+  else localStorage.removeItem(CLAVE_SESION);
+}
+
+function guardarNube() {
+  localStorage.setItem(CLAVE_NUBE, JSON.stringify(nube));
+}
+
+// Para escribir en pantalla textos de otras personas sin peligro
+function esc(texto) {
+  return String(texto === undefined || texto === null ? "" : texto)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+// ----- Peticiones al servidor -----
+async function peticion(ruta, opciones) {
+  opciones = opciones || {};
+  const cabeceras = Object.assign({ apikey: NUBE_CLAVE, "Content-Type": "application/json" }, opciones.cabeceras || {});
+  if (opciones.conSesion !== false && sesion) {
+    await renovarSesion();
+    if (!sesion) throw new Error("Tu sesión ha caducado. Vuelve a entrar.");
+    cabeceras.Authorization = "Bearer " + sesion.access_token;
+  }
+  let respuesta;
+  try {
+    respuesta = await fetch(NUBE_URL + ruta, {
+      method: opciones.metodo || "GET",
+      headers: cabeceras,
+      body: opciones.cuerpo === undefined ? undefined : JSON.stringify(opciones.cuerpo)
+    });
+  } catch (e) {
+    const error = new Error("Sin conexión. Inténtalo cuando tengas internet.");
+    error.sinConexion = true;
+    throw error;
+  }
+  const texto = await respuesta.text();
+  let json = null;
+  try { json = texto ? JSON.parse(texto) : null; } catch (e) { json = null; }
+  if (!respuesta.ok) {
+    const error = new Error(traducirError(json, respuesta.status));
+    error.estado = respuesta.status;
+    throw error;
+  }
+  return json;
+}
+
+function traducirError(json, estado) {
+  const original = json ? (json.msg || json.message || json.error_description || json.error || "") : "";
+  const codigo = json ? (json.error_code || json.code || "") : "";
+  if (/invalid login credentials/i.test(original) || codigo === "invalid_credentials") return "Email o contraseña incorrectos.";
+  if (/already registered|already exists/i.test(original) || codigo === "user_already_exists") return "Ya existe una cuenta con ese email. Pulsa ENTRAR.";
+  if (/password/i.test(original) && /(6|short|weak)/i.test(original)) return "La contraseña debe tener al menos 6 caracteres.";
+  if (/email.*invalid|invalid.*email|validate email/i.test(original) || codigo === "email_address_invalid") return "Ese email no es válido.";
+  if (estado === 429 || /rate limit/i.test(original)) return "Demasiados intentos seguidos. Espera unos minutos.";
+  if (/email not confirmed/i.test(original)) return "Tienes que confirmar tu email (mira tu correo).";
+  return "Error del servidor (" + estado + "). " + original;
+}
+
+function aceptarSesion(json) {
+  sesion = {
+    access_token: json.access_token,
+    refresh_token: json.refresh_token,
+    expires_at: Number(json.expires_at) || Math.floor(Date.now() / 1000) + Number(json.expires_in || 3600),
+    usuario: { id: json.user ? json.user.id : sesion.usuario.id, email: json.user ? json.user.email : sesion.usuario.email }
+  };
+  guardarSesion();
+}
+
+// La sesión dura 1 hora: antes de que caduque, se renueva sola
+async function renovarSesion() {
+  if (!sesion || sesion.expires_at * 1000 - 60000 > Date.now()) return;
+  try {
+    const json = await peticion("/auth/v1/token?grant_type=refresh_token",
+      { metodo: "POST", cuerpo: { refresh_token: sesion.refresh_token }, conSesion: false });
+    aceptarSesion(json);
+  } catch (e) {
+    if (e.sinConexion) throw e;
+    cerrarSesionLocal(); // la sesión ya no vale: hay que volver a entrar
+  }
+}
+
+function cerrarSesionLocal() {
+  sesion = null;
+  guardarSesion();
+  nube = { version: null, pendiente: false, muro: [], ultimaSubida: null };
+  guardarNube();
+  escuadra = null;
+}
+
+// ----- Cuenta -----
+async function crearCuenta(email, contrasena) {
+  const json = await peticion("/auth/v1/signup", { metodo: "POST", cuerpo: { email: email, password: contrasena }, conSesion: false });
+  if (!json || !json.access_token) throw new Error("Cuenta creada. Mira tu correo para confirmarla y luego pulsa ENTRAR.");
+  aceptarSesion(json);
+  return alEntrar();
+}
+
+async function entrar(email, contrasena) {
+  const json = await peticion("/auth/v1/token?grant_type=password",
+    { metodo: "POST", cuerpo: { email: email, password: contrasena }, conSesion: false });
+  aceptarSesion(json);
+  return alEntrar();
+}
+
+async function recordarContrasena(email) {
+  await peticion("/auth/v1/recover", { metodo: "POST", cuerpo: { email: email }, conSesion: false });
+}
+
+async function cambiarContrasena(nueva) {
+  await peticion("/auth/v1/user", { metodo: "PUT", cuerpo: { password: nueva } });
+}
+
+async function cerrarSesion() {
+  if (nube.pendiente) await subir().catch(() => {});
+  try { await peticion("/auth/v1/logout", { metodo: "POST" }); } catch (e) { /* da igual */ }
+  cerrarSesionLocal();
+}
+
+async function borrarCuenta() {
+  await peticion("/rest/v1/rpc/borrar_cuenta", { metodo: "POST", cuerpo: {} });
+  cerrarSesionLocal();
+}
+
+// Al entrar: crea tu perfil público si no existe y decide qué datos valen (los del móvil o los de la nube)
+// Devuelve "subidos", "cargados", "sinDatos" (cuenta nueva sin datos en ningún sitio) o "elegido"
+async function alEntrar() {
+  const id = sesion.usuario.id;
+  await peticion("/rest/v1/perfiles", {
+    metodo: "POST",
+    cuerpo: { id: id, nombre: datos.perfil ? datos.perfil.nombre : "" },
+    cabeceras: { Prefer: "resolution=ignore-duplicates,return=minimal" }
+  });
+  const filas = await peticion("/rest/v1/copias?select=datos,actualizado&id=eq." + id);
+  const copia = filas && filas[0];
+  nubeLista = true;
+  if (!copia) {
+    if (datos.perfil === null) return "sinDatos";
+    await subir();
+    return "subidos";
+  }
+  if (datos.perfil === null) {
+    cargarCopiaNube(copia);
+    return "cargados";
+  }
+  const nombre = copia.datos.perfil ? copia.datos.perfil.nombre : "?";
+  const fecha = new Date(copia.actualizado).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" });
+  const usarNube = confirm("En la nube ya hay datos de «" + nombre + "» (guardados el " + fecha + ").\n\n" +
+    "ACEPTAR: usar los de la nube (se cambian los de este móvil).\n" +
+    "CANCELAR: quedarte con los de este móvil (se sustituyen los de la nube).");
+  if (usarNube) {
+    cargarCopiaNube(copia);
+    return "cargados";
+  }
+  await subir();
+  return "elegido";
+}
+
+function cargarCopiaNube(copia) {
+  localStorage.setItem(CLAVE, JSON.stringify(copia.datos));
+  nube.version = copia.actualizado;
+  nube.pendiente = false;
+  guardarNube();
+  location.reload();
+}
+
+// ----- Subir tus datos (se hace solo, unos segundos después de cada cambio) -----
+const guardarEnMovil = guardar;
+guardar = function () {
+  guardarEnMovil();
+  if (!sesion || datos.perfil === null) return;
+  nube.pendiente = true;
+  guardarNube();
+  if (!nubeLista) return;
+  clearTimeout(temporizadorSubida);
+  temporizadorSubida = setTimeout(() => subir().catch(() => {}), 4000);
+};
+
+async function subir() {
+  if (!sesion || datos.perfil === null) return;
+  clearTimeout(temporizadorSubida);
+  const id = sesion.usuario.id;
+  const ahora = new Date().toISOString();
+  await peticion("/rest/v1/copias", {
+    metodo: "POST",
+    cuerpo: { id: id, datos: datos, actualizado: ahora },
+    cabeceras: { Prefer: "resolution=merge-duplicates,return=minimal" }
+  });
+  const placa = resumenPlaca();
+  await peticion("/rest/v1/perfiles?id=eq." + id, {
+    metodo: "PATCH",
+    cuerpo: { nombre: datos.perfil.nombre, placa: placa, pl_semana: plDeSemana(placa), pl_mes: plDeMes(placa), actualizado: ahora },
+    cabeceras: { Prefer: "return=minimal" }
+  });
+  if (nube.muro.length > 0) {
+    const enviar = nube.muro.slice();
+    await peticion("/rest/v1/actividad", {
+      metodo: "POST",
+      cuerpo: enviar.map(a => ({ usuario: id, tipo: a.tipo, texto: a.texto, creado: a.creado })),
+      cabeceras: { Prefer: "return=minimal" }
+    });
+    nube.muro = nube.muro.slice(enviar.length);
+  }
+  nube.version = ahora;
+  nube.pendiente = false;
+  nube.ultimaSubida = ahora;
+  guardarNube();
+  if (pestanaActual === "pantallaAjustes") mostrarCuenta();
+}
+
+// Al abrir la app: si otro móvil ha guardado algo más nuevo, se carga
+async function comprobarNube() {
+  if (!sesion) return;
+  try {
+    const filas = await peticion("/rest/v1/copias?select=actualizado&id=eq." + sesion.usuario.id);
+    const copia = filas && filas[0];
+    const masNueva = copia && (!nube.version || Date.parse(copia.actualizado) > Date.parse(nube.version));
+    if (masNueva) {
+      const usarNube = !pendienteAlAbrir || confirm("Hay datos más nuevos en la nube (de otro móvil), pero este también tiene cambios sin subir.\n\n" +
+        "ACEPTAR: usar los de la nube.\nCANCELAR: quedarte con los de este móvil.");
+      if (usarNube) {
+        const completa = await peticion("/rest/v1/copias?select=datos,actualizado&id=eq." + sesion.usuario.id);
+        cargarCopiaNube(completa[0]);
+        return;
+      }
+    }
+    nubeLista = true;
+    if (nube.pendiente || !copia) await subir();
+  } catch (e) {
+    nubeLista = true; // sin conexión: seguimos y se subirá más tarde
+  }
+}
+
+window.addEventListener("online", function () {
+  if (sesion && nube.pendiente && nubeLista) subir().catch(() => {});
+});
+
+// ----- Lo que ven tus amigos -----
+function resumenPlaca() {
+  const despertado = estaDespertado();
+  const indice = despertado ? Math.min(7, Math.floor(puntosGlobal() / 100)) : null;
+  const plDias = {};
+  const desde = sumarDias(hoy(), -40);
+  for (const dia of Object.keys(datos.plDias || {})) {
+    if (dia >= desde) plDias[dia] = datos.plDias[dia];
+  }
+  return {
+    tratamiento: tratamiento(),
+    indice: indice,
+    rango: despertado ? nombreRango(puntosGlobal()) : "Iniciado",
+    racha: datos.racha,
+    titulo: datos.titulo ? datos.titulo : (tituloVisible() || ""),
+    plDias: plDias,
+    plMes: datos.plMes || {},
+    svg: despertado ? tarjetaSVG() : null
+  };
+}
+
+function lunesDeEstaSemana() {
+  const dia = leerFecha(hoy()).getDay(); // 0 domingo
+  return sumarDias(hoy(), -((dia + 6) % 7));
+}
+
+function plDeSemana(placa) {
+  const lunes = lunesDeEstaSemana();
+  let total = 0;
+  for (const dia of Object.keys(placa.plDias || {})) {
+    if (dia >= lunes && dia <= hoy()) total += placa.plDias[dia];
+  }
+  return total;
+}
+
+function plDeMes(placa) {
+  return (placa.plMes || {})[hoy().slice(0, 7)] || 0;
+}
+
+// Lo que pasa en tu escalada sale en el muro de tus amigos
+function anunciar(tipo, texto) {
+  if (!sesion) return;
+  nube.muro.push({ tipo: tipo, texto: texto, creado: new Date().toISOString() });
+  guardarNube();
+}
+
+// ----- Pantalla ESCUADRA -----
+async function mostrarEscuadra() {
+  const caja = document.getElementById("escuadraContenido");
+  if (!sesion) {
+    caja.innerHTML = '<p class="texto-suave">Nadie llega solo a la cima.</p>' +
+      '<p>Crea una cuenta para guardar tus datos en la nube y competir con tus amigos: clasificación de PL, sus placas y un muro con sus hazañas.</p>' +
+      '<button type="button" id="irACuenta">CREAR CUENTA O ENTRAR</button>';
+    document.getElementById("irACuenta").addEventListener("click", function () {
+      pestanaActual = "pantallaAjustes";
+      mostrarEstado();
+      document.getElementById("cuentaNube").scrollIntoView({ behavior: "smooth" });
+    });
+    return;
+  }
+  if (escuadra === null) caja.innerHTML = '<p class="texto-suave">Cargando tu escuadra…</p>';
+  else pintarEscuadra();
+  try {
+    if (nube.pendiente) await subir();
+    const perfiles = await peticion("/rest/v1/perfiles?select=id,codigo,nombre,placa,actualizado");
+    const muro = await peticion("/rest/v1/actividad?select=id,usuario,tipo,texto,creado&order=creado.desc&limit=40");
+    escuadra = { yo: sesion.usuario.id, perfiles: perfiles, muro: muro };
+    if (pestanaActual === "pantallaEscuadra") pintarEscuadra();
+  } catch (e) {
+    if (escuadra === null) caja.innerHTML = '<p class="aviso">' + esc(e.message) + "</p>";
+  }
+}
+
+function pintarEscuadra() {
+  const caja = document.getElementById("escuadraContenido");
+  const yo = escuadra.perfiles.find(p => p.id === escuadra.yo);
+  const amigos = escuadra.perfiles.filter(p => p.id !== escuadra.yo);
+  let html = "";
+
+  // Tu código
+  html += '<div class="caja-codigo"><p class="texto-suave">Tu código de escuadra</p>' +
+    '<p class="codigo-escuadra">' + esc(yo ? yo.codigo : "…") + "</p>" +
+    '<button type="button" id="botonCompartirCodigo" class="secundario">📨 INVITAR A UN AMIGO</button></div>';
+  html += '<form id="formAmigo"><input id="codigoAmigo" type="text" placeholder="Código de tu amigo (ELT-…)" autocomplete="off" required>' +
+    '<button type="submit" class="secundario">AÑADIR A MI ESCUADRA</button></form><p id="avisoAmigo" class="texto-suave"></p>';
+
+  // Clasificación
+  const lista = escuadra.perfiles.map(p => {
+    const placa = p.placa || {};
+    return { p: p, placa: placa, pl: ordenClasificacion === "semana" ? plDeSemana(placa) : plDeMes(placa) };
+  }).sort((a, b) => b.pl - a.pl);
+  html += '<p class="prueba" data-icono="logro">Clasificación</p>';
+  html += '<div class="selector-liga"><button type="button" data-orden="semana" class="' + (ordenClasificacion === "semana" ? "activo" : "") +
+    '">ESTA SEMANA</button><button type="button" data-orden="mes" class="' + (ordenClasificacion === "mes" ? "activo" : "") + '">ESTE MES</button></div>';
+  if (amigos.length === 0) {
+    html += '<p class="texto-suave">Todavía estás solo. Pásale tu código a alguien y añadid el suyo.</p>';
+  }
+  html += '<div class="clasificacion">';
+  lista.forEach((fila, i) => {
+    const placa = fila.placa;
+    const medalla = ["🥇", "🥈", "🥉"][i] || (i + 1) + ".";
+    html += '<button type="button" class="fila-liga' + (fila.p.id === escuadra.yo ? " yo" : "") + '" data-amigo="' + esc(fila.p.id) + '">' +
+      '<span class="pos">' + medalla + "</span>" +
+      (placa.indice !== null && placa.indice !== undefined ? galon(placa.indice, "galon-mini") : "") +
+      '<span class="quien"><b>' + esc(fila.p.nombre || "Sin nombre") + "</b><small>" + esc(placa.tratamiento || "Iniciado") + " · " + esc(placa.rango || "Iniciado") +
+      (placa.racha ? " · 🔥" + esc(placa.racha) : "") + "</small></span>" +
+      '<span class="pl">' + fila.pl + " PL</span></button>";
+  });
+  html += "</div>";
+  html += '<p class="texto-suave">Cuentan los PL ganados (no los perdidos). La semana empieza el lunes. Toca a alguien para ver su Placa.</p>';
+
+  // Muro
+  html += '<p class="prueba" data-icono="mision">Muro</p>';
+  if (escuadra.muro.length === 0) {
+    html += '<p class="texto-suave">Aquí saldrán las hazañas de tu escuadra: guardianes vencidos, récords, logros y ascensos.</p>';
+  } else {
+    const nombres = {};
+    for (const p of escuadra.perfiles) nombres[p.id] = p.nombre || "Alguien";
+    html += '<div class="muro">';
+    for (const a of escuadra.muro) {
+      html += '<p class="entrada-muro">' + iconoMuro(a.tipo) + " <b>" + esc(nombres[a.usuario] || "Alguien") + "</b> " + esc(a.texto) +
+        ' <small>' + haceCuanto(a.creado) + "</small></p>";
+    }
+    html += "</div>";
+  }
+  caja.innerHTML = html;
+  for (const el of caja.querySelectorAll("[data-icono]")) el.insertAdjacentHTML("afterbegin", icono(el.dataset.icono));
+}
+
+function iconoMuro(tipo) {
+  return { victoria: "⚔", record: "🏆", logro: "🏅", division: "▲", tratamiento: "🎖", despertar: "👁", llama: "🔥" }[tipo] || "•";
+}
+
+function haceCuanto(fecha) {
+  const minutos = Math.max(0, Math.round((Date.now() - Date.parse(fecha)) / 60000));
+  if (minutos < 1) return "ahora";
+  if (minutos < 60) return "hace " + minutos + " min";
+  const horas = Math.round(minutos / 60);
+  if (horas < 24) return "hace " + horas + " h";
+  const dias = Math.round(horas / 24);
+  return dias === 1 ? "ayer" : "hace " + dias + " días";
+}
+
+document.getElementById("escuadraContenido").addEventListener("click", async function (evento) {
+  const orden = evento.target.closest("[data-orden]");
+  if (orden) {
+    ordenClasificacion = orden.dataset.orden;
+    sonar("click");
+    pintarEscuadra();
+    return;
+  }
+  const fila = evento.target.closest("[data-amigo]");
+  if (fila) {
+    abrirFichaAmigo(fila.dataset.amigo);
+    return;
+  }
+  if (evento.target.id === "botonCompartirCodigo") {
+    const yo = escuadra.perfiles.find(p => p.id === escuadra.yo);
+    const texto = "Únete a mi escuadra en ÉLITE: https://elsistema.github.io · Crea tu cuenta (Ajustes → Cuenta) y añade mi código: " + yo.codigo;
+    if (navigator.share) {
+      navigator.share({ title: NOMBRE_APP, text: texto }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(texto).then(() => {
+        document.getElementById("avisoAmigo").textContent = "📋 Invitación copiada. Pégala en WhatsApp.";
+      }).catch(() => {});
+    }
+  }
+});
+
+document.getElementById("escuadraContenido").addEventListener("submit", async function (evento) {
+  if (evento.target.id !== "formAmigo") return;
+  evento.preventDefault();
+  const aviso = document.getElementById("avisoAmigo");
+  const codigo = document.getElementById("codigoAmigo").value;
+  aviso.textContent = "Buscando…";
+  try {
+    const resultado = await peticion("/rest/v1/rpc/anadir_amigo", { metodo: "POST", cuerpo: { codigo_amigo: codigo } });
+    if (resultado === "ok") {
+      sonar("mision");
+      await mostrarEscuadra();
+      document.getElementById("avisoAmigo").textContent = "✔ Añadido a tu escuadra.";
+    } else {
+      aviso.textContent = resultado === "eres_tu" ? "Ese es tu propio código." : "No existe ningún código así. Revísalo.";
+    }
+  } catch (e) {
+    aviso.textContent = e.message;
+  }
+});
+
+// Ficha de un amigo: su Placa (como imagen, para que nada de fuera se pueda ejecutar)
+async function abrirFichaAmigo(id) {
+  const perfil = escuadra.perfiles.find(p => p.id === id);
+  if (!perfil) return;
+  const ficha = document.getElementById("fichaAmigo");
+  const placa = perfil.placa || {};
+  let html = '<div class="ficha-caja">';
+  if (placa.svg && String(placa.svg).startsWith("<svg")) {
+    html += '<img id="imagenPlacaAmigo" class="placa-amigo" alt="Placa de ' + esc(perfil.nombre) + '">';
+  } else {
+    html += '<p class="prueba">' + esc(perfil.nombre) + '</p><p class="texto-suave">Todavía es Iniciado: su Placa aparecerá cuando termine las 9 pruebas.</p>';
+  }
+  html += '<p class="texto-suave">Actualizada ' + haceCuanto(perfil.actualizado) + ".</p>";
+  if (id !== escuadra.yo) {
+    html += '<button type="button" id="botonQuitarAmigo" class="enlace">Quitar de mi escuadra</button>';
+  }
+  html += '<button type="button" id="botonCerrarFicha" class="secundario">CERRAR</button></div>';
+  ficha.innerHTML = html;
+  ficha.classList.remove("oculto");
+  sonar("click");
+
+  const imagen = document.getElementById("imagenPlacaAmigo");
+  if (imagen) {
+    let fuentes = "";
+    try { fuentes = await cargarFuentesTarjeta(); } catch (e) { fuentes = ""; }
+    const svg = String(placa.svg).replace("<defs>", "<defs>" + (fuentes ? "<style>" + fuentes + "</style>" : ""));
+    imagen.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  document.getElementById("botonCerrarFicha").addEventListener("click", () => ficha.classList.add("oculto"));
+  const quitar = document.getElementById("botonQuitarAmigo");
+  if (quitar) {
+    quitar.addEventListener("click", async function () {
+      if (!confirm("¿Quitar a " + perfil.nombre + " de tu escuadra? Dejaréis de veros los dos.")) return;
+      try {
+        await peticion("/rest/v1/rpc/quitar_amigo", { metodo: "POST", cuerpo: { otro: id } });
+        ficha.classList.add("oculto");
+        mostrarEscuadra();
+      } catch (e) {
+        alert(e.message);
+      }
+    });
+  }
+}
+
+// ----- Cuenta en Ajustes -----
+function mostrarCuenta() {
+  const caja = document.getElementById("cuentaNube");
+  if (!caja) return;
+  if (!sesion) {
+    caja.innerHTML = '<p class="texto-suave">Sin cuenta, tus datos solo están en este móvil. Con cuenta se guardan en la nube (si pierdes el móvil, no pierdes nada) y puedes tener escuadra.</p>' +
+      formularioCuenta("Cuenta");
+    return;
+  }
+  let estado;
+  if (nube.pendiente) estado = "⏳ Hay cambios esperando para subir.";
+  else if (nube.ultimaSubida) estado = "✔ Todo guardado en la nube (" + haceCuanto(nube.ultimaSubida) + ").";
+  else estado = "✔ Conectado.";
+  caja.innerHTML = '<p>☁ Conectado como <b>' + esc(sesion.usuario.email) + "</b></p>" +
+    '<p class="texto-suave">' + estado + " Se guarda solo cada vez que cambias algo.</p>" +
+    '<button type="button" id="botonSubirAhora" class="secundario">GUARDAR AHORA EN LA NUBE</button>' +
+    '<button type="button" id="botonCambiarContrasena" class="secundario">CAMBIAR CONTRASEÑA</button>' +
+    '<button type="button" id="botonCerrarSesion" class="secundario">CERRAR SESIÓN</button>' +
+    '<button type="button" id="botonBorrarCuenta" class="enlace">Borrar mi cuenta y mis datos de la nube</button>' +
+    '<p id="avisoCuenta" class="texto-suave"></p>';
+}
+
+function formularioCuenta() {
+  return '<form class="form-cuenta">' +
+    '<input type="email" name="email" placeholder="Tu email" autocomplete="email" required>' +
+    '<input type="password" name="contrasena" placeholder="Contraseña (mínimo 6)" autocomplete="current-password" minlength="6" required>' +
+    '<button type="submit" name="accion" value="entrar">ENTRAR</button>' +
+    '<button type="submit" name="accion" value="crear" class="secundario">CREAR CUENTA</button>' +
+    '<button type="button" class="enlace olvido">He olvidado mi contraseña</button>' +
+    '<p class="texto-suave aviso-cuenta"></p></form>';
+}
+
+// Los formularios de cuenta (en Ajustes y en el Registro) funcionan igual
+document.addEventListener("submit", async function (evento) {
+  const form = evento.target;
+  if (!form.classList.contains("form-cuenta")) return;
+  evento.preventDefault();
+  const aviso = form.querySelector(".aviso-cuenta");
+  const accion = evento.submitter ? evento.submitter.value : "entrar";
+  const email = form.email.value.trim();
+  const contrasena = form.contrasena.value;
+  for (const b of form.querySelectorAll("button")) b.disabled = true;
+  aviso.textContent = accion === "crear" ? "Creando tu cuenta…" : "Entrando…";
+  try {
+    const resultado = accion === "crear" ? await crearCuenta(email, contrasena) : await entrar(email, contrasena);
+    if (resultado === "cargados") return; // la app se recarga con tus datos
+    sonar("mision");
+    if (resultado === "sinDatos") {
+      aviso.textContent = "✔ Cuenta lista. Esta cuenta aún no tiene datos: regístrate abajo y se guardarán en la nube.";
+      for (const b of form.querySelectorAll("button")) b.disabled = false;
+      return;
+    }
+    avisos.push("☁ Cuenta conectada: tus datos ya se guardan en la nube.");
+    mostrarEstado();
+  } catch (e) {
+    aviso.textContent = "✖ " + e.message;
+    for (const b of form.querySelectorAll("button")) b.disabled = false;
+  }
+});
+
+document.addEventListener("click", async function (evento) {
+  const objetivo = evento.target;
+  if (objetivo.classList.contains("olvido")) {
+    const form = objetivo.closest("form");
+    const aviso = form.querySelector(".aviso-cuenta");
+    const email = form.email.value.trim();
+    if (!email) { aviso.textContent = "Escribe tu email arriba y vuelve a pulsar."; return; }
+    try {
+      await recordarContrasena(email);
+      aviso.textContent = "📧 Si existe una cuenta con ese email, te llegará un correo para poner una contraseña nueva. Mira también en spam.";
+    } catch (e) {
+      aviso.textContent = "✖ " + e.message;
+    }
+    return;
+  }
+  const aviso = document.getElementById("avisoCuenta");
+  try {
+    if (objetivo.id === "botonSubirAhora") {
+      aviso.textContent = "Subiendo…";
+      await subir();
+      sonar("click");
+    } else if (objetivo.id === "botonCambiarContrasena") {
+      const nueva = prompt("Escribe tu contraseña nueva (mínimo 6 caracteres):");
+      if (!nueva) return;
+      await cambiarContrasena(nueva);
+      aviso.textContent = "✔ Contraseña cambiada.";
+    } else if (objetivo.id === "botonCerrarSesion") {
+      if (!confirm("¿Cerrar sesión? Tus datos se quedan en este móvil y en la nube.")) return;
+      await cerrarSesion();
+      mostrarAjustes();
+    } else if (objetivo.id === "botonBorrarCuenta") {
+      if (!confirm("¿BORRAR TU CUENTA?\n\nSe borran de la nube tus datos, tu placa, tu escuadra y tu muro. No se puede deshacer.")) return;
+      if (prompt("Para confirmar, escribe BORRAR") !== "BORRAR") return;
+      await borrarCuenta();
+      if (confirm("Cuenta borrada de la nube.\n\n¿Borrar también los datos de este móvil?\n(ACEPTAR: borrar todo · CANCELAR: seguir usando la app sin cuenta)")) {
+        localStorage.removeItem(CLAVE);
+        location.reload();
+        return;
+      }
+      mostrarAjustes();
+    }
+  } catch (e) {
+    if (aviso) aviso.textContent = "✖ " + e.message;
+  }
+});
+
+// Enlace del correo "He olvidado mi contraseña": llega con la sesión en la dirección
+(function () {
+  if (!location.hash.includes("access_token") && !location.hash.includes("error")) return;
+  const p = new URLSearchParams(location.hash.slice(1));
+  history.replaceState(null, "", location.pathname + location.search);
+  if (p.get("error")) {
+    setTimeout(() => alert("El enlace del correo ha caducado o ya se usó. Pide otro desde Ajustes → Cuenta."), 500);
+    return;
+  }
+  sesion = { usuario: { id: null, email: "" } };
+  aceptarSesion({ access_token: p.get("access_token"), refresh_token: p.get("refresh_token"),
+    expires_at: p.get("expires_at"), expires_in: p.get("expires_in") });
+  peticion("/auth/v1/user").then(function (usuario) {
+    sesion.usuario = { id: usuario.id, email: usuario.email };
+    guardarSesion();
+    if (p.get("type") !== "recovery") return comprobarNube();
+    let nueva = null;
+    while (nueva === null || nueva.length < 6) {
+      nueva = prompt("Escribe tu contraseña nueva (mínimo 6 caracteres):");
+      if (nueva === null) return;
+    }
+    return cambiarContrasena(nueva).then(() => { alert("✔ Contraseña cambiada. Ya estás dentro."); return comprobarNube(); });
+  }).catch(e => alert(e.message));
+})();

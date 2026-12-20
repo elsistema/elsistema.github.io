@@ -2,6 +2,8 @@
 // 2. GUARDADO (en la memoria del navegador)
 // =====================================================
 const CLAVE = "elSistema";
+// (nube.js define anunciar(); esto evita errores si se usa antes de cargarse)
+var anunciar = window.anunciar || function () {};
 let datos = JSON.parse(localStorage.getItem(CLAVE)) || { perfil: null, marcas: {} };
 
 function guardar() {
@@ -42,6 +44,7 @@ function completarDatos() {
   // Desde la 9.9.6, entrenar ya no cumple la misión: la hace ligera. Los días anteriores siguen con la regla vieja.
   if (datos.desdeLigera === undefined) datos.desdeLigera = hoy();
   if (datos.descarga === undefined) datos.descarga = null;
+  if (datos.plDias === undefined) datos.plDias = {};
   if (datos.misEjercicios === undefined) datos.misEjercicios = [];
 
   // Paso 9.6: sexo y modalidad (los antiguos: hombre y gimnasio)
@@ -411,6 +414,11 @@ function sumarPL(cantidad, fecha) {
   if (cantidad > 0) {
     const mes = (fecha || hoy()).slice(0, 7);
     datos.plMes[mes] = (datos.plMes[mes] || 0) + cantidad;
+    const dia = fecha || hoy();
+    datos.plDias[dia] = (datos.plDias[dia] || 0) + cantidad;
+    for (const viejo of Object.keys(datos.plDias)) {
+      if (viejo < sumarDias(hoy(), -60)) delete datos.plDias[viejo];
+    }
   }
 }
 
@@ -628,6 +636,8 @@ function completarMision(registro) {
   }
   datos.racha++;
   datos.castigo = false;
+  const llama = LLAMAS.find(l => l.desde === datos.racha && l.desde >= 7);
+  if (llama) anunciar("llama", "ha alcanzado la llama «" + llama.nombre + "»: " + datos.racha + " días de racha.");
   if (datos.titulo !== "" && datos.racha >= RACHA_PERDON) {
     datos.titulo = "";
     avisos.push("✨ Has recuperado el honor. Se retira el título «Caído».");
@@ -754,6 +764,7 @@ function fallarMision(dia) {
 function comprobarDespertar() {
   if (!estaDespertado()) return;
 
+  const despertandoAhora = datos.diaUno === null;
   if (datos.diaUno === null) {
     datos.diaUno = { fecha: hoy(), marcas: JSON.parse(JSON.stringify(datos.marcas)), peso: datos.perfil.peso };
     datos.ultimaEvaluacion = hoy();
@@ -763,6 +774,7 @@ function comprobarDespertar() {
       datos.techo[stat] = Math.min(7, Math.floor(puntosStatReales(stat, datos.marcas, datos.perfil.peso) / 100));
     }
   }
+  if (despertandoAhora) anunciar("despertar", "ha completado el Despertar: rango " + nombreRango(puntosGlobal()) + ".");
   if (datos.reserva > 0) {
     datos.pl += datos.reserva;
     avisos.push("❄️→🔥 ¡Despertar completado! Se activan " + datos.reserva + " PL de reserva.");

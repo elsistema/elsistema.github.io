@@ -85,6 +85,7 @@ const ICONOS = {
   entreno: '<path d="M7 10V7a2 2 0 014 0v3M13 10V6a2 2 0 014 0v6"/><path d="M5 12a2 2 0 014 0v1M17 12c2 0 2 2 2 3 0 4-3 7-7 7s-7-3-7-7v-3"/>',
   guardian: '<path d="M12 2l8 3v6c0 5.2-3.4 9.3-8 11-4.6-1.7-8-5.8-8-11V5z"/><path d="M8 12.5l4-3 4 3"/>',
   logro: '<circle cx="12" cy="9" r="6"/><path d="M8.5 13.8L7 22l5-3 5 3-1.5-8.2"/><path d="M12 6.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
+  escuadra: '<circle cx="12" cy="8" r="3"/><path d="M6.5 20v-1.5a5.5 5.5 0 0111 0V20"/><circle cx="4.5" cy="10.5" r="2"/><circle cx="19.5" cy="10.5" r="2"/><path d="M1 18.5a3.5 3.5 0 014.5-3.3M23 18.5a3.5 3.5 0 00-4.5-3.3"/>',
   pieza: '<path d="M4 8h4a2 2 0 114 0h4v4a2 2 0 110 4v4H4v-4a2 2 0 100-4z"/>'
 };
 function icono(nombre) {
@@ -121,7 +122,7 @@ function puzle(puntos) {
 // Pone los iconos en la barra de pestañas y en los títulos con data-icono
 function ponerIconos() {
   const nombres = { pantallaHoy: "hoy", pantallaStats: "stats", pantallaPruebas: "pruebas",
-    pantallaExpediente: "progreso", pantallaCodice: "codice", pantallaAjustes: "ajustes" };
+    pantallaExpediente: "progreso", pantallaEscuadra: "escuadra", pantallaCodice: "codice", pantallaAjustes: "ajustes" };
   for (const boton of document.querySelectorAll("#barraPestanas button")) {
     const texto = boton.querySelector("span").outerHTML;
     boton.innerHTML = icono(nombres[boton.dataset.pestana]) + texto;

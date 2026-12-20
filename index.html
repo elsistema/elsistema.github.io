@@ -45,6 +45,10 @@
         <p class="aviso-salud">⚠ Las pruebas te piden tu máximo. Si tienes alguna lesión, problema de corazón, tensión alta o hace mucho que no haces deporte, consulta antes con tu médico. Calienta siempre y para si sientes dolor.</p>
         <button type="submit">ACEPTAR</button>
       </form>
+      <details class="ya-tengo-cuenta">
+        <summary>¿Ya tienes cuenta? Entra y recupera tus datos</summary>
+        <div id="entrarRegistro"></div>
+      </details>
     </section>
 
     <!-- PANTALLA 2: UNA PRUEBA (despertar, récord, examen o reevaluación) -->
@@ -186,6 +190,11 @@
     </section>
 
     <!-- PESTAÑA: CÓDICE -->
+    <section id="pantallaEscuadra" class="oculto">
+      <h1 data-icono="escuadra">Escuadra</h1>
+      <div id="escuadraContenido"></div>
+    </section>
+
     <section id="pantallaCodice" class="oculto">
       <h1 data-icono="codice">Códice</h1>
       <p class="texto-suave">Toca un capítulo para leerlo.</p>
@@ -309,9 +318,18 @@
           <p class="claro">📖 <b>En claro:</b> hay 9 logros (uno es secreto). Cada logro que consigues te da un <b>título</b>. En Progreso, toca un logro conseguido para lucirlo bajo tu nombre y en tu Placa; tócalo otra vez para quitarlo. El título «Caído» del castigo manda sobre cualquier otro hasta que te lo quites.</p>
           <p class="claro">📖 <b>La Placa:</b> no se gana, la tienes desde que terminas las 9 pruebas, y se actualiza sola. Está en <b>Progreso</b>, arriba del todo. Lleva el escudo de tu rango, tu chapa con nombre, cómo te llama el Mando, edad, rango y título, tu hoja de servicio (cada atributo con su rango y sus marcas), tu racha, los guardianes superados y tus logros. Con «Compartir mi placa» la mandas como imagen (WhatsApp, Instagram…). Tu peso no aparece.</p>
         </details>
-        <details><summary>XVI. (Próximamente) Las Escuadras</summary>
+        <details><summary>XVI. Las Escuadras</summary>
           <p class="relato">Nadie llega solo a la cima.</p>
-          <p class="claro">📖 <b>En claro:</b> amigos, clasificaciones y liga semanal (Paso 10).</p>
+          <p class="relato">Elige bien a quién dejas entrar en tu escuadra. Ellos verán cada paso que das. Y tú, los suyos.</p>
+          <p class="claro">📖 <b>En claro:</b></p>
+          <p class="punto">• <b>Cuenta (opcional):</b> en Ajustes → Cuenta, con tu email y una contraseña. Sin cuenta la app funciona igual, pero tus datos solo están en el móvil.</p>
+          <p class="punto">• <b>Copia en la nube:</b> con cuenta, tus datos se guardan solos cada vez que cambias algo. Si cambias de móvil, en la pantalla de Registro pulsa «¿Ya tienes cuenta?» y lo recuperas todo. Si usas dos móviles, al abrir la app se cargan los datos más nuevos.</p>
+          <p class="punto">• <b>Añadir amigos:</b> en la pestaña Escuadra tienes tu código (por ejemplo ELT-4F2A9). Pásaselo a quien quieras y que lo escriba en su app, o escribe tú el suyo. Nadie puede encontrarte sin tu código. Puedes quitar a alguien cuando quieras tocando su nombre.</p>
+          <p class="punto">• <b>Clasificación:</b> tu escuadra ordenada por los PL ganados esta semana (desde el lunes) o este mes. Los PL perdidos por castigos no restan aquí.</p>
+          <p class="punto">• <b>Placa de tus amigos:</b> toca a alguien de la clasificación para ver su Placa: rango, atributos, <b>marcas</b>, edad, racha y logros. Tu peso corporal no se comparte.</p>
+          <p class="punto">• <b>Muro:</b> las hazañas de tu escuadra: Despertar, guardianes vencidos, récords, subidas de división, logros, nuevos nombres del Mando y llamas a partir de 7 días.</p>
+          <p class="punto">• <b>Borrar tu cuenta:</b> en Ajustes → Cuenta. Se borra todo lo tuyo de la nube (datos, placa, escuadra y muro) y no se puede deshacer. Luego eliges si borrar también lo del móvil.</p>
+          <p class="claro">📖 ¿Has olvidado la contraseña? En Ajustes → Cuenta (o en el Registro), escribe tu email y pulsa «He olvidado mi contraseña». Te llegará un correo con un enlace para poner otra.</p>
         </details>
       </div>
       <button type="button" id="botonVerPrologo" class="secundario">VER EL PRÓLOGO OTRA VEZ</button>
@@ -342,6 +360,8 @@
         <input id="nuevoPeso" type="number" min="30" max="250" step="0.1" placeholder="Nuevo peso (kg)" required>
         <button type="submit" class="secundario">ACTUALIZAR PESO</button>
       </form>
+      <p class="prueba">☁ Cuenta</p>
+      <div id="cuentaNube"></div>
       <p class="prueba">💾 Copia de seguridad</p>
       <p id="textoCopia" class="texto-suave"></p>
       <button type="button" id="botonDescargarCopia" class="secundario">DESCARGAR COPIA</button>
@@ -353,6 +373,7 @@
       <p id="textoVersion" class="texto-suave version"></p>
     </section>
   </main>
+  <div id="fichaAmigo" class="oculto"></div>
 
   <!-- VENTANA DE TÉCNICA (botón ⓘ) -->
   <div id="ventanaTecnica" class="fondo-ventana oculto">
@@ -383,6 +404,7 @@
     <button type="button" data-pestana="pantallaStats">📈<span>Stats</span></button>
     <button type="button" data-pestana="pantallaPruebas">🏆<span>Pruebas</span></button>
     <button type="button" data-pestana="pantallaExpediente">📊<span>Progreso</span></button>
+    <button type="button" data-pestana="pantallaEscuadra">👥<span>Escuadra</span></button>
     <button type="button" data-pestana="pantallaCodice">📖<span>Códice</span></button>
     <button type="button" data-pestana="pantallaAjustes">⚙<span>Ajustes</span></button>
   </nav>
@@ -395,6 +417,7 @@
   <script src="insignias.js"></script>
   <script src="sonidos.js"></script>
   <script src="logros.js"></script>
+  <script src="nube.js"></script>
   <script src="pantallas.js"></script>
   <script>
     // Activa el modo sin internet (solo funciona cuando la app está publicada)

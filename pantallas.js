@@ -2,8 +2,8 @@
 // 4. PANTALLAS
 // =====================================================
 const PANTALLAS = ["pantallaPrologo", "pantallaRegistro", "pantallaEntreno", "pantallaPrueba", "pantallaCombate",
-  "pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaCodice", "pantallaAjustes"];
-const PESTANAS = ["pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaCodice", "pantallaAjustes"];
+  "pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaEscuadra", "pantallaCodice", "pantallaAjustes"];
+const PESTANAS = ["pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaEscuadra", "pantallaCodice", "pantallaAjustes"];
 let pestanaActual = "pantallaHoy";
 let pantallaVisible = null;
 let avisoReciente = ""; // mensaje de un récord o combate, para enseñarlo en su pestaña
@@ -319,6 +319,7 @@ function guardarRecord(prueba, marca) {
   const antes = puntosPrueba(prueba);
   const statAntes = puntosStat(prueba.stat);
   apuntarMarca(prueba, marca, "record");
+  anunciar("record", "ha batido su récord en " + prueba.nombre + ": " + textoMarca(prueba) + ".");
   const despues = puntosPrueba(prueba);
 
   // ¿Mejora suficiente para dar PL?
@@ -511,6 +512,7 @@ function resolverCombate() {
   if (ataque >= vida) {
     datos.techo[stat] = techo + 1;
     datos.victorias = (datos.victorias || 0) + 1;
+    anunciar("victoria", "ha vencido a " + jefe.nombre + ": " + STATS[stat].replace(/^\S+\s/, "") + " asciende a " + RANGOS[techo + 1] + ".");
     if (techo === JEFES.length - 1) datos.leyenda = true;
     sumarPL(PL_VICTORIA);
     delete datos.derrotas[stat];
@@ -648,6 +650,7 @@ function mostrarEstado() {
   mostrarLogros();
   mostrarTarjeta();
   mostrar(pestanaActual);
+  if (pestanaActual === "pantallaEscuadra") mostrarEscuadra();
 }
 
 function mostrarMision() {
@@ -1105,6 +1108,7 @@ document.getElementById("botonSonidos").addEventListener("click", function () {
 });
 
 function mostrarAjustes() {
+  mostrarCuenta();
   const botonDescarga = document.getElementById("botonDescarga");
   const espera = diasParaDescarga();
   botonDescarga.disabled = false;
@@ -1145,6 +1149,7 @@ function comprobarTratamiento() {
   if (datos.tratamiento === undefined) { datos.tratamiento = indice; guardar(); return; }
   if (indice > datos.tratamiento) {
     datos.tratamiento = indice;
+    anunciar("tratamiento", "ya es " + TRATAMIENTOS[indice] + ".");
     avisos.push("🎖 El Mando ya no te llama igual. A partir de hoy eres: " + TRATAMIENTOS[indice].toUpperCase() + ".");
     guardar();
   }
@@ -1308,6 +1313,7 @@ document.getElementById("botonCerrarAscenso").addEventListener("click", function
 function comprobarSubida(stat, antes) {
   const despues = puntosStat(stat);
   if (Math.floor(despues / 25) <= Math.floor(antes / 25)) return;
+  anunciar("division", "sube " + nombreStat(stat) + " a " + nombreRango(despues) + ".");
   const aviso = document.getElementById("subidaDivision");
   const indice = Math.min(7, Math.floor(despues / 100));
   aviso.style.setProperty("--acento", ASPECTO_RANGOS[indice].c);
@@ -1333,3 +1339,5 @@ if (datos.perfil === null) {
   sonidosDelDia(avisos.length > 0, false);
   mostrarEstado();
 }
+document.getElementById("entrarRegistro").innerHTML = formularioCuenta();
+if (sesion && sesion.usuario.id) comprobarNube();

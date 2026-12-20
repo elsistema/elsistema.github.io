@@ -67,6 +67,7 @@ function comprobarLogros() {
     if (datos.logros[logro.id] === undefined && logro.hecho()) {
       datos.logros[logro.id] = hoy();
       nuevos.push(logro);
+      anunciar("logro", "ha desbloqueado el logro «" + logro.nombre + "».");
       avisos.push("🏅 Logro desbloqueado: «" + logro.nombre + "». Ya puedes usarlo como título (en Progreso).");
     }
   }
