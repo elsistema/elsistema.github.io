@@ -676,8 +676,16 @@ function mostrarMision() {
   if (esDescanso(hoy())) {
     html += '<p class="texto-suave">😴 Hoy es tu día de descanso. La misión es opcional.</p>';
   }
+  const ligera = esLigera(registro, hoy());
+  if (ligera) {
+    html += '<p class="aviso-mision">💪 MISIÓN LIGERA: hoy ya has entrenado. Solo core, movilidad y tu punto débil.</p>';
+  }
+  if (descargaActiva() && !datos.castigo) {
+    html += '<p class="aviso-mision">🌙 SEMANA DE DESCARGA · día ' + diaDescarga() + " de " + DESCARGA_DIAS + ": 40 % menos de volumen.</p>";
+  }
 
-  for (let i = 0; i < tareas.length; i++) {
+  const cuentan = tareasQueCuentan(registro, hoy());
+  for (const i of cuentan) {
     const marcada = registro.tareas[i] ? "checked" : "";
     html += '<div class="tarea"><label><input type="checkbox" data-tarea="' + i + '" ' + marcada + "> " + tareas[i].texto + "</label>" +
       botonTecnica(tareas[i].tec) + "</div>";
@@ -685,19 +693,23 @@ function mostrarMision() {
 
   // Cómo va la misión de hoy
   const nivel = nivelMision(registro);
-  const hechas = registro.tareas.filter(hecha => hecha).length;
+  const hechas = cuentan.filter(i => registro.tareas[i]).length;
+  const total = cuentan.length;
   if (nivel === "completa") {
     html += '<p class="hecho">✔ Misión de hoy cumplida</p>';
   } else if (nivel === "suficiente") {
-    html += '<p class="hecho parcial">🔸 ' + hechas + " de " + tareas.length + (datos.castigo
+    html += '<p class="hecho parcial">🔸 ' + hechas + " de " + total + (datos.castigo
       ? ": te libras del castigo extra, pero para salir de la Zona de Castigo tienes que hacerlas todas.</p>"
       : ": cuenta para la racha (+" + PL_SUFICIENTE + " PL). Completa todas para ganar los PL enteros.</p>");
   } else if (nivel === "parcial") {
-    html += '<p class="hecho parcial">🟠 ' + hechas + " de " + tareas.length +
-      ": te libras del castigo y tu llama aguanta, pero no suma PL ni racha. Con 3 ya suma.</p>";
+    html += '<p class="hecho parcial">🟠 ' + hechas + " de " + total +
+      ": te libras del castigo y tu llama aguanta, pero no suma PL ni racha. Con " + (ligera ? 2 : 3) + " ya suma.</p>";
   }
-  html += '<p class="texto-suave regla-mision">📜 5 de 5: PL completos × llama y +1 día de racha · 3-4: +' + PL_SUFICIENTE +
-    " PL y +1 día · 1-2: sin castigo, pero no suma nada · 0: misión fallada.</p>";
+  html += ligera
+    ? '<p class="texto-suave regla-mision">📜 3 de 3: PL completos × llama y +1 día de racha · 2: +' + PL_SUFICIENTE +
+      " PL y +1 día · 1: sin castigo, pero no suma nada · 0: misión fallada.</p>"
+    : '<p class="texto-suave regla-mision">📜 5 de 5: PL completos × llama y +1 día de racha · 3-4: +' + PL_SUFICIENTE +
+      " PL y +1 día · 1-2: sin castigo, pero no suma nada · 0: misión fallada.</p>";
   const pendientes = plPendientes();
   if (pendientes > 0) {
     html += '<p class="texto-suave">⏳ +' + pendientes + " PL pendientes: se suman a las 00:00. Hasta entonces puedes desmarcar lo que quieras.</p>";
@@ -1069,6 +1081,22 @@ document.getElementById("ajusteSexo").addEventListener("change", function (event
   mostrarEstado();
 });
 
+// Semana de descarga: la pides tú (máx. 1 cada 4 semanas)
+document.getElementById("botonDescarga").addEventListener("click", function () {
+  if (descargaActiva()) {
+    if (!confirm("¿Terminar ya la semana de descarga? La misión vuelve a su volumen normal desde hoy.")) return;
+    datos.descarga = sumarDias(hoy(), -DESCARGA_DIAS); // termina hoy, pero la espera de 4 semanas sigue contando
+  } else {
+    if (datos.castigo || diasParaDescarga() > 0) return;
+    if (!confirm("¿Empezar la semana de descarga? Durante 7 días la misión tendrá un 40 % menos de volumen. La racha y los PL funcionan igual. No podrás pedir otra hasta dentro de 4 semanas.")) return;
+    datos.descarga = hoy();
+    avisos.push("🌙 El Mando concede una semana de descarga. Recupera, que la vuelta será dura.");
+  }
+  guardar();
+  sonar("click");
+  mostrarAjustes();
+});
+
 document.getElementById("botonSonidos").addEventListener("click", function () {
   datos.sonidos = datos.sonidos === false;
   guardar();
@@ -1077,6 +1105,21 @@ document.getElementById("botonSonidos").addEventListener("click", function () {
 });
 
 function mostrarAjustes() {
+  const botonDescarga = document.getElementById("botonDescarga");
+  const espera = diasParaDescarga();
+  botonDescarga.disabled = false;
+  botonDescarga.classList.toggle("activo", descargaActiva());
+  if (descargaActiva()) {
+    botonDescarga.textContent = "🌙 EN DESCARGA · DÍA " + diaDescarga() + " DE " + DESCARGA_DIAS + " (pulsa para terminar)";
+  } else if (datos.castigo) {
+    botonDescarga.textContent = "🔒 NO DISPONIBLE EN ZONA DE CASTIGO";
+    botonDescarga.disabled = true;
+  } else if (espera > 0) {
+    botonDescarga.textContent = "🔒 DISPONIBLE EN " + espera + (espera === 1 ? " DÍA" : " DÍAS");
+    botonDescarga.disabled = true;
+  } else {
+    botonDescarga.textContent = "🌙 EMPEZAR SEMANA DE DESCARGA";
+  }
   document.getElementById("ajusteSexo").value = datos.perfil.sexo;
   document.getElementById("textoMaterial").textContent = datos.perfil.material === "casa"
     ? "🏠 En casa: pruebas con tu propio peso corporal. Se elige al registrarte."

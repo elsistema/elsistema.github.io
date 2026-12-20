@@ -1,7 +1,7 @@
 // =====================================================
 // 1. DATOS DEL JUEGO
 // =====================================================
-const VERSION = "9.9.5";
+const VERSION = "9.9.6";
 const NOMBRE_APP = "ÉLITE";
 // Cómo te llama el Mando según tu rango global (antes de las pruebas: Iniciado)
 const TRATAMIENTOS = ["Recluta", "Aspirante", "Luchador", "Guerrero", "Veterano", "Campeón", "Titán", "Leyenda"];
@@ -153,14 +153,16 @@ const EJERCICIOS = {
     { nombre: "flexiones de tríceps (manos juntas)", tec: "triceps", base: 0, f: 0.6 },
     { nombre: "flexiones en pica", tec: "pica", base: 0, f: 0.5 },
     { nombre: "flexiones abiertas", tec: "abiertas", base: 0, f: 0.9 },
-    { nombre: "flexiones de bíceps (manos hacia atrás)", tec: "flexbiceps", base: 0, f: 0.4 }
+    { nombre: "flexiones de bíceps (manos hacia atrás)", tec: "flexbiceps", base: 0, f: 0.4,
+      suave: { nombre: "flexiones inclinadas (manos en una mesa o banco)", tec: "inclinadas", f: 1 } }
   ],
   pierna: [
     { nombre: "sentadillas", tec: "sentadillas", base: 1, f: 1 },
     { nombre: "zancadas (total de las dos piernas)", tec: "zancadas", base: 1, f: 0.8 },
     { nombre: "hip thrust en el suelo", tec: "hipthrust", base: 1, f: 1 },
     { nombre: "sentadillas sumo", tec: "sumo", base: 1, f: 1 },
-    { nombre: "sentadillas búlgaras por pierna (pie atrás en una silla)", tec: "bulgara", base: 1, f: 0.25 }
+    { nombre: "sentadillas búlgaras por pierna (pie atrás en una silla)", tec: "bulgara", base: 1, f: 0.25,
+      suave: { nombre: "sentadillas a una silla (tocar y subir)", tec: "silla", f: 1 } }
   ],
   core: [
     { nombre: "de plancha", tec: "plancha", base: 2, f: 1 },
@@ -180,7 +182,8 @@ const EJERCICIOS = {
 const EXTRAS = {
   fuerza: [
     { nombre: "zancadas por pierna", tec: "zancadas", base: 1, f: 0.35 },
-    { nombre: "sentadillas búlgaras por pierna", tec: "bulgara", base: 1, f: 0.25 },
+    { nombre: "sentadillas búlgaras por pierna", tec: "bulgara", base: 1, f: 0.25,
+      suave: { nombre: "sentadillas a una silla (tocar y subir)", tec: "silla", f: 0.5 } },
     { nombre: "hip thrust a una pierna, por pierna", tec: "puente", base: 1, f: 0.25 }
   ],
   control: [
@@ -189,14 +192,17 @@ const EXTRAS = {
     { nombre: "toques de hombro en plancha", tec: "toques", base: 0, f: 0.8 }
   ],
   resistencia: [
-    { nombre: "burpees", tec: "burpees", base: 0, f: 0.75 },
+    { nombre: "burpees", tec: "burpees", base: 0, f: 0.75,
+      suave: { nombre: "burpees suaves (sin salto ni flexión)", tec: "burpeesuave", f: 0.75 } },
     { nombre: "mountain climbers", tec: "climbers", base: 1, f: 1 },
     { nombre: "jumping jacks", tec: "jacks", base: 1, f: 1.5 }
   ],
   potencia: [
     { nombre: "sentadillas con salto", tec: "sentsalto", base: 1, f: 0.35 },
-    { nombre: "saltos de rana", tec: "rana", base: 1, f: 0.2 },
-    { nombre: "zancadas con salto (total)", tec: "zancadasalto", base: 1, f: 0.3 }
+    { nombre: "saltos de rana", tec: "rana", base: 1, f: 0.2,
+      suave: { nombre: "sentadillas rápidas (sube lo más rápido que puedas)", tec: "rapidas", f: 0.35 } },
+    { nombre: "zancadas con salto (total)", tec: "zancadasalto", base: 1, f: 0.3,
+      suave: { nombre: "subidas rápidas a un escalón (total)", tec: "escalon", f: 0.5 } }
   ],
   movilidad: [
     { nombre: "extra de estiramientos de isquios", tec: "isquios", base: 3, f: 1 },
@@ -259,6 +265,9 @@ const JEFES = [
 const PL_MISION = 5;
 const PL_ENTRENO = 20;
 const PL_RECORD = 10;
+const DESCARGA_DIAS = 7;        // la semana de descarga dura 7 días
+const DESCARGA_ESPERA = 28;     // y se puede repetir cada 4 semanas
+const DESCARGA_FACTOR = 0.6;    // -40 % de volumen
 const PL_SUFICIENTE = 2;      // misión con 3 o 4 tareas (sin multiplicador)
 const PL_PARCIAL = 0;         // misión con 1 o 2 tareas: no da PL, pero te libra del castigo
 const TAREAS_SUFICIENTES = 3; // tareas mínimas para sumar racha
@@ -340,6 +349,11 @@ const TECNICA = {
   climbers: { titulo: "Mountain climbers", texto: "En posición de flexión con los brazos estirados, lleva una rodilla al pecho y vuelve, y luego la otra, rápido, como si corrieras en el suelo. Cada rodilla cuenta 1." },
   jacks: { titulo: "Jumping jacks", texto: "Salta abriendo piernas y brazos por encima de la cabeza, y vuelve a cerrar. Ritmo constante." },
   sentsalto: { titulo: "Sentadillas con salto", texto: "Baja en sentadilla y salta hacia arriba con fuerza. Aterriza suave, con las rodillas dobladas, y encadena." },
+  inclinadas: { titulo: "Flexiones inclinadas", texto: "Manos en el borde de una mesa, un banco o la encimera, a la anchura de los hombros. Cuerpo recto de la cabeza a los talones. Baja el pecho hasta el borde y empuja.\n💡 Cuanto más alto el apoyo, más fácil." },
+  silla: { titulo: "Sentadilla a una silla", texto: "De pie delante de una silla, pies a la anchura de las caderas. Baja controlando hasta tocar la silla con el culo, sin dejarte caer ni sentarte del todo, y sube.\n❌ Que las rodillas se vayan hacia dentro." },
+  burpeesuave: { titulo: "Burpee suave", texto: "Agáchate, apoya las manos, lleva los pies atrás de uno en uno hasta la plancha, vuelve a traerlos de uno en uno y ponte de pie. Sin flexión y sin salto." },
+  rapidas: { titulo: "Sentadilla rápida", texto: "Sentadilla normal: baja controlando y sube lo más rápido que puedas, hasta ponerte de puntillas. Sin saltar." },
+  escalon: { titulo: "Subida rápida a un escalón", texto: "Sube a un escalón firme con una pierna, sube la otra, y baja. Alterna la pierna que empieza. Rápido pero controlado. Cada subida cuenta 1.\n💡 Agárrate a la barandilla si lo necesitas." },
   rana: { titulo: "Saltos de rana", texto: "Desde sentadilla, salta hacia delante lo más lejos posible con los dos pies. Aterriza suave y vuelve a empezar." },
   zancadasalto: { titulo: "Zancadas con salto", texto: "Desde una zancada, salta y cambia de pierna en el aire. Aterriza suave. Cada aterrizaje cuenta 1." },
   isquios: { titulo: "Estiramiento de isquios", texto: "Sentado en el suelo con una pierna estirada y la otra doblada, lleva el pecho hacia la rodilla estirada con la espalda recta, hasta notar tirantez detrás del muslo. 30 s por pierna, varias veces. Sin rebotes." }

@@ -39,6 +39,9 @@ function completarDatos() {
 
   // Paso 9.7: registro de entrenos
   if (datos.entrenos === undefined) datos.entrenos = {};
+  // Desde la 9.9.6, entrenar ya no cumple la misión: la hace ligera. Los días anteriores siguen con la regla vieja.
+  if (datos.desdeLigera === undefined) datos.desdeLigera = hoy();
+  if (datos.descarga === undefined) datos.descarga = null;
   if (datos.misEjercicios === undefined) datos.misEjercicios = [];
 
   // Paso 9.6: sexo y modalidad (los antiguos: hombre y gimnasio)
@@ -429,15 +432,59 @@ function plEsteMes() {
   return datos.plMes[hoy().slice(0, 7)] || 0;
 }
 
-// Las tareas de la misión de hoy (dobles si estás en Zona de Castigo)
+// Volumen según el rango global: sube un poco en cada división (IV, III, II, I)
+function baseMision() {
+  if (!estaDespertado()) return MISIONES[0].slice();
+  const puntos = Math.min(799, puntosGlobal());
+  const rango = Math.floor(puntos / 100);
+  if (rango >= 7) return MISIONES[7].slice();
+  const paso = Math.floor((puntos % 100) / 25) / 4; // 0, 0.25, 0.5, 0.75
+  return MISIONES[rango].map((v, i) => v + (MISIONES[rango + 1][i] - v) * paso);
+}
+
+// Menos volumen a partir de los 45 años
+function factorEdadMision() {
+  const edad = datos.perfil ? datos.perfil.edad : 30;
+  if (edad >= 55) return 0.75;
+  if (edad >= 45) return 0.85;
+  return 1;
+}
+
+function esMayor() {
+  return datos.perfil && datos.perfil.edad >= 45;
+}
+
+// Semana de descarga: ¿activa? ¿cuándo se puede pedir otra?
+function descargaActiva() {
+  return datos.descarga !== null && diasEntre(datos.descarga, hoy()) < DESCARGA_DIAS;
+}
+
+function diaDescarga() {
+  return diasEntre(datos.descarga, hoy()) + 1;
+}
+
+function diasParaDescarga() {
+  if (datos.descarga === null) return 0;
+  return Math.max(0, DESCARGA_ESPERA - diasEntre(datos.descarga, hoy()));
+}
+
+// ¿Ese día la misión es ligera? (entrenaste, y el día es de la 9.9.6 en adelante)
+function esLigera(registro, fecha) {
+  return !!(registro && registro.entreno && fecha >= datos.desdeLigera);
+}
+
+// Qué casillas cuentan: en misión ligera solo core, movilidad y punto débil (las 3 últimas)
+function tareasQueCuentan(registro, fecha) {
+  return esLigera(registro, fecha) ? [2, 3, 4] : [0, 1, 2, 3, 4];
+}
+
+// Las tareas de la misión de hoy (dobles si estás en Zona de Castigo). Siempre 5: la ligera usa las 3 últimas.
 function misionDeHoy() {
-  let nivel = 0;
-  if (estaDespertado()) {
-    nivel = Math.min(7, Math.floor(puntosGlobal() / 100));
-  }
-  const base = MISIONES[nivel];
-  const multiplicador = datos.castigo ? 2 : 1;
+  const base = baseMision();
+  let multiplicador = (datos.castigo ? 2 : 1) * factorEdadMision();
+  if (descargaActiva() && !datos.castigo) multiplicador *= DESCARGA_FACTOR;
   const numeroDia = diasEntre("2026-01-01", hoy()); // cambia cada día
+  const version = e => (esMayor() && e.suave) ? Object.assign({}, e, e.suave) : e;
 
   // Punto débil (si aún no tienes rango, va rotando)
   const nombresStats = Object.keys(STATS);
@@ -448,20 +495,25 @@ function misionDeHoy() {
     EJERCICIOS.pierna[(numeroDia + 1) % EJERCICIOS.pierna.length],
     EJERCICIOS.core[(numeroDia + 2) % EJERCICIOS.core.length],
     EJERCICIOS.movilidad[(numeroDia + 3) % EJERCICIOS.movilidad.length]
-  ];
+  ].map(version);
 
   // La tarea extra no puede repetir un ejercicio que ya está en la misión
   const dosPalabras = texto => texto.split(" ").slice(0, 2).join(" ");
+  const lista = EXTRAS[debil].map(version);
   let extra = numeroDia;
-  while (elegidos.some(e => dosPalabras(e.nombre) === dosPalabras(EXTRAS[debil][extra % EXTRAS[debil].length].nombre))) {
+  for (let intentos = 0; intentos < lista.length &&
+       elegidos.some(e => dosPalabras(e.nombre) === dosPalabras(lista[extra % lista.length].nombre)); intentos++) {
     extra++;
   }
-  elegidos.push(EXTRAS[debil][extra % EXTRAS[debil].length]);
+  elegidos.push(lista[extra % lista.length]);
 
   const tareas = [];
   for (let i = 0; i < elegidos.length; i++) {
     const ejercicio = elegidos[i];
-    const cantidad = base[ejercicio.base] * ejercicio.f * multiplicador;
+    // La movilidad no baja con la edad ni con la descarga: siempre viene bien
+    const cantidad = ejercicio.base === 3
+      ? base[3] * ejercicio.f * (datos.castigo ? 2 : 1)
+      : base[ejercicio.base] * ejercicio.f * multiplicador;
     let texto;
     if (ejercicio.base === 2) {
       texto = textoTiempo(cantidad) + " " + ejercicio.nombre;
@@ -502,19 +554,28 @@ function registroDeHoy() {
   return registro;
 }
 
+// ¿Están marcadas todas las casillas que cuentan ese día?
+function casillasCompletas(registro, fecha) {
+  const cuentan = tareasQueCuentan(registro, fecha).filter(i => i < registro.tareas.length);
+  return cuentan.length > 0 && cuentan.every(i => registro.tareas[i]);
+}
+
 // ¿Está la misión de un día cumplida? (todas las casillas, o el entreno si no estás en castigo)
-function misionCumplida(registro) {
-  return nivelMision(registro) === "completa";
+function misionCumplida(registro, fecha) {
+  return nivelMision(registro, fecha) === "completa";
 }
 
 // Cuánto de la misión has hecho:
 // "completa" (5 de 5, o el entreno fuera de castigo) · "suficiente" (3 o 4) · "parcial" (1 o 2) · "nada"
-function nivelMision(registro) {
+function nivelMision(registro, fecha) {
   if (registro === undefined) return "nada";
-  const hechas = registro.tareas.filter(hecha => hecha).length;
-  if (registro.tareas.length > 0 && hechas === registro.tareas.length) return "completa";
-  if (registro.entreno && !datos.castigo) return "completa";
-  if (hechas >= TAREAS_SUFICIENTES) return "suficiente";
+  if (fecha === undefined) fecha = hoy();
+  const cuentan = tareasQueCuentan(registro, fecha).filter(i => i < registro.tareas.length);
+  const hechas = cuentan.filter(i => registro.tareas[i]).length;
+  if (cuentan.length > 0 && hechas === cuentan.length) return "completa";
+  // Regla vieja (antes de la 9.9.6): entrenar cumplía la misión fuera de castigo
+  if (registro.entreno && !datos.castigo && fecha < datos.desdeLigera) return "completa";
+  if (hechas >= (esLigera(registro, fecha) ? 2 : TAREAS_SUFICIENTES)) return "suficiente";
   if (hechas >= 1) return "parcial";
   return "nada";
 }
@@ -529,7 +590,7 @@ function plPendientes() {
   const registro = registroDeHoy();
   const nivel = nivelMision(registro);
   let total = 0;
-  const casillas = registro.tareas.length > 0 && registro.tareas.every(hecha => hecha);
+  const casillas = casillasCompletas(registro, hoy());
   if (!registro.pagadoMision) {
     if (casillas) total += plConRacha(PL_MISION);
     else if (nivel === "suficiente") total += PL_SUFICIENTE;
@@ -590,7 +651,7 @@ function revisarDias() {
       }
 
       const registro = datos.dias[dia];
-      const nivel = nivelMision(registro);
+      const nivel = nivelMision(registro, dia);
       const cumplido = nivel === "completa";
       const suma = sumaRacha(nivel); // antes de que cambie la Zona de Castigo
 
@@ -604,7 +665,7 @@ function revisarDias() {
           avisos.push("💪 " + fechaBonita(dia) + ": entreno registrado, +" + ganados + " PL.");
         }
         if (cumplido && !registro.pagadoMision) {
-          const casillas = registro.tareas.length > 0 && registro.tareas.every(hecha => hecha);
+          const casillas = casillasCompletas(registro, dia);
           completarMision(registro);
           registro.pagadoMision = true;
           if (casillas) {

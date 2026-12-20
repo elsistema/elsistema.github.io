@@ -229,12 +229,15 @@
         <details><summary>V. Las misiones diarias</summary>
           <p class="relato">Cada día te asigno una tarea. Pequeña, pero diaria.</p>
           <p class="relato">La fuerza no se construye en un día épico, sino en cien días normales.</p>
-          <p class="claro">📖 <b>En claro:</b> 5 ejercicios que cambian cada día y suben con tu rango. Puedes repartirlos a lo largo del día. Los días que entrenas, pulsa <b>"He entrenado hoy"</b> y cuenta como misión. La misión se renueva a medianoche.</p>
+          <p class="claro">📖 <b>En claro:</b> 5 ejercicios que cambian cada día y suben con tu rango. Puedes repartirlos a lo largo del día. Los días que entrenas, pulsa <b>"He entrenado hoy"</b> y la misión se vuelve <b>ligera</b>. La misión se renueva a medianoche.</p>
           <p class="claro">📖 <b>¿Y si no la acabas?</b> Aquí cuenta hacer algo:</p>
-          <p class="punto">• <b>5 de 5</b> (o "He entrenado hoy"): misión cumplida. PL completos multiplicados por tu llama y +1 día de racha 🔥.</p>
+          <p class="punto">• <b>5 de 5</b>: misión cumplida. PL completos multiplicados por tu llama y +1 día de racha 🔥.</p>
           <p class="punto">• <b>3 o 4</b>: +2 PL (sin multiplicador) y +1 día de racha 🔥.</p>
           <p class="punto">• <b>1 o 2</b>: misión parcial 🟠. Sin castigo y tu llama aguanta, pero no suma PL ni días.</p>
           <p class="punto">• <b>0</b>: misión fallada 💀 (capítulo VIII).</p>
+          <p class="punto">• <b>Misión ligera</b> 💪: si hoy has entrenado, solo cuentan 3 tareas (core, movilidad y punto débil). 3 de 3 es misión cumplida; 2 ya suma racha.</p>
+          <p class="punto">• <b>Se adapta a ti:</b> el volumen sube un poco en cada división, no de golpe al cambiar de rango. A partir de 45 años hay menos repeticiones (−15 %; −25 % desde los 55) y los ejercicios más duros para las articulaciones se cambian por versiones suaves. La movilidad nunca baja.</p>
+          <p class="punto">• <b>Semana de descarga</b> 🌙: si notas el cuerpo cargado, en Ajustes puedes pedir 7 días con un 40 % menos de volumen. Racha y PL igual. Una cada 4 semanas, y no en Zona de Castigo.</p>
           <p class="claro">📖 <b>Todo se cuenta a las 00:00.</b> Durante el día puedes marcar y desmarcar las casillas y el botón de entreno las veces que quieras. A medianoche el Mando mira lo que está marcado y suma los PL, la racha o la penalización.</p>
           <p class="claro">📖 <b>Registro de entrenos:</b> con "📝 Apuntar entreno" anotas qué has hecho (tipo de entreno, ejercicios con series × repeticiones × kg, cardio en minutos y km, tu WOD y una nota). Al guardarlo, "He entrenado hoy" se marca solo. En Progreso verás tu historial y tu mejor marca de cada ejercicio. Los ejercicios que escribas tú se recuerdan para la próxima vez. Arriba tienes un <b>cronómetro de descanso</b> entre series (1, 1:30, 2 o 3 minutos, o el tiempo que tú quieras con "✏ Libre"): pita y vibra al acabar.</p>
           <p class="claro">📖 <b>Calendario de la racha:</b> en Progreso ves cada día del mes: 🔥 cumplido, 💀 fallado, 😴 descanso, ⏸ pausa y ⚫ días sin abrir la app.</p>
@@ -256,7 +259,7 @@
           <p class="relato">Y quien me falla siete veces en un mes… recibe un nombre: <b>Caído.</b></p>
           <p class="claro">📖 <b>En claro:</b></p>
           <p class="punto">• Si fallas una misión: −10 PL, y al día siguiente la misión es <b>doble</b>. Si la completas, conservas la racha; si no, vuelve a cero.</p>
-          <p class="punto">• En Zona de Castigo, entrenar <b>no</b> sustituye a la misión doble.</p>
+          <p class="punto">• En Zona de Castigo, si entrenas, la misión ligera también es doble.</p>
           <p class="punto">• En Zona de Castigo, si haces <b>al menos 1 tarea</b> de la misión doble no te castigan otra vez y tu llama no se apaga. Pero solo <b>completándola entera</b> sales de la Zona de Castigo, recuperas tu llama y vuelves a sumar días.</p>
           <p class="punto">• 7 fallos en un mes: −100 PL, la llama se apaga y te llevas el título "Caído", que se quita con 14 días seguidos cumpliendo.</p>
           <p class="punto">• Más de 10 días sin entrenar: pierdes 5 PL cada día.</p>
@@ -319,6 +322,9 @@
       <div id="estadoDescanso" class="dias"></div>
       <p class="prueba">⏸ Pausa</p>
       <button type="button" id="botonPausa" class="secundario"></button>
+      <p class="prueba">🌙 Semana de descarga</p>
+      <button type="button" id="botonDescarga" class="secundario"></button>
+      <p class="texto-suave">Cuando notes el cuerpo cargado: 7 días con un 40 % menos de volumen en la misión. Racha y PL igual. Una cada 4 semanas.</p>
       <p class="prueba">🔊 Sonidos</p>
       <button type="button" id="botonSonidos" class="secundario"></button>
       <p class="texto-suave">Avisos, tareas, récords, combates y cronómetro. La vibración sigue funcionando aunque los quites.</p>

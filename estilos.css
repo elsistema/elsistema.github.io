@@ -1181,3 +1181,14 @@ input[type="checkbox"] {
 .logro.elegido { background: color-mix(in srgb, var(--acento) 16%, transparent); box-shadow: 0 0 16px -6px var(--acento); }
 .logro-pie { color: var(--acento); margin-top: 2px; }
 .logro-icono .icono { width: 34px; height: 34px; color: var(--acento); display: block; }
+
+/* 9.9.6: misiones inteligentes */
+.aviso-mision {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--acento);
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+button:disabled { opacity: 0.5; cursor: default; }
