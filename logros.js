@@ -156,17 +156,11 @@ function tarjetaSVG(fuentes) {
     '<filter id="tjBrillo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
     "</defs>";
 
-  // Fondo negro y foco de luz
+  // Fondo negro y escudo del rango
   s += '<rect width="' + ancho + '" height="' + alto + '" fill="#050506"/>';
-  s += '<polygon points="166,0 194,0 285,196 75,196" fill="url(#tjFoco)" filter="url(#tjDifuso)"/>';
-  s += '<ellipse cx="' + cx + '" cy="190" rx="115" ry="14" fill="url(#tjSuelo)"/>';
+  s += '<ellipse cx="' + cx + '" cy="128" rx="120" ry="100" fill="url(#tjSuelo)" opacity=".5"/>';
   s += '<text x="' + cx + '" y="30" text-anchor="middle" ' + plantilla + ' font-size="13" letter-spacing="5" fill="#8f9467">EL SISTEMA</text>';
-
-  // Galón protagonista
-  const g = galon(indice);
-  s += '<g filter="url(#tjBrillo)">' + (ASPECTO_RANGOS[indice].alas
-    ? g.replace("<svg ", '<svg x="80" y="46" width="200" height="145" ')
-    : g.replace("<svg ", '<svg x="128" y="44" width="104" height="145" ')) + "</g>";
+  s += escudoRango(indice, c);
   s += '<text x="' + cx + '" y="236" text-anchor="middle" ' + plantilla + ' font-size="40" letter-spacing="2" fill="' + c + '">' + esc(nombreRango(puntos).toUpperCase()) + "</text>";
 
   // Placa militar (dog tag) con cadena de bolitas
@@ -220,6 +214,56 @@ function tarjetaSVG(fuentes) {
   });
   s += '<text x="' + cx + '" y="' + (alto - 14) + '" text-anchor="middle" ' + letra + ' font-size="9" letter-spacing="3" fill="#ffffff" fill-opacity=".4">ELSISTEMA.GITHUB.IO</text>';
   return s + "</svg>";
+}
+
+// Escudo militar con galones planos, arco, estrellas y laurel según el rango
+function escudoRango(i, c) {
+  const cx = 180;
+  const escudo = "M180 44 L246 66 V122 C246 162 216 188 180 202 C144 188 114 162 114 122 V66 Z";
+  let s = '<defs><linearGradient id="tjEscudo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c + '" stop-opacity=".16"/>' +
+    '<stop offset="1" stop-color="#050506" stop-opacity="1"/></linearGradient>' +
+    '<linearGradient id="tjGalon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>' +
+    '<stop offset=".25" stop-color="' + c + '"/><stop offset="1" stop-color="' + c + '" stop-opacity=".75"/></linearGradient></defs>';
+  // laurel (solo Maestro), por detrás del escudo
+  if (i >= 7) {
+    for (let k = 0; k < 8; k++) {
+      const th = (112 + k * 13) * Math.PI / 180;
+      const x = cx + Math.cos(th) * 80, y = 124 + Math.sin(th) * 90;
+      const giro = (112 + k * 13) + 90 + 25;
+      s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="11" ry="4.2" fill="' + c + '" fill-opacity=".85" transform="rotate(' + giro.toFixed(0) + " " + x.toFixed(1) + " " + y.toFixed(1) + ')"/>';
+      s += '<ellipse cx="' + (360 - x).toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="11" ry="4.2" fill="' + c + '" fill-opacity=".85" transform="rotate(' + (-giro).toFixed(0) + " " + (360 - x).toFixed(1) + " " + y.toFixed(1) + ')"/>';
+    }
+  }
+  s += '<path d="' + escudo + '" fill="url(#tjEscudo)" stroke="' + c + '" stroke-width="2.4"/>';
+  s += '<path d="' + escudo + '" fill="none" stroke="' + c + '" stroke-opacity=".35" stroke-width="1" transform="translate(180 123) scale(.88) translate(-180 -123)"/>';
+  // galones
+  const galones = [1, 2, 3, 3, 3, 3, 3, 3][i];
+  const estrellas = [0, 0, 0, 0, 1, 2, 3, 3][i];
+  const arco = i >= 3;
+  const alturaTotal = 37 + (galones - 1) * 18 + (arco ? 22 : 0) + (estrellas ? 22 : 0);
+  let y = 127 - alturaTotal / 2 + (estrellas ? 22 : 0);
+  const yEstrella = y - 12;
+  for (let k = 0; k < galones; k++) {
+    s += '<path d="M140 ' + (y + 24) + " L180 " + y + " L220 " + (y + 24) + " L220 " + (y + 37) + " L180 " + (y + 13) + " L140 " + (y + 37) +
+      'Z" fill="url(#tjGalon)" stroke="#050506" stroke-opacity=".6" stroke-width=".8"/>';
+    y += 18;
+  }
+  if (arco) {
+    const ya = y + 26;
+    s += '<path d="M140 ' + ya + " Q180 " + (ya + 16) + " 220 " + ya + " L220 " + (ya + 10) + " Q180 " + (ya + 26) + " 140 " + (ya + 10) +
+      'Z" fill="url(#tjGalon)" stroke="#050506" stroke-opacity=".6" stroke-width=".8"/>';
+  }
+  // estrellas encima de los galones
+  for (let k = 0; k < estrellas; k++) {
+    const x = cx + (k - (estrellas - 1) / 2) * 24;
+    let d = "";
+    for (let p = 0; p < 10; p++) {
+      const a = -Math.PI / 2 + p * Math.PI / 5, r = p % 2 ? 3.6 : 9;
+      d += (p ? "L" : "M") + (x + Math.cos(a) * r).toFixed(1) + " " + (yEstrella + Math.sin(a) * r).toFixed(1);
+    }
+    s += '<path d="' + d + 'Z" fill="' + c + '"/>';
+  }
+  return s;
 }
 
 // Nombre corto de cada prueba para la hoja de servicio
