@@ -14,10 +14,17 @@
   <main class="ventana">
     <p class="etiqueta">[ SISTEMA ]</p>
 
+    <!-- PRÓLOGO -->
+    <section id="pantallaPrologo" class="oculto">
+      <p id="prologoTexto" class="prologo"></p>
+      <button type="button" id="botonPrologo">SIGUIENTE</button>
+      <button type="button" id="botonSaltarPrologo" class="enlace">Saltar</button>
+    </section>
+
     <!-- PANTALLA 1: REGISTRO -->
     <section id="pantallaRegistro" class="oculto">
-      <h1>Has sido elegido como Jugador.</h1>
-      <p class="texto-suave">¿Aceptas?</p>
+      <h1>Registro del cazador</h1>
+      <p class="texto-suave">El Sistema necesita conocerte.</p>
       <form id="formRegistro">
         <input id="nombre" type="text" placeholder="Tu nombre de cazador" required>
         <input id="edad" type="number" min="10" max="100" placeholder="Edad" required>
@@ -98,6 +105,101 @@
       <p id="expedienteVacio" class="texto-suave">Completa la Prueba de Despertar para abrir tu expediente.</p>
     </section>
 
+    <!-- PESTAÑA: CÓDICE -->
+    <section id="pantallaCodice" class="oculto">
+      <h1>📖 Códice del Sistema</h1>
+      <p class="texto-suave">Toca un capítulo para leerlo.</p>
+      <div class="codice">
+        <details><summary>I. El Sistema</summary>
+          <p class="relato">No soy un entrenador ni un amigo. Soy un registro que no olvida.</p>
+          <p class="relato">Lo que haces queda escrito. Lo que no haces, también.</p>
+          <p class="claro">📖 <b>En claro:</b> la app guarda tus marcas, tus misiones y tus fallos con su fecha, y te puntúa con reglas fijas.</p>
+        </details>
+        <details><summary>II. El Despertar</summary>
+          <p class="relato">Todo cazador empieza <b>Iniciado</b>: alguien con potencial pero sin medir.</p>
+          <p class="relato">Nueve pruebas revelarán tu verdadero nivel. Hasta entonces, la Escala no te reconoce.</p>
+          <p class="claro">📖 <b>En claro:</b> hasta que hagas las 9 pruebas no tienes rango. Puedes hacerlas en varios días. Mientras tanto ya puedes hacer misiones, y tus PL se guardan <b>congelados ❄️</b> hasta que despiertes.</p>
+        </details>
+        <details><summary>III. Los cinco atributos</summary>
+          <p class="relato">Un cuerpo no es un número. Es cinco.</p>
+          <p class="punto">• 💪 <b>Fuerza</b>: lo que puedes mover. <i>(Sentadilla, press banca, peso muerto)</i></p>
+          <p class="punto">• 🤸 <b>Control</b>: lo que dominas de tu propio cuerpo. <i>(Dominadas, flexiones)</i></p>
+          <p class="punto">• 🫁 <b>Resistencia</b>: lo que aguantas cuando los demás paran. <i>(Test de Cooper)</i></p>
+          <p class="punto">• ⚡ <b>Potencia</b>: lo que eres capaz de hacer en un instante. <i>(Salto de longitud)</i></p>
+          <p class="punto">• 🧘 <b>Movilidad</b>: hasta dónde llega tu cuerpo sin romperse. <i>(Cajón, pase de hombros)</i></p>
+          <p class="claro">📖 <b>En claro:</b> cada atributo tiene su propio rango y el rango global es la media de los cinco. Tu atributo más bajo es tu <b>punto débil</b>, y la misión diaria siempre incluye una tarea para él ⭐.</p>
+        </details>
+        <details><summary>IV. La Escala</summary>
+          <p class="relato">Ocho peldaños. Cuatro escalones en cada uno: IV, III, II, I.</p>
+          <p class="relato">Hierro es para todos. Maestro, para casi nadie.</p>
+          <p class="claro">📖 <b>En claro:</b> cada rango tiene 4 divisiones. Mejorar una marca te sube de división, pero <b>para cambiar de rango tienes que vencer a un guardián</b> (capítulo IX).</p>
+        </details>
+        <details><summary>V. Las misiones diarias</summary>
+          <p class="relato">Cada día te asigno una tarea. Pequeña, pero diaria.</p>
+          <p class="relato">La fuerza no se construye en un día épico, sino en cien días normales.</p>
+          <p class="claro">📖 <b>En claro:</b> 5 ejercicios que cambian cada día y suben con tu rango. Puedes repartirlos a lo largo del día. Los días que entrenas, pulsa <b>"He entrenado hoy"</b> y cuenta como misión. La misión se renueva a medianoche.</p>
+        </details>
+        <details><summary>VI. La Llama</summary>
+          <p class="relato">Dentro de cada cazador arde una llama. Crece cada día que cumples.</p>
+          <p class="relato">Ceniza. Chispa. Brasa. Llama. Fuego. Hoguera. Llama azul. Fuego violeta. Fuego blanco.</p>
+          <p class="relato">Y la última, la que casi nadie ha visto: <b>la Llama eterna.</b></p>
+          <p class="claro">📖 <b>En claro:</b> la racha son los días seguidos cumpliendo. Cuanto más arde tu llama, más PL ganas: desde ×1 hasta <b>×2</b> a partir de 90 días. Los días de descanso no la apagan.</p>
+        </details>
+        <details><summary>VII. Los Puntos de Liga</summary>
+          <p class="relato">Cada esfuerzo deja una huella en la Liga, el registro eterno del Sistema.</p>
+          <p class="claro">📖 <b>En claro:</b> los PL se ganan con misiones (+5), entrenos (+20), récords (+10), victorias contra guardianes (+30) y reevaluaciones (+30). Los tres primeros se multiplican por tu llama. Con 100 PL ganados en un mes puedes retar a un guardián.</p>
+        </details>
+        <details><summary>VIII. El castigo</summary>
+          <p class="relato">No castigo el cansancio. Castigo el abandono.</p>
+          <p class="relato">Si fallas, tu llama queda <b>moribunda</b>. Te daré una sola oportunidad: la <b>Zona de Castigo</b>.</p>
+          <p class="relato">Si la superas, tu llama vuelve a arder. Si no, se apaga.</p>
+          <p class="relato">Y quien me falla siete veces en un mes… recibe un nombre: <b>Cazador caído.</b></p>
+          <p class="claro">📖 <b>En claro:</b></p>
+          <p class="punto">• Si fallas una misión: −10 PL, y al día siguiente la misión es <b>doble</b>. Si la completas, conservas la racha; si no, vuelve a cero.</p>
+          <p class="punto">• En Zona de Castigo, entrenar <b>no</b> sustituye a la misión doble.</p>
+          <p class="punto">• 7 fallos en un mes: −100 PL, la llama se apaga y te llevas el título "Cazador caído", que se quita con 14 días seguidos cumpliendo.</p>
+          <p class="punto">• Más de 10 días sin entrenar: pierdes 5 PL cada día.</p>
+        </details>
+        <details><summary>IX. La Guardia del Umbral</summary>
+          <p class="relato">Antiguos cazadores que no llegaron a la cima y ahora custodian cada peldaño.</p>
+          <p class="relato">No te odian. Solo se niegan a que alguien suba sin merecerlo.</p>
+          <p class="guardian"><b>Soldado Ryan</b> · Hierro → Bronce<br><i>El primero que todos encuentran. Nunca ha dejado pasar a nadie que no lo mereciera.</i></p><p class="guardian"><b>Cabo Miller</b> · Bronce → Plata<br><i>Cuenta cada repetición en voz alta. Si fallas una, vuelve a empezar.</i></p><p class="guardian"><b>Sargento Walker</b> · Plata → Oro<br><i>Habla poco. No le hace falta.</i></p><p class="guardian"><b>Teniente Jackson</b> · Oro → Platino<br><i>Llegó a Platino con 40 años. Dice que la edad es una excusa con buena prensa.</i></p><p class="guardian"><b>Capitán Hayes</b> · Platino → Esmeralda<br><i>Lee tu técnica como un libro abierto.</i></p><p class="guardian"><b>Comandante Brooks</b> · Esmeralda → Diamante<br><i>Nadie recuerda haberle visto cansado.</i></p><p class="guardian"><b>Coronel Graves</b> · Diamante → Maestro<br><i>El último guardián. Perdió su combate contra la Escala por un solo punto y lleva treinta años esperando a alguien que lo consiga.</i></p>
+          <p class="claro">📖 <b>En claro:</b> cada atributo tiene su propio combate. Repites ese mismo día las pruebas de ese atributo, y tu <b>ataque</b> (la media de tus marcas en puntos) debe superar la <b>vida</b> del guardián, que tiene más armadura cuanto más alto está. Si pierdes, puedes volver a intentarlo a los 14 días.</p>
+          <p class="claro">📖 <b>Ejemplo:</b> tienes 💪 Fuerza en <b>Oro I</b> y un 🔒, porque tus récords ya dan para más.</p>
+          <p class="punto">• Para pasar de <b>Oro a Platino</b> te enfrentas al <b>Teniente Jackson</b> (vida 415).</p>
+          <p class="punto">• El combate es <b>en Fuerza, no en una prueba suelta</b>. Ese mismo día haces <b>las 3 pruebas de Fuerza</b>: sentadilla, press banca y peso muerto.</p>
+          <p class="punto">• Tu ataque es <b>la media de las tres</b>. Si supera 415, ganas: <b>Fuerza pasa a Platino IV</b> (+30 PL).</p>
+          <p class="punto">• <b>Solo sube Fuerza.</b> Cada atributo sube por separado, así que puedes ser Platino en Fuerza y seguir en Oro en Control.</p>
+          <p class="punto">• <b>Tu rango global es la media de tus 5 atributos.</b> Para ser Platino global tendrás que vencer al Teniente Jackson en varios atributos, cada uno cuando estés preparado.</p>
+        </details>
+        <details><summary>X. Los récords</summary>
+          <p class="relato">Superarte es la única victoria que nadie te puede quitar.</p>
+          <p class="claro">📖 <b>En claro:</b> cualquier mejora queda guardada con su fecha (botón 🏆). Solo da PL si mejora un <b>10 %</b> respecto a tu último récord premiado (en el cajón, 3 cm). Así no vale subir de 100 a 100,5 kg para sumar puntos.</p>
+        </details>
+        <details><summary>XI. La Reevaluación</summary>
+          <p class="relato">Cada ocho semanas volveré a medirte entero. No para juzgarte, sino para que veas la verdad.</p>
+          <p class="claro">📖 <b>En claro:</b> cada 8 semanas, las 9 pruebas otra vez (+30 PL). Se guarda lo que hagas, aunque sea peor. El rango que ya desbloqueaste nunca baja.</p>
+        </details>
+        <details><summary>XII. El Expediente</summary>
+          <p class="relato">Tu primer día queda grabado. Para siempre. Para que nunca olvides de dónde vienes.</p>
+          <p class="claro">📖 <b>En claro:</b> compara tu Día 1 con tu estado actual, con la gráfica de tu rango a lo largo del tiempo.</p>
+        </details>
+        <details><summary>XIII. El tiempo</summary>
+          <p class="relato">No mido cuánto tienes. Mido cuánto has forjado con el tiempo que te ha tocado.</p>
+          <p class="claro">📖 <b>En claro:</b> a partir de los 35 años, tus marcas se multiplican por un coeficiente (×1,20 a los 59) para que padres e hijos puedan competir en igualdad. No se aplica a Movilidad.</p>
+        </details>
+        <details><summary>XIV. El descanso</summary>
+          <p class="relato">Un guerrero que no descansa no es valiente: es imprudente.</p>
+          <p class="claro">📖 <b>En claro:</b> eliges 2 días de descanso por semana, que no penalizan. Para lesiones, enfermedad o viajes existe la <b>pausa</b>: sin misiones, sin castigos y sin PL. El Sistema no premia lesionarse.</p>
+        </details>
+        <details><summary>XV. (Próximamente) Las Escuadras</summary>
+          <p class="relato">Ningún cazador llega solo a la cima.</p>
+          <p class="claro">📖 <b>En claro:</b> amigos, clasificaciones y liga semanal (Paso 10).</p>
+        </details>
+      </div>
+      <button type="button" id="botonVerPrologo" class="secundario">VER EL PRÓLOGO OTRA VEZ</button>
+    </section>
+
     <!-- PESTAÑA: AJUSTES -->
     <section id="pantallaAjustes" class="oculto">
       <h1>⚙ Ajustes</h1>
@@ -125,7 +227,8 @@
     <button type="button" data-pestana="pantallaHoy">🏠<span>Hoy</span></button>
     <button type="button" data-pestana="pantallaStats">📈<span>Stats</span></button>
     <button type="button" data-pestana="pantallaPruebas">🏆<span>Pruebas</span></button>
-    <button type="button" data-pestana="pantallaExpediente">📊<span>Expediente</span></button>
+    <button type="button" data-pestana="pantallaExpediente">📊<span>Expedien.</span></button>
+    <button type="button" data-pestana="pantallaCodice">📖<span>Códice</span></button>
     <button type="button" data-pestana="pantallaAjustes">⚙<span>Ajustes</span></button>
   </nav>
 

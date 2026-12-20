@@ -349,7 +349,84 @@ body {
   background: #1a1433;
 }
 
-#barraPestanas.oculto {
+#barraPestanas/* ----- Paso 9.5: prólogo, códice, cajón y guardianes ----- */
+.frase-jefe {
+  margin: 8px 0;
+  font-style: italic;
+  color: var(--texto);
+}
+
+.prologo {
+  min-height: 160px;
+  margin: 16px 0 24px;
+  font-size: 18px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.codice {
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.codice details {
+  border-bottom: 1px solid #2a2347;
+  padding: 10px 0;
+}
+
+.codice summary {
+  color: var(--acento);
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.codice p {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.codice .relato {
+  font-style: italic;
+  color: var(--texto);
+}
+
+.codice .claro,
+.codice .punto {
+  color: var(--suave);
+}
+
+.codice .guardian {
+  padding-left: 8px;
+  border-left: 2px solid #f87171;
+}
+
+.signo {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.signo label {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #3b3160;
+  border-radius: 4px;
+  color: var(--suave);
+  cursor: pointer;
+}
+
+.signo input {
+  display: none;
+}
+
+.signo label:has(input:checked) {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--fondo);
+}
+
+.oculto {
   display: none;
 }
 

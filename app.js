@@ -19,7 +19,7 @@ const PRUEBAS = [
   {
     id: "cajon", stat: "movilidad", nombre: "Sit and reach (cajón)",
     tipo: "normal", unidad: "cm", edad: false,
-    instrucciones: "Sentado, piernas estiradas y pies contra el cajón. Estírate hacia delante. 0 = punta de los pies. Si no llegas, escribe un número negativo (por ejemplo -5).",
+    instrucciones: "Sentado, piernas estiradas y pies contra el cajón. Estírate hacia delante. 0 = punta de los pies. Elige «No llego» o «Paso» y escribe los centímetros.",
     marcas: [-20, -10, -5, 0, 5, 10, 15, 20]
   },
   {
@@ -161,13 +161,41 @@ const EXTRAS = {
 // armadura: puntos extra que hay que superar (más alto = más difícil)
 // =====================================================
 const JEFES = [
-  { nombre: "Soldado Ryan", armadura: 0 },        // Hierro → Bronce
-  { nombre: "Cabo Miller", armadura: 5 },         // Bronce → Plata
-  { nombre: "Sargento Walker", armadura: 10 },    // Plata → Oro
-  { nombre: "Teniente Jackson", armadura: 15 },   // Oro → Platino
-  { nombre: "Capitán Hayes", armadura: 20 },      // Platino → Esmeralda
-  { nombre: "Comandante Brooks", armadura: 25 },  // Esmeralda → Diamante
-  { nombre: "Coronel Graves", armadura: 35 }      // Diamante → Maestro
+  { // Hierro → Bronce
+    nombre: "Soldado Ryan", armadura: 0,
+    victoria: "«Pasa. Te lo has ganado.»",
+    derrota: "«Todavía no. Vuelve cuando seas otro.»"
+  },
+  { // Bronce → Plata
+    nombre: "Cabo Miller", armadura: 5,
+    victoria: "«…48, 49, 50. Ni una menos. Adelante.»",
+    derrota: "«Has fallado una. Ya sabes lo que toca: volver a empezar.»"
+  },
+  { // Plata → Oro
+    nombre: "Sargento Walker", armadura: 10,
+    victoria: "«Bien.»",
+    derrota: "«No.»"
+  },
+  { // Oro → Platino
+    nombre: "Teniente Jackson", armadura: 15,
+    victoria: "«¿Ves? La edad no tenía nada que decir.»",
+    derrota: "«No es la edad. Es que aún no estás listo.»"
+  },
+  { // Platino → Esmeralda
+    nombre: "Capitán Hayes", armadura: 20,
+    victoria: "«Técnica limpia. He leído todo lo que necesitaba.»",
+    derrota: "«Tu técnica te delata. Corrígela y vuelve.»"
+  },
+  { // Esmeralda → Diamante
+    nombre: "Comandante Brooks", armadura: 25,
+    victoria: "«Por fin alguien me hace sudar.»",
+    derrota: "«¿Cansado? Yo no.»"
+  },
+  { // Diamante → Maestro
+    nombre: "Coronel Graves", armadura: 35,
+    victoria: "«Treinta años esperando… Lo has conseguido. Bienvenido a la cima, Cazador.»",
+    derrota: "«Por un punto o por cien, la Escala no perdona. Lo sé mejor que nadie.»"
+  }
 ];
 
 // =====================================================
@@ -723,9 +751,9 @@ function tocaReevaluacion() {
 // =====================================================
 // 4. PANTALLAS
 // =====================================================
-const PANTALLAS = ["pantallaRegistro", "pantallaPrueba", "pantallaCombate",
-  "pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaAjustes"];
-const PESTANAS = ["pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaAjustes"];
+const PANTALLAS = ["pantallaPrologo", "pantallaRegistro", "pantallaPrueba", "pantallaCombate",
+  "pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaCodice", "pantallaAjustes"];
+const PESTANAS = ["pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaCodice", "pantallaAjustes"];
 let pestanaActual = "pantallaHoy";
 let avisoReciente = ""; // mensaje de un récord o combate, para enseñarlo en su pestaña
 
@@ -759,6 +787,69 @@ document.getElementById("barraPestanas").addEventListener("click", function (eve
 function fila(izquierda, derecha) {
   return '<div class="fila-stat"><span>' + izquierda + "</span><span>" + derecha + "</span></div>";
 }
+
+// ----- Prólogo (5 pantallas con efecto de máquina de escribir) -----
+const PROLOGO = [
+  "Analizando…\nSe ha detectado una decisión.\nUn humano ha decidido cambiar.",
+  "No te he elegido por lo que eres.\nTe he elegido porque hoy has decidido dejar de serlo.",
+  "Llevo siglos observando. Millones de promesas cada enero.\nCasi ninguna llega a febrero.\nYo no escucho promesas. Mido hechos.",
+  "Ante ti se alza la Escala: ocho peldaños.\nHierro. Bronce. Plata. Oro. Platino. Esmeralda. Diamante. Maestro.\nCada peldaño tiene un guardián. Ninguno te dejará pasar por pedirlo.",
+  "Antes de subir, debo saber quién eres.\nTe mediré. Sin piedad y sin trampas.\n¿Aceptas?"
+];
+let pantallaPrologo = 0;
+let temporizadorPrologo = null;
+let letrasEscritas = 0;
+
+function empezarPrologo() {
+  pantallaPrologo = 0;
+  mostrar("pantallaPrologo");
+  escribirPrologo();
+}
+
+function escribirPrologo() {
+  const texto = PROLOGO[pantallaPrologo];
+  const caja = document.getElementById("prologoTexto");
+  const ultima = pantallaPrologo === PROLOGO.length - 1;
+  document.getElementById("botonPrologo").textContent = ultima ? "ACEPTO" : "SIGUIENTE";
+  document.getElementById("botonSaltarPrologo").classList.toggle("oculto", ultima);
+  clearInterval(temporizadorPrologo);
+  letrasEscritas = 0;
+  caja.textContent = "";
+  temporizadorPrologo = setInterval(function () {
+    letrasEscritas++;
+    caja.textContent = texto.slice(0, letrasEscritas);
+    if (letrasEscritas >= texto.length) clearInterval(temporizadorPrologo);
+  }, 35);
+}
+
+function terminarPrologo() {
+  clearInterval(temporizadorPrologo);
+  if (datos.perfil === null) {
+    mostrar("pantallaRegistro");
+  } else {
+    mostrarEstado();
+  }
+}
+
+// SIGUIENTE: si aún está escribiendo, enseña el texto entero; si no, pasa a la siguiente
+document.getElementById("botonPrologo").addEventListener("click", function () {
+  const texto = PROLOGO[pantallaPrologo];
+  if (letrasEscritas < texto.length) {
+    clearInterval(temporizadorPrologo);
+    letrasEscritas = texto.length;
+    document.getElementById("prologoTexto").textContent = texto;
+    return;
+  }
+  if (pantallaPrologo === PROLOGO.length - 1) {
+    terminarPrologo();
+    return;
+  }
+  pantallaPrologo++;
+  escribirPrologo();
+});
+
+document.getElementById("botonSaltarPrologo").addEventListener("click", terminarPrologo);
+document.getElementById("botonVerPrologo").addEventListener("click", empezarPrologo);
 
 // ----- Pantalla 1: Registro -----
 document.getElementById("formRegistro").addEventListener("submit", function (evento) {
@@ -798,17 +889,20 @@ function abrirPaso(p) {
   let marca = datos.marcas[prueba.id];
   if (modo === "examen") marca = marcasExamen[prueba.id];
   if (modo === "record") marca = undefined;
+  const esCajon = prueba.id === "cajon";
 
   const titulos = {
     despertar: "PRUEBA DE DESPERTAR",
     record: "🏆 NUEVO RÉCORD",
     examen: "⚔ COMBATE: " + (statExamen ? JEFES[datos.techo[statExamen]].nombre.toUpperCase() : ""),
-    reevaluacion: "🔄 REEVALUACIÓN"
+    reevaluacion: "🔄 REEVALUACIÓN",
+    corregir: "✏ CORREGIR MARCA"
   };
   document.getElementById("pruebaModo").textContent = titulos[modo];
-  document.getElementById("pruebaContador").textContent = modo === "record"
-    ? "Marca actual: " + textoMarca(prueba)
-    : "Prueba " + (p + 1) + " de " + lista.length;
+  let contador = "Prueba " + (p + 1) + " de " + lista.length;
+  if (modo === "record") contador = "Marca actual: " + textoMarca(prueba);
+  if (modo === "corregir") contador = "Solo para errores al escribir. No da ni quita PL.";
+  document.getElementById("pruebaContador").textContent = contador;
   document.getElementById("pruebaStat").textContent = STATS[prueba.stat];
   document.getElementById("pruebaNombre").textContent = prueba.nombre;
   document.getElementById("pruebaInstrucciones").textContent = prueba.instrucciones;
@@ -821,6 +915,18 @@ function abrirPaso(p) {
     if (marca !== undefined) {
       document.getElementById("campoKg").value = marca.kg;
       document.getElementById("campoReps").value = marca.reps;
+    }
+  } else if (esCajon) {
+    // El teclado del móvil no tiene signo menos: se elige con dos botones
+    campos.innerHTML =
+      '<div class="signo">' +
+      '<label><input type="radio" name="signo" value="-1" required> No llego</label>' +
+      '<label><input type="radio" name="signo" value="1"> Paso</label>' +
+      "</div>" +
+      '<input id="campoValor" type="number" min="0" step="any" inputmode="decimal" placeholder="Centímetros (0 si llegas justo)" required>';
+    if (marca !== undefined) {
+      document.querySelector('input[name="signo"][value="' + (marca < 0 ? "-1" : "1") + '"]').checked = true;
+      document.getElementById("campoValor").value = Math.abs(marca);
     }
   } else {
     campos.innerHTML =
@@ -835,14 +941,16 @@ function abrirPaso(p) {
   const saltar = document.getElementById("botonSaltar");
   const masTarde = document.getElementById("botonMasTarde");
   atras.disabled = (p === 0);
-  atras.classList.toggle("oculto", modo === "record");
+  atras.classList.toggle("oculto", modo === "record" || modo === "corregir");
   saltar.classList.toggle("oculto", modo !== "despertar");
-  document.getElementById("botonSiguiente").textContent = modo === "record" ? "GUARDAR RÉCORD" : "SIGUIENTE";
+  document.getElementById("botonSiguiente").textContent =
+    { record: "GUARDAR RÉCORD", corregir: "GUARDAR CORRECCIÓN" }[modo] || "SIGUIENTE";
   masTarde.textContent = {
     despertar: "Hacer pruebas más tarde",
     record: "Cancelar",
     examen: "Huir del combate (no cuenta como derrota)",
-    reevaluacion: "Seguir más tarde"
+    reevaluacion: "Seguir más tarde",
+    corregir: "Cancelar"
   }[modo];
 
   mostrar("pantallaPrueba");
@@ -856,7 +964,12 @@ function leerCampos(prueba) {
       reps: Number(document.getElementById("campoReps").value)
     };
   }
-  return Number(document.getElementById("campoValor").value);
+  const valor = Number(document.getElementById("campoValor").value);
+  if (prueba.id === "cajon") {
+    const signo = Number(document.querySelector('input[name="signo"]:checked').value);
+    return valor === 0 ? 0 : signo * valor;
+  }
+  return valor;
 }
 
 // SIGUIENTE / GUARDAR RÉCORD
@@ -880,6 +993,11 @@ document.getElementById("formPrueba").addEventListener("submit", function (event
 
   if (modo === "record") {
     guardarRecord(prueba, marca);
+    return;
+  }
+
+  if (modo === "corregir") {
+    corregirMarca(prueba, marca);
     return;
   }
 
@@ -941,6 +1059,37 @@ function guardarRecord(prueba, marca) {
   if (estaBloqueado(prueba.stat)) {
     mensaje += " 🔒 " + STATS[prueba.stat] + " ha llegado a su límite: vence a " + JEFES[datos.techo[prueba.stat]].nombre + " para subir de rango.";
   }
+  avisos.push(mensaje);
+  avisoReciente = mensaje;
+  apuntarEvolucion();
+  guardar();
+  mostrarEstado();
+}
+
+// Corrige una marca mal escrita: cambia la última anotada, sin dar ni quitar PL
+function corregirMarca(prueba, marca) {
+  const historial = datos.historial[prueba.id] || [];
+  const ultima = historial[historial.length - 1];
+  const viejo = valorComparable(prueba, datos.marcas[prueba.id]);
+  const nuevo = valorComparable(prueba, marca);
+
+  datos.marcas[prueba.id] = marca;
+  if (ultima !== undefined) ultima.marca = marca;
+  // Si el récord premiado era la marca mal escrita, también se corrige
+  if (datos.premio[prueba.id] === viejo) datos.premio[prueba.id] = nuevo;
+
+  // Si era la marca del Despertar, se corrige también el Día 1 y el límite del atributo
+  if (ultima !== undefined && ultima.origen === "despertar" && historial.length === 1) {
+    datos.premio[prueba.id] = nuevo;
+    if (datos.diaUno !== null) datos.diaUno.marcas[prueba.id] = marca;
+    const soloDespertar = PRUEBAS.filter(p => p.stat === prueba.stat)
+      .every(p => (datos.historial[p.id] || []).length <= 1);
+    if (soloDespertar && datos.techo[prueba.stat] !== undefined) {
+      datos.techo[prueba.stat] = Math.min(7, Math.floor(puntosStatReales(prueba.stat, datos.marcas, datos.perfil.peso) / 100));
+    }
+  }
+
+  const mensaje = "✏ Marca corregida. " + prueba.nombre + ": " + textoMarca(prueba) + " · " + nombreRango(puntosPrueba(prueba)) + ".";
   avisos.push(mensaje);
   avisoReciente = mensaje;
   apuntarEvolucion();
@@ -1066,12 +1215,14 @@ function resolverCombate() {
     delete datos.derrotas[stat];
     html += '<div class="barra vida"><div style="width: 0%"></div></div>';
     html += '<p class="victoria">🏆 ¡VICTORIA!</p>';
+    html += '<p class="frase-jefe">' + jefe.victoria + "</p>";
     html += '<p class="texto-suave">' + jefe.nombre + " ha caído. " + STATS[stat] + " asciende a " + RANGOS[techo + 1].toUpperCase() + ". +" + PL_VICTORIA + " PL.</p>";
     avisos.push("⚔ ¡ASCENSO! Has vencido al " + jefe.nombre + ". " + STATS[stat] + ": " + nombreRango(puntosStat(stat)) + ".");
   } else {
     datos.derrotas[stat] = hoy();
     html += '<div class="barra vida"><div style="width: ' + porcentaje + '%"></div></div>';
     html += '<p class="derrota">💀 DERROTA</p>';
+    html += '<p class="frase-jefe">' + jefe.derrota + "</p>";
     html += '<p class="texto-suave">Al ' + jefe.nombre + " le queda un " + porcentaje + " % de vida. Entrena y vuelve en " + DIAS_TRAS_DERROTA + " días.</p>";
     avisos.push("💀 Derrota contra el " + jefe.nombre + ". Podrás volver a intentarlo en " + DIAS_TRAS_DERROTA + " días.");
   }
@@ -1151,6 +1302,7 @@ function mostrarEstado() {
     let resultado = "Pendiente";
     if (datos.marcas[prueba.id] !== undefined) {
       resultado = textoMarca(prueba) + " · " + nombreRango(puntosPrueba(prueba));
+      resultado += '<button type="button" class="boton-mini" data-corregir="' + prueba.id + '">✏</button>';
       if (despertado) {
         resultado += '<button type="button" class="boton-mini" data-record="' + prueba.id + '">🏆</button>';
         resultado += '<span class="falta">' + textoObjetivo(prueba) + "</span>";
@@ -1278,10 +1430,11 @@ document.getElementById("estadoStats").addEventListener("click", function (event
 
 // Botones de récord (🏆) en las pruebas
 document.getElementById("estadoPruebas").addEventListener("click", function (evento) {
-  const id = evento.target.dataset.record;
+  const boton = evento.target;
+  const id = boton.dataset.record || boton.dataset.corregir;
   if (id === undefined) return;
   const posicion = PRUEBAS.findIndex(p => p.id === id);
-  empezarPruebas("record", [posicion], posicion);
+  empezarPruebas(boton.dataset.record ? "record" : "corregir", [posicion], posicion);
 });
 
 // Reevaluación
@@ -1570,7 +1723,7 @@ document.getElementById("formPeso").addEventListener("submit", function (evento)
 // 5. AL ABRIR LA APP
 // =====================================================
 if (datos.perfil === null) {
-  mostrar("pantallaRegistro");
+  empezarPrologo();
 } else {
   completarDatos();
   revisarDias();
