@@ -110,7 +110,7 @@ function prepararSonido() {
 }
 
 function pitido(retraso, duracion) {
-  if (audio === null) return;
+  if (audio === null || datos.sonidos === false) return;
   const oscilador = audio.createOscillator();
   const volumen = audio.createGain();
   oscilador.frequency.value = 880;

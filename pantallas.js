@@ -72,6 +72,7 @@ function escribirPrologo() {
   temporizadorPrologo = setInterval(function () {
     letrasEscritas++;
     caja.textContent = texto.slice(0, letrasEscritas);
+    if (letrasEscritas % 2 === 0 && texto[letrasEscritas - 1] !== " " && texto[letrasEscritas - 1] !== "\n") sonar("tecla");
     if (letrasEscritas >= texto.length) clearInterval(temporizadorPrologo);
   }, 35);
 }
@@ -783,7 +784,9 @@ function actualizarReloj() {
   // ¿Ha pasado la medianoche con la app abierta?
   if (hoy() !== diaMostrado) {
     diaMostrado = hoy();
+    const avisosAntes = avisos.length;
     revisarDias();
+    sonidosDelDia(avisos.length > avisosAntes, true);
     if (!document.getElementById("barraPestanas").classList.contains("oculto")) {
       mostrarEstado();
     }
@@ -1060,11 +1063,20 @@ document.getElementById("ajusteSexo").addEventListener("change", function (event
   mostrarEstado();
 });
 
+document.getElementById("botonSonidos").addEventListener("click", function () {
+  datos.sonidos = datos.sonidos === false;
+  guardar();
+  mostrarAjustes();
+  sonar("click");
+});
+
 function mostrarAjustes() {
   document.getElementById("ajusteSexo").value = datos.perfil.sexo;
   document.getElementById("textoMaterial").textContent = datos.perfil.material === "casa"
     ? "🏠 En casa: pruebas con tu propio peso corporal. Se elige al registrarte."
     : "🏋️ Gimnasio: pruebas con barra y discos. Se elige al registrarte.";
+  document.getElementById("botonSonidos").textContent = datos.sonidos === false ? "🔇 SONIDOS DESACTIVADOS" : "🔊 SONIDOS ACTIVADOS";
+  document.getElementById("botonSonidos").classList.toggle("activo", datos.sonidos !== false);
   document.getElementById("textoVersion").textContent = "EL SISTEMA · Versión " + VERSION;
   const sugerencia = document.getElementById("botonSugerencia");
   sugerencia.classList.toggle("oculto", URL_SUGERENCIAS === "");
@@ -1251,5 +1263,6 @@ if (datos.perfil === null) {
 } else {
   completarDatos();
   revisarDias();
+  sonidosDelDia(avisos.length > 0, false);
   mostrarEstado();
 }

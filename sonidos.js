@@ -76,3 +76,26 @@ function sonar(nombre) {
   if (typeof datos !== "undefined" && datos.sonidos === false) return;
   try { SONIDOS[nombre](); } catch (e) { /* sin sonido si el navegador no puede */ }
 }
+
+// El navegador no deja sonar nada hasta que tocas la pantalla.
+// Los sonidos de "al abrir la app" esperan a tu primer toque.
+let sonidosPendientes = [];
+function sonarAlTocar(nombre) {
+  if (!sonidosPendientes.includes(nombre)) sonidosPendientes.push(nombre);
+}
+document.addEventListener("pointerdown", function () {
+  const lista = sonidosPendientes;
+  sonidosPendientes = [];
+  lista.forEach((nombre, i) => setTimeout(() => sonar(nombre), i * 600));
+}, true);
+
+// Avisos del Sistema y latido de la Zona de Castigo (el latido, una vez al día)
+function sonidosDelDia(hayAvisos, ahoraMismo) {
+  const lanzar = ahoraMismo ? sonar : sonarAlTocar;
+  if (hayAvisos) lanzar("aviso");
+  if ((datos.castigo || datos.moribunda) && datos.ultimoLatido !== hoy()) {
+    datos.ultimoLatido = hoy();
+    guardar();
+    if (ahoraMismo) setTimeout(() => sonar("castigo"), 600); else sonarAlTocar("castigo");
+  }
+}
