@@ -7,6 +7,10 @@ const NUBE_URL = "https://zggwlvnofohsrsjoqnaw.supabase.co";
 const NUBE_CLAVE = "sb_publishable_QGCSwoRBJwWVPt0MkMgOlw_VuNbe2Va";
 const CLAVE_SESION = "eliteSesion"; // separada de los datos: la copia de seguridad no lleva tu sesión
 const CLAVE_NUBE = "eliteNube";
+const EDAD_MINIMA_CUENTA = 14;  // en España, edad mínima para dar tu propio consentimiento
+const VERSION_CONSENTIMIENTO = 1;
+const TEXTO_CONSENTIMIENTO = "Tengo " + EDAD_MINIMA_CUENTA + " años o más. Acepto que mis datos de ÉLITE (también mi peso, edad y rendimiento físico) " +
+  "se guarden en la nube, y que mi escuadra vea mi Placa con mis marcas. Mi peso, mi email y mis notas no se comparten. Puedo borrarlo todo cuando quiera.";
 
 let sesion = JSON.parse(localStorage.getItem(CLAVE_SESION) || "null");
 let nube = Object.assign({ version: null, pendiente: false, muro: [], ultimaSubida: null },
@@ -196,7 +200,7 @@ guardar = function () {
 };
 
 async function subir() {
-  if (!sesion || datos.perfil === null) return;
+  if (!sesion || datos.perfil === null || !datos.consentimiento) return; // sin tu permiso no sube nada
   clearTimeout(temporizadorSubida);
   const id = sesion.usuario.id;
   const ahora = new Date().toISOString();
@@ -493,7 +497,17 @@ function mostrarCuenta() {
   if (!caja) return;
   if (!sesion) {
     caja.innerHTML = '<p class="texto-suave">Sin cuenta, tus datos solo están en este móvil. Con cuenta se guardan en la nube (si pierdes el móvil, no pierdes nada) y puedes tener escuadra.</p>' +
-      formularioCuenta("Cuenta");
+      formularioCuenta(false);
+    return;
+  }
+  if (!datos.consentimiento) {
+    caja.innerHTML = '<p>☁ Conectado como <b>' + esc(sesion.usuario.email) + "</b></p>" +
+      '<div class="caja-consentimiento"><p class="texto-suave">⚠ Para guardar tus datos en la nube y usar la escuadra necesitamos tu permiso. Mientras tanto no se sube nada.</p>' +
+      '<label class="consentimiento"><input type="checkbox" id="casillaConsentimiento"> ' + esc(TEXTO_CONSENTIMIENTO) + "</label>" +
+      '<button type="button" id="botonDarConsentimiento">ACEPTAR</button></div>' +
+      '<button type="button" id="botonCerrarSesion" class="secundario">CERRAR SESIÓN</button>' +
+      '<button type="button" id="botonBorrarCuenta" class="enlace">Borrar mi cuenta y mis datos de la nube</button>' +
+      '<p id="avisoCuenta" class="texto-suave"></p>';
     return;
   }
   let estado;
@@ -509,14 +523,22 @@ function mostrarCuenta() {
     '<p id="avisoCuenta" class="texto-suave"></p>';
 }
 
-function formularioCuenta() {
+// soloEntrar: en el Registro solo se entra (para crear cuenta hay que registrarse antes y saber tu edad)
+function formularioCuenta(soloEntrar) {
   return '<form class="form-cuenta">' +
     '<input type="email" name="email" placeholder="Tu email" autocomplete="email" required>' +
     '<input type="password" name="contrasena" placeholder="Contraseña (mínimo 6)" autocomplete="current-password" minlength="6" required>' +
     '<button type="submit" name="accion" value="entrar">ENTRAR</button>' +
-    '<button type="submit" name="accion" value="crear" class="secundario">CREAR CUENTA</button>' +
+    (soloEntrar ? "" :
+      '<label class="consentimiento"><input type="checkbox" name="acepto"> ' + esc(TEXTO_CONSENTIMIENTO) + "</label>" +
+      '<button type="submit" name="accion" value="crear" class="secundario">CREAR CUENTA</button>') +
     '<button type="button" class="enlace olvido">He olvidado mi contraseña</button>' +
     '<p class="texto-suave aviso-cuenta"></p></form>';
+}
+
+function darConsentimiento() {
+  datos.consentimiento = { fecha: new Date().toISOString(), version: VERSION_CONSENTIMIENTO };
+  guardarEnMovil();
 }
 
 // Los formularios de cuenta (en Ajustes y en el Registro) funcionan igual
@@ -528,6 +550,17 @@ document.addEventListener("submit", async function (evento) {
   const accion = evento.submitter ? evento.submitter.value : "entrar";
   const email = form.email.value.trim();
   const contrasena = form.contrasena.value;
+  if (accion === "crear") {
+    if (datos.perfil && datos.perfil.edad < EDAD_MINIMA_CUENTA) {
+      aviso.textContent = "✖ Para crear una cuenta tienes que tener al menos " + EDAD_MINIMA_CUENTA + " años. Puedes seguir usando la app sin cuenta.";
+      return;
+    }
+    if (!form.acepto.checked) {
+      aviso.textContent = "✖ Para crear la cuenta tienes que marcar la casilla de arriba.";
+      return;
+    }
+    darConsentimiento();
+  }
   for (const b of form.querySelectorAll("button")) b.disabled = true;
   aviso.textContent = accion === "crear" ? "Creando tu cuenta…" : "Entrando…";
   try {
@@ -564,7 +597,20 @@ document.addEventListener("click", async function (evento) {
   }
   const aviso = document.getElementById("avisoCuenta");
   try {
-    if (objetivo.id === "botonSubirAhora") {
+    if (objetivo.id === "botonDarConsentimiento") {
+      if (datos.perfil.edad < EDAD_MINIMA_CUENTA) {
+        aviso.textContent = "✖ Para usar la cuenta tienes que tener al menos " + EDAD_MINIMA_CUENTA + " años.";
+        return;
+      }
+      if (!document.getElementById("casillaConsentimiento").checked) {
+        aviso.textContent = "✖ Marca la casilla para aceptar.";
+        return;
+      }
+      darConsentimiento();
+      await subir();
+      sonar("mision");
+      mostrarAjustes();
+    } else if (objetivo.id === "botonSubirAhora") {
       aviso.textContent = "Subiendo…";
       await subir();
       sonar("click");

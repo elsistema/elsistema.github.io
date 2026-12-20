@@ -1,0 +1,5 @@
+Tipos de letra incluidos en la app (alojados aquí para no depender de Google):
+- Sora (Jonathan Barnbrook y Julián Moncada) - SIL Open Font License 1.1
+- Saira Stencil One (Omnibus-Type) - SIL Open Font License 1.1
+- Special Elite (Astigmatic) - Apache License 2.0
+Licencias: https://openfontlicense.org y https://www.apache.org/licenses/LICENSE-2.0

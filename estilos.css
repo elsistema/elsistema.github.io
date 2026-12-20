@@ -1,3 +1,8 @@
+/* Tipos de letra guardados en la propia app (no se piden a Google: más privado y funciona sin internet) */
+@font-face { font-family: "Sora"; src: url("fuentes/sora.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Saira Stencil One"; src: url("fuentes/saira-stencil-one.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Special Elite"; src: url("fuentes/special-elite.woff2") format("woff2"); font-display: swap; }
+
 :root {
   --acento: #a78bfa;
   --fondo: #07060d;
@@ -1226,3 +1231,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 .boton-codice { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 18px; }
 .boton-codice .icono { width: 20px; height: 20px; }
 .volver-ajustes { margin: 0 0 6px; padding: 0; text-align: left; }
+
+/* 10.2: consentimiento al crear cuenta */
+.consentimiento { display: flex; gap: 10px; align-items: flex-start; text-align: left; font-size: 0.82rem; color: var(--suave); margin: 6px 0 10px; }
+.consentimiento input { width: auto; margin-top: 3px; flex: none; }
+.caja-consentimiento { border: 1px solid var(--acento); border-radius: 12px; padding: 12px; margin-bottom: 10px; }

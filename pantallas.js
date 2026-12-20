@@ -1349,5 +1349,5 @@ if (datos.perfil === null) {
   sonidosDelDia(avisos.length > 0, false);
   mostrarEstado();
 }
-document.getElementById("entrarRegistro").innerHTML = formularioCuenta();
+document.getElementById("entrarRegistro").innerHTML = formularioCuenta(true);
 if (sesion && sesion.usuario.id) comprobarNube();

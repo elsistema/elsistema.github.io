@@ -279,10 +279,7 @@ let fuentesTarjeta = null;
 async function cargarFuentesTarjeta() {
   if (fuentesTarjeta !== null) return fuentesTarjeta;
   try {
-    const css = await (await fetch("https://fonts.googleapis.com/css2?family=Saira+Stencil+One&display=swap")).text();
-    const bloque = css.includes("/* latin */") ? css.split("/* latin */")[1] : css;
-    const url = bloque.match(/url\((https:[^)]+)\)/)[1];
-    const datosFuente = await (await fetch(url)).arrayBuffer();
+    const datosFuente = await (await fetch("fuentes/saira-stencil-one.woff2")).arrayBuffer();
     let binario = "";
     const bytes = new Uint8Array(datosFuente);
     for (let i = 0; i < bytes.length; i += 8192) binario += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
