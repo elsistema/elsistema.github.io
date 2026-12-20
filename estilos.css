@@ -1236,3 +1236,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 .consentimiento { display: flex; gap: 10px; align-items: flex-start; text-align: left; font-size: 0.82rem; color: var(--suave); margin: 6px 0 10px; }
 .consentimiento input { width: auto; margin-top: 3px; flex: none; }
 .caja-consentimiento { border: 1px solid var(--acento); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+
+/* ===== 10.13: enlaces de texto legibles (antes salían en el azul del navegador) ===== */
+a:not(.boton-enlace) { color: var(--acento); text-decoration: underline; text-underline-offset: 3px; }
+a:not(.boton-enlace):visited { color: var(--acento); }
+a:not(.boton-enlace):hover { color: var(--texto); }
