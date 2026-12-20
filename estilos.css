@@ -1212,7 +1212,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 .muro { display: flex; flex-direction: column; gap: 6px; }
 .entrada-muro { margin: 0; padding: 8px 10px; border-left: 2px solid var(--borde); font-size: 0.9rem; }
 .entrada-muro small { color: var(--suave); white-space: nowrap; }
-#fichaAmigo { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+#fichaAmigo { position: fixed; inset: 0; z-index: 60; background: #050508; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
 #fichaAmigo.oculto { display: none; }
 .ficha-caja { width: 100%; max-width: 380px; text-align: center; }
 .placa-amigo { width: 100%; max-height: 72vh; object-fit: contain; border-radius: 12px; }
