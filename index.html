@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EL SISTEMA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Saira+Stencil+One&family=Special+Elite&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="estilos.css">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icono-192.png">
@@ -75,17 +78,18 @@
     <section id="pantallaHoy" class="oculto">
       <div id="estadoAvisos"></div>
       <div id="avisoCopia"></div>
-      <h1 id="estadoNombre"></h1>
+      <div id="cabeceraHoy"></div>
+      <h1 id="estadoNombre" class="oculto"></h1>
       <p id="estadoTitulo" class="titulo"></p>
       <p id="estadoDatos" class="texto-suave"></p>
-      <p id="estadoRango" class="grande"></p>
+      <p id="estadoRango" class="grande oculto"></p>
       <div id="estadoReevaluacion"></div>
       <div id="estadoRacha"></div>
-      <p class="prueba">📜 Misión diaria</p>
+      <p class="prueba orden" id="tituloMision" data-icono="mision">Misión diaria</p>
       <div id="estadoMision"></div>
       <button type="button" id="botonEntreno">HE ENTRENADO HOY</button>
       <div id="entrenoHoy"></div>
-      <button type="button" id="botonApuntarEntreno" class="secundario">📝 APUNTAR ENTRENO</button>
+      <button type="button" id="botonApuntarEntreno" class="secundario">APUNTAR ENTRENO</button>
     </section>
 
     <!-- PANTALLA: APUNTAR ENTRENO -->
@@ -133,14 +137,14 @@
     <!-- PESTAÑA: STATS -->
     <section id="pantallaStats" class="oculto">
       <p class="aviso-reciente"></p>
-      <h1>📈 Stats</h1>
+      <h1 data-icono="stats">Stats</h1>
       <div id="estadoStats"></div>
     </section>
 
     <!-- PESTAÑA: PRUEBAS -->
     <section id="pantallaPruebas" class="oculto">
       <p class="aviso-reciente"></p>
-      <h1>🏆 Pruebas</h1>
+      <h1 data-icono="pruebas">Pruebas</h1>
       <p class="texto-suave">Pulsa 🏆 para registrar un nuevo récord, ⓘ para ver la técnica y ✏ para corregir una marca mal escrita (solo durante 24 horas).</p>
       <div id="estadoPruebas"></div>
       <button type="button" id="botonContinuar">CONTINUAR PRUEBAS</button>
@@ -148,7 +152,7 @@
 
     <!-- PESTAÑA: EXPEDIENTE (día 1 frente a ahora) -->
     <section id="pantallaExpediente" class="oculto">
-      <h1>📊 Progreso</h1>
+      <h1 data-icono="progreso">Progreso</h1>
       <p class="prueba">📅 Calendario de la racha</p>
       <div class="cal-cabeza">
         <button type="button" id="calendarioAnterior" class="boton-mini">‹</button>
@@ -176,7 +180,7 @@
 
     <!-- PESTAÑA: CÓDICE -->
     <section id="pantallaCodice" class="oculto">
-      <h1>📖 Códice del Sistema</h1>
+      <h1 data-icono="codice">Códice del Sistema</h1>
       <p class="texto-suave">Toca un capítulo para leerlo.</p>
       <div class="codice">
         <details><summary>I. El Sistema</summary>
@@ -202,7 +206,14 @@
         <details><summary>IV. La Escala</summary>
           <p class="relato">Ocho peldaños. Cuatro escalones en cada uno: IV, III, II, I.</p>
           <p class="relato">Hierro es para todos. Maestro, para casi nadie.</p>
-          <p class="claro">📖 <b>En claro:</b> cada rango tiene 4 divisiones. Mejorar una marca te sube de división, pero <b>para cambiar de rango tienes que vencer a un guardián</b> (capítulo IX).</p>
+          <p class="claro">📖 <b>En claro:</b> hay 8 rangos (Hierro, Bronce, Plata, Oro, Platino, Esmeralda, Diamante y Maestro) y cada uno tiene 4 divisiones: <b>IV, III, II y I</b> (la I es la más alta).</p>
+          <p class="punto">• <b>De dónde sale tu rango:</b> cada prueba tiene una tabla de marcas. Tu marca te coloca en un rango y una división (por ejemplo, sentadilla en Oro III). Cada atributo es la media de sus pruebas, y tu <b>rango global</b> es la media de los 5 atributos.</p>
+          <p class="punto">• <b>Subir de división</b> (de IV a III, a II, a I): <b>solo con tus marcas</b>. Mejora un récord (botón 🏆) o hazlo mejor en la reevaluación y subes solo. No hace falta combatir ni gastar nada.</p>
+          <p class="punto">• <b>Subir de rango</b> (por ejemplo de Plata a Oro): <b>sí o sí venciendo al guardián</b> de ese atributo. Aunque tus marcas ya den para Oro, el atributo se queda en <b>Plata I con un 🔒</b> hasta que ganes el combate (capítulo IX).</p>
+          <p class="punto">• <b>Los Puntos de Liga no te suben de rango.</b> Sirven para ganarte el derecho a combatir (100 PL en el mes) y, más adelante, para la liga con amigos.</p>
+          <p class="claro">📖 <b>Ejemplo:</b> tu Fuerza está en Plata II. Mejoras la sentadilla y pasa a Plata I. Sigues mejorando y tus marcas ya darían Oro, pero aparece el 🔒: te toca el Sargento Walker. Si le vences, Fuerza pasa a Oro, a la división que marquen tus marcas.</p>
+          <p class="claro">📖 <b>El puzle de la pantalla Hoy:</b> las 4 piezas son las 4 divisiones de tu rango global. Las llenas ya son tuyas; la que parpadea es la que estás llenando. Debajo, el Sistema te dice qué prueba está <b>más cerca</b> de subir y qué marca necesitas.</p>
+          <p class="claro">📖 <b>Pruebas de peso (peso y repeticiones):</b> no cuenta solo el peso. La app calcula tu <b>máximo estimado</b> con el peso y las repeticiones juntos (fórmula de Epley) y lo divide entre tu peso corporal. Por eso 100 kg × 5 vale más o menos lo mismo que 107,5 kg × 3 o 92,5 kg × 8. Cuando te diga lo que te falta, te dará varias combinaciones para que elijas la que mejor te venga.</p>
         </details>
         <details><summary>V. Las misiones diarias</summary>
           <p class="relato">Cada día te asigno una tarea. Pequeña, pero diaria.</p>
@@ -287,7 +298,7 @@
 
     <!-- PESTAÑA: AJUSTES -->
     <section id="pantallaAjustes" class="oculto">
-      <h1>⚙ Ajustes</h1>
+      <h1 data-icono="ajustes">Ajustes</h1>
       <p class="prueba">😴 Días de descanso (máx. 2)</p>
       <div id="estadoDescanso" class="dias"></div>
       <p class="prueba">⏸ Pausa</p>
@@ -341,6 +352,7 @@
   <script src="entrenos.js"></script>
   <script src="calendario.js"></script>
   <script src="cronometro.js"></script>
+  <script src="insignias.js"></script>
   <script src="pantallas.js"></script>
   <script>
     // Activa el modo sin internet (solo funciona cuando la app está publicada)

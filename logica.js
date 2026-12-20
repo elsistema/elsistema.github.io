@@ -221,30 +221,84 @@ function textoMarca(prueba) {
 }
 
 // ¿Qué marca necesitas para la siguiente división?
-function textoObjetivo(prueba) {
+// Devuelve { objetivo (puntos), necesario (en la unidad de la prueba; en las de peso, el máximo en kg) }
+function marcaNecesaria(prueba) {
   const puntos = puntosPrueba(prueba);
-  if (puntos >= 700) return "Has llegado a Maestro";
+  if (puntos === null || puntos >= 700) return null;
   const objetivo = puntos + 25;
   const rango = Math.floor(objetivo / 100);
   const division = Math.floor((objetivo % 100) / 25);
   const m = baremo(prueba);
   let necesario = rango >= 7 ? m[7] : m[rango] + (m[rango + 1] - m[rango]) * division / 4;
+  if (prueba.edad) necesario = necesario / factorEdad(datos.perfil.edad);
+  if (prueba.tipo === "peso") necesario = necesario * datos.perfil.peso;
+  return { objetivo: objetivo, necesario: necesario };
+}
 
-  if (prueba.edad) {
-    necesario = necesario / factorEdad(datos.perfil.edad);
+// Kilos para hacer un máximo con cierto número de repeticiones (Epley al revés), redondeado a 2,5 kg
+function kilosPara(maximo, reps) {
+  return Math.ceil(maximo / (1 + reps / 30) / 2.5) * 2.5;
+}
+
+// Combinaciones de peso × repeticiones que dan ese máximo (ej.: "100 kg × 4 · 95 kg × 6")
+function combinaciones(maximo, repsMin) {
+  const lista = [];
+  for (const reps of [3, 5, 8]) {
+    if (reps >= (repsMin || REPS_MINIMAS)) lista.push(kilosPara(maximo, reps).toLocaleString("es-ES") + " kg × " + reps);
   }
+  return lista.join(" · ");
+}
 
-  let texto;
+function textoNecesario(prueba, necesario) {
+  if (prueba.tipo === "peso") return combinaciones(necesario);
+  if (prueba.tipo === "menos") return Math.floor(necesario) + " " + prueba.unidad;
+  return Math.ceil(necesario) + " " + prueba.unidad;
+}
+
+function textoObjetivo(prueba) {
+  const meta = marcaNecesaria(prueba);
+  if (meta === null) return "Has llegado a Maestro";
+  let texto = "Siguiente → " + nombreRango(meta.objetivo) + ": ";
   if (prueba.tipo === "peso") {
-    texto = "máx. ≈ " + Math.ceil(necesario * datos.perfil.peso) + " kg";
-  } else if (prueba.tipo === "menos") {
-    texto = Math.floor(necesario) + " " + prueba.unidad;
-  } else if (prueba.unidad === "reps" || prueba.unidad === "m") {
-    texto = Math.ceil(necesario) + " " + prueba.unidad;
+    texto += "máx. ≈ " + Math.ceil(meta.necesario) + " kg (" + combinaciones(meta.necesario) + ")";
   } else {
-    texto = Math.ceil(necesario) + " " + prueba.unidad;
+    texto += textoNecesario(prueba, meta.necesario);
   }
-  return "Siguiente: " + texto + " → " + nombreRango(objetivo);
+  return texto;
+}
+
+// Puntos "con decimales" de una prueba: cuánto te falta de verdad para la siguiente división
+function puntosContinuos(prueba) {
+  const marca = datos.marcas[prueba.id];
+  let valor = marca;
+  if (prueba.tipo === "peso") valor = maximoEstimado(marca.kg, marca.reps) / (marca.peso || datos.perfil.peso);
+  if (prueba.edad) valor = valor * factorEdad(datos.perfil.edad);
+  let m = baremo(prueba);
+  if (prueba.tipo === "menos") { valor = -valor; m = m.map(x => -x); }
+  let rango = 0;
+  for (let i = 0; i < m.length; i++) if (valor >= m[i]) rango = i;
+  if (rango >= 7) return 700;
+  return rango * 100 + Math.max(0, (valor - m[rango]) / (m[rango + 1] - m[rango]) * 100);
+}
+
+// La "pieza" más fácil de encajar: la prueba que está más cerca de subir de división.
+// Si todas necesitan vencer a un guardián, devuelve { guardian: stat }.
+function piezaMasCercana() {
+  let mejor = null;
+  let bloqueado = null;
+  for (const prueba of PRUEBAS) {
+    const meta = marcaNecesaria(prueba);
+    if (meta === null) continue;
+    const techo = datos.techo[prueba.stat];
+    if (techo !== undefined && meta.objetivo >= (techo + 1) * 100) {
+      if (bloqueado === null) bloqueado = prueba.stat;
+      continue;
+    }
+    const falta = meta.objetivo - puntosContinuos(prueba);
+    if (mejor === null || falta < mejor.falta) mejor = { prueba: prueba, meta: meta, falta: falta };
+  }
+  if (mejor === null && bloqueado !== null) return { guardian: bloqueado };
+  return mejor;
 }
 
 // Busca la primera prueba pendiente a partir de una posición (-1 si no hay)

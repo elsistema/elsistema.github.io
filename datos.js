@@ -1,7 +1,7 @@
 // =====================================================
 // 1. DATOS DEL JUEGO
 // =====================================================
-const VERSION = "9.8.3";
+const VERSION = "9.9.1";
 
 // Enlace al formulario de sugerencias (Google Forms). Vacío = no se enseña el botón.
 const URL_SUGERENCIAS = "";
@@ -367,3 +367,29 @@ const CATALOGO = {
   core: { nombre: "Core", ejercicios: ["Plancha", "Rueda abdominal", "Elevaciones de piernas"] },
   cardio: { nombre: "Cardio", ejercicios: ["Correr", "Bici", "Remo (máquina)", "Elíptica", "Comba"] }
 };
+
+// =====================================================
+// FRASES DEL DÍA (pantalla Hoy). La palabra entre *asteriscos* se resalta.
+// =====================================================
+const FRASES = [
+  "El dolor de hoy es la *fuerza* de mañana.",
+  "Nadie viene a salvarte. *Levántate* y entrena.",
+  "La *disciplina* hace lo que la motivación solo promete.",
+  "Un día normal más. Así se construye lo *extraordinario*.",
+  "Cansado no es lo mismo que *acabado*.",
+  "El peldaño no se mueve. *Tú sí*.",
+  "Lo difícil de hoy será tu *calentamiento* de mañana.",
+  "Hoy no hace falta ganar. Hace falta *presentarse*.",
+  "Cada repetición es un voto por *quien quieres ser*.",
+  "Los guardianes no esperan a nadie. *Prepárate*.",
+  "Las excusas no levantan *peso*.",
+  "La *constancia* vence al talento que no entrena.",
+  "Firme. Constante. *Imparable*.",
+  "No pares cuando estés cansado. Para cuando hayas *terminado*.",
+  "Tu único rival es el cazador de *ayer*.",
+  "Pequeño pero diario. Así se sube la *Escala*.",
+  "El Sistema no regala nada. Por eso *vale tanto*.",
+  "Que tu llama no se apague por un día *fácil*.",
+  "Encaja hoy una pieza. Mañana, *otra*.",
+  "La cima no tiene atajos. Solo *escalones*."
+];

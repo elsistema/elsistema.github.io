@@ -17,7 +17,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: radial-gradient(circle at center, #1a1433, var(--fondo));
+  background: radial-gradient(circle at center, rgba(255,255,255,0.06), var(--fondo));
   font-family: "Segoe UI", system-ui, sans-serif;
   color: var(--texto);
 }
@@ -30,7 +30,7 @@ body {
   background: rgba(20, 14, 40, 0.85);
   border: 1px solid var(--acento);
   border-radius: 8px;
-  box-shadow: 0 0 24px rgba(167, 139, 250, 0.45);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--acento) 45%, transparent);
   animation: aparecer 0.6s ease-out;
 }
 
@@ -76,8 +76,8 @@ input {
   width: 100%;
   padding: 12px;
   margin-bottom: 12px;
-  background: #0f0b1e;
-  border: 1px solid #3b3160;
+  background: #14131b;
+  border: 1px solid rgba(255,255,255,0.13);
   border-radius: 4px;
   color: var(--texto);
   font-size: 16px;
@@ -113,7 +113,7 @@ button:disabled {
 }
 
 button.secundario {
-  border-color: #3b3160;
+  border-color: rgba(255,255,255,0.13);
   color: var(--suave);
   font-size: 14px;
 }
@@ -141,7 +141,7 @@ button.enlace:hover {
   justify-content: space-between;
   gap: 12px;
   padding: 8px 0;
-  border-bottom: 1px solid #2a2347;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
   font-size: 14px;
   text-align: left;
 }
@@ -161,7 +161,7 @@ button.enlace:hover {
 #avisoCopia p {
   padding: 8px;
   margin-bottom: 8px;
-  border: 1px solid #5b4a99;
+  border: 1px solid rgba(255,255,255,0.25);
   border-radius: 4px;
   font-size: 13px;
   color: var(--texto);
@@ -193,7 +193,7 @@ button.enlace:hover {
   align-items: center;
   gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid #2a2347;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
   text-align: left;
   cursor: pointer;
 }
@@ -213,7 +213,7 @@ input[type="checkbox"] {
 .barra {
   height: 8px;
   margin: 4px 0 8px;
-  background: #2a2347;
+  background: rgba(255,255,255,0.08);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -234,7 +234,7 @@ input[type="checkbox"] {
   margin: 0;
   font-size: 14px;
   letter-spacing: 0;
-  border-color: #3b3160;
+  border-color: rgba(255,255,255,0.13);
   color: var(--suave);
 }
 
@@ -328,8 +328,8 @@ body {
   right: 0;
   bottom: 0;
   display: flex;
-  background: #0f0b1e;
-  border-top: 1px solid #3b3160;
+  background: #14131b;
+  border-top: 1px solid rgba(255,255,255,0.13);
 }
 
 #barraPestanas button {
@@ -350,11 +350,11 @@ body {
 
 #barraPestanas button.activa {
   color: var(--acento);
-  background: #1a1433;
+  background: rgba(255,255,255,0.06);
 }
 
 #barraPestanas button:hover {
-  background: #1a1433;
+  background: rgba(255,255,255,0.06);
 }
 
 #barraPestanas.oculto {
@@ -403,7 +403,7 @@ body {
   max-height: 85vh;
   overflow-y: auto;
   padding: 20px;
-  background: #120e24;
+  background: #15141c;
   border: 1px solid var(--acento);
   border-radius: 8px;
   text-align: left;
@@ -430,13 +430,13 @@ select {
   margin-bottom: 8px;
   background: transparent;
   color: var(--texto);
-  border: 1px solid #3b3160;
+  border: 1px solid rgba(255,255,255,0.13);
   border-radius: 4px;
 }
 
 select option,
 select optgroup {
-  background: #120e24;
+  background: #15141c;
   color: var(--texto);
 }
 
@@ -481,7 +481,7 @@ select optgroup {
 }
 
 .codice details {
-  border-bottom: 1px solid #2a2347;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
   padding: 10px 0;
 }
 
@@ -522,7 +522,7 @@ select optgroup {
   position: relative;
   flex: 1;
   padding: 10px;
-  border: 1px solid #3b3160;
+  border: 1px solid rgba(255,255,255,0.13);
   border-radius: 4px;
   color: var(--suave);
   cursor: pointer;
@@ -616,7 +616,7 @@ select optgroup {
 .nota-prueba {
   margin: 4px 0 12px;
   padding: 8px 10px;
-  border: 1px solid #3b3160;
+  border: 1px solid rgba(255,255,255,0.13);
   border-radius: 4px;
   text-align: left;
   font-size: 13px;
@@ -636,7 +636,7 @@ select optgroup {
   width: auto;
   margin: 0;
   padding: 8px 10px;
-  border-color: #3b3160;
+  border-color: rgba(255,255,255,0.13);
   color: var(--suave);
   font-size: 14px;
   letter-spacing: 0;
@@ -650,7 +650,7 @@ select optgroup {
 
 .ejercicio {
   padding: 8px 0;
-  border-bottom: 1px solid #2a2347;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
 }
 
 .ejercicio-cabeza {
@@ -675,8 +675,8 @@ textarea {
   width: 100%;
   padding: 10px;
   margin-bottom: 12px;
-  background: #0f0b1e;
-  border: 1px solid #3b3160;
+  background: #14131b;
+  border: 1px solid rgba(255,255,255,0.13);
   border-radius: 4px;
   color: var(--texto);
   font: inherit;
@@ -685,7 +685,7 @@ textarea {
 
 .dia-entreno {
   padding: 8px 0;
-  border-bottom: 1px solid #2a2347;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
   text-align: left;
   font-size: 14px;
 }
@@ -709,7 +709,7 @@ textarea {
 .crono {
   margin: 8px 0 12px;
   padding: 12px;
-  border: 1px solid #3b3160;
+  border: 1px solid rgba(255,255,255,0.13);
   border-radius: 8px;
 }
 
@@ -722,7 +722,7 @@ textarea {
 
 .crono-activo {
   border-color: var(--acento);
-  box-shadow: 0 0 12px rgba(167, 139, 250, 0.35);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--acento) 35%, transparent);
 }
 
 .crono-activo .crono-tiempo {
@@ -751,7 +751,7 @@ textarea {
   z-index: 5;
   margin: 0 -8px 8px;
   padding: 4px 8px;
-  background: #120e24;
+  background: #15141c;
 }
 
 .descanso .crono-tiempo {
@@ -785,7 +785,7 @@ textarea {
 .cal-dia {
   min-height: 42px;
   padding: 2px;
-  border: 1px solid #2a2347;
+  border: 1px solid rgba(255,255,255,0.08);
   border-radius: 4px;
   font-size: 16px;
   line-height: 1.2;
@@ -834,4 +834,220 @@ textarea {
 .regla-mision {
   margin-top: 8px;
   font-size: 12px;
+}
+
+/* =====================================================
+   Paso 9.9.1: estilo "cristal militar"
+   Base suave y redondeada; el color de --acento lo pone el rango global
+   ===================================================== */
+:root {
+  --acento: #a8a27a;
+  --fondo: #0b0b0f;
+  --texto: #ecebf2;
+  --suave: #b9b7c6;
+  --oliva: #8f9467;
+  --vidrio: rgba(255, 255, 255, 0.045);
+  --borde: rgba(255, 255, 255, 0.09);
+}
+
+body {
+  font-family: "Sora", "Segoe UI", system-ui, sans-serif;
+  background:
+    radial-gradient(90% 45% at 85% 0%, color-mix(in srgb, var(--acento) 16%, transparent), transparent 70%),
+    radial-gradient(70% 40% at 0% 100%, rgba(143, 148, 103, 0.08), transparent 70%),
+    var(--fondo);
+  background-attachment: fixed;
+  line-height: 1.45;
+}
+
+.ventana {
+  background: rgba(19, 18, 26, 0.72);
+  border: 1px solid color-mix(in srgb, var(--acento) 35%, transparent);
+  border-radius: 26px;
+  box-shadow: 0 0 34px -14px var(--acento), 0 20px 50px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
+}
+
+.etiqueta {
+  font-family: "Saira Stencil One", "Sora", sans-serif;
+  letter-spacing: 6px;
+  color: var(--oliva);
+}
+
+h1 {
+  font-family: "Saira Stencil One", "Sora", sans-serif;
+  font-weight: 400;
+  font-size: 26px;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+h1 .icono { width: 24px; height: 24px; color: var(--acento); }
+
+.prueba {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.prueba .icono { width: 17px; height: 17px; }
+
+input, select, textarea {
+  background: var(--vidrio);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  font-family: inherit;
+}
+
+button {
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  border-color: color-mix(in srgb, var(--acento) 60%, transparent);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+button:hover {
+  background: color-mix(in srgb, var(--acento) 18%, transparent);
+  color: var(--texto);
+}
+
+button.secundario {
+  border-color: var(--borde);
+  background: var(--vidrio);
+}
+
+#botonEntreno, #botonGuardarEntreno, #botonEmpezarCombate, #formRegistro button[type="submit"] {
+  background: var(--acento);
+  color: #0b0a10;
+  border-color: var(--acento);
+  box-shadow: 0 0 22px -6px var(--acento);
+}
+
+#botonEntreno.activo {
+  background: var(--vidrio);
+  color: var(--acento);
+}
+
+.boton-mini {
+  border-radius: 10px;
+}
+
+/* Tarjetas de cristal */
+#estadoMision, .racha, .ejercicio, .dia-entreno, .codice details, .caja-puzle {
+  background: var(--vidrio);
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+}
+
+#estadoMision { padding: 12px 14px; margin-bottom: 12px; text-align: left; }
+.racha { padding: 14px; margin-bottom: 12px; }
+
+input[type="checkbox"] {
+  accent-color: var(--acento);
+}
+
+.fila-stat { align-items: center; }
+
+/* Cabecera de Hoy */
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  margin: 4px 0 12px;
+}
+
+.anillo { position: relative; width: 90px; height: 90px; flex: none; }
+.anillo .aro { position: absolute; inset: 0; width: 100%; height: 100%; }
+.aro-fondo { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 4; }
+.aro-avance { fill: none; stroke: var(--acento); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 4px var(--acento)); }
+.anillo .galon { position: absolute; inset: 14px 16px; width: auto; height: auto; }
+.anillo .galon-maestro { inset: 18px 6px; }
+.galon.apagado { filter: grayscale(1) brightness(0.6); }
+
+.cab-nombre { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--suave); }
+.cab-rango { font-family: "Saira Stencil One", "Sora", sans-serif; font-size: 30px; line-height: 1.1; color: var(--texto); }
+.cab-pl { font-size: 13px; color: var(--acento); font-weight: 600; letter-spacing: 0.08em; }
+
+.frase-dia {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  margin: 6px 0 14px;
+}
+
+.frase-dia b { color: var(--acento); }
+
+.caja-puzle { padding: 12px 12px 10px; margin-bottom: 14px; }
+.puzle { width: 100%; height: auto; overflow: visible; display: block; }
+.pieza { fill: none; stroke: var(--acento); stroke-width: 1; opacity: 0.35; }
+.pieza.llena { fill: var(--acento); fill-opacity: 0.85; opacity: 1; }
+.pieza.actual { stroke-width: 1.6; stroke-dasharray: 4 3; opacity: 1; animation: latir 1.6s ease-in-out infinite; }
+.pieza-texto { font-size: 12px; font-weight: 700; text-anchor: middle; fill: var(--suave); }
+.pieza-texto.llena { fill: #0b0a10; }
+@keyframes latir { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+.pieza-falta { font-size: 12.5px; color: var(--suave); margin-top: 8px; text-align: left; }
+.pieza-falta b { color: var(--texto); }
+.pieza-falta .icono { width: 15px; height: 15px; vertical-align: -3px; color: var(--acento); }
+
+/* Galones */
+.galon { display: block; }
+.galon-mini { display: inline-block; width: 22px; height: 28px; vertical-align: middle; margin-right: 8px; }
+.galon-mini.galon-maestro { width: 34px; }
+.stat-nombre { font-style: normal; display: inline-flex; align-items: center; }
+.destello { animation: titilar 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes titilar { 0%, 100% { opacity: 0; transform: scale(0.3); } 50% { opacity: 1; transform: scale(1); } }
+.galon-maestro { animation: aura-maestro 3s ease-in-out infinite; }
+@keyframes aura-maestro { 0%, 100% { filter: drop-shadow(0 0 3px #b57bff); } 50% { filter: drop-shadow(0 0 10px #d6b4ff); } }
+
+/* Barra de pestañas flotante */
+#barraPestanas {
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  background: rgba(22, 21, 30, 0.92);
+  border: 1px solid var(--borde);
+  border-radius: 24px;
+  backdrop-filter: blur(10px);
+  padding: 2px 4px;
+}
+
+#barraPestanas button {
+  color: var(--suave);
+  opacity: 0.6;
+  border-radius: 18px;
+  padding: 8px 0 7px;
+}
+
+#barraPestanas button .icono { width: 22px; height: 22px; display: block; margin: 0 auto 2px; }
+#barraPestanas button span { font-size: 10.5px; letter-spacing: 0.02em; }
+#barraPestanas button.activa { color: var(--acento); opacity: 1; background: transparent; }
+#barraPestanas button:hover { background: transparent; }
+
+/* Códice: aire de expediente */
+.codice summary {
+  font-family: "Special Elite", "Courier New", monospace;
+  letter-spacing: 0.04em;
+}
+.codice details { padding: 4px 12px; margin-bottom: 8px; }
+
+.fila-stat .falta, .falta {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--suave);
 }

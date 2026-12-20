@@ -568,7 +568,8 @@ function mostrarEstado() {
         const candado = estaBloqueado(stat) ? "🔒 " : "";
         derecha += '<button type="button" class="boton-mini" data-jefe="' + stat + '">' + candado + "⚔</button>";
       }
-      html += fila(STATS[stat], derecha);
+      const puntosEste = puntosStat(stat);
+      html += fila('<i class="stat-nombre">' + galon(Math.floor(puntosEste / 100), "galon-mini") + STATS[stat].replace(/^\S+\s/, "") + "</i>", derecha);
     }
     html += '<p class="texto-suave" style="margin-top:8px">⚔ = Examen de ascenso. PL ganados este mes: ' + plEsteMes() + " / " + PL_PARA_EXAMEN + "</p>";
     rango.textContent = "RANGO: " + nombreRango(puntosGlobal()).toUpperCase();
@@ -587,6 +588,7 @@ function mostrarEstado() {
     caja.innerHTML = "";
   }
 
+  mostrarCabecera();
   mostrarMision();
 
   // Lista de pruebas (con récord y "lo que te falta")
@@ -726,7 +728,7 @@ function mostrarRacha() {
     const anterior = llama.desde;
     const progreso = Math.round((dias - anterior) / (siguiente.desde - anterior) * 100);
     html += '<div class="barra"><div style="width: ' + progreso + '%"></div></div>';
-    html += '<p class="texto-suave">Faltan ' + (siguiente.desde - dias) + (siguiente.desde - dias === 1 ? " día" : " días") + " para " + siguiente.nombre + " (×" + siguiente.x.toLocaleString("es-ES") + ")</p>";
+    html += '<p class="texto-suave">' + (siguiente.desde - dias === 1 ? "Falta 1 día" : "Faltan " + (siguiente.desde - dias) + " días") + " para " + siguiente.nombre + " (×" + siguiente.x.toLocaleString("es-ES") + ")</p>";
   }
   html += "</div>";
   html += fila("Puntos de Liga", datos.pl + " PL");
@@ -1058,9 +1060,58 @@ function mostrarAjustes() {
   sugerencia.href = URL_SUGERENCIAS;
 }
 
+// ----- Cabecera de Hoy: galón, rango, frase del día y puzle -----
+function colorDeRango(indice) {
+  return indice === null ? COLOR_INICIADO : ASPECTO_RANGOS[Math.min(7, indice)].c;
+}
+
+function mostrarCabecera() {
+  const despertado = estaDespertado();
+  const puntos = despertado ? puntosGlobal() : 0;
+  const indice = despertado ? Math.min(7, Math.floor(puntos / 100)) : null;
+  document.documentElement.style.setProperty("--acento", colorDeRango(indice));
+
+  const dentro = puntos >= 700 ? 1 : (puntos % 100) / 100;
+  const radio = 38, vuelta = 2 * Math.PI * radio;
+  let html = '<div class="cabecera"><div class="anillo">' +
+    '<svg class="aro" viewBox="0 0 84 84"><circle cx="42" cy="42" r="' + radio + '" class="aro-fondo"/>' +
+    (dentro > 0 ? '<circle cx="42" cy="42" r="' + radio + '" class="aro-avance" stroke-dasharray="' + (vuelta * dentro).toFixed(1) + ' 999" transform="rotate(-90 42 42)"/>' : "") + "</svg>" +
+    galon(despertado ? indice : 0, despertado ? "" : "apagado") + "</div><div>" +
+    '<p class="cab-nombre">Cazador ' + datos.perfil.nombre + "</p>" +
+    '<p class="cab-rango">' + (despertado ? nombreRango(puntos) : "Iniciado") + "</p>" +
+    '<p class="cab-pl">' + datos.pl + " PL</p></div></div>";
+
+  const frase = FRASES[diasEntre("2026-01-01", hoy()) % FRASES.length];
+  html += '<p class="frase-dia">' + frase.replace(/\*(.+?)\*/, "<b>$1</b>") + "</p>";
+
+  if (!despertado) {
+    html += '<p class="texto-suave">Pruebas completadas: ' + pruebasCompletadas() + " / " + PRUEBAS.length +
+      ". Complétalas para recibir tu rango.</p>";
+  } else if (puntos < 700) {
+    html += '<div class="caja-puzle">' + puzle(puntos);
+    const pieza = piezaMasCercana();
+    if (pieza === null) {
+      html += "";
+    } else if (pieza.guardian) {
+      html += '<p class="pieza-falta">' + icono("guardian") + " Tu siguiente pieza es un combate: vence al <b>" + JEFES[datos.techo[pieza.guardian]].nombre + "</b> en " +
+        STATS[pieza.guardian].replace(/^\S+\s/, "") + " (pestaña Stats, botón ⚔).</p>";
+    } else {
+      html += '<p class="pieza-falta">' + icono("pieza") + " Pieza más cercana: <b>" + pieza.prueba.nombre + "</b> → " +
+        nombreRango(pieza.meta.objetivo) + " con " + textoNecesario(pieza.prueba, pieza.meta.necesario) + "</p>";
+    }
+    html += "</div>";
+  }
+  document.getElementById("cabeceraHoy").innerHTML = html;
+
+  const orden = String(diasEntre(datos.inicio, hoy()) + 1).padStart(4, "0");
+  const titulo = document.getElementById("tituloMision");
+  titulo.lastChild.textContent = "Misión diaria · Orden Nº " + orden;
+}
+
 // =====================================================
 // 5. AL ABRIR LA APP
 // =====================================================
+ponerIconos();
 if (datos.perfil === null) {
   empezarPrologo();
 } else {
