@@ -495,8 +495,7 @@ function puntuarParcial(dia, nivel) {
       avisos.push("🔸 " + fechaBonita(dia) + ": misión doble a medias, +" + PL_SUFICIENTE + " PL. Sin castigo extra, pero sigues en Zona de Castigo.");
     }
   } else {
-    sumarPL(PL_PARCIAL, dia);
-    avisos.push("🟠 " + fechaBonita(dia) + ": misión parcial, +" + PL_PARCIAL + " PL. Sin castigo, tu llama aguanta, pero no suma.");
+    avisos.push("🟠 " + fechaBonita(dia) + ": misión parcial. Sin castigo y tu llama aguanta, pero no suma PL ni días.");
   }
 }
 

@@ -677,10 +677,10 @@ function mostrarMision() {
       : ": cuenta para la racha (+" + PL_SUFICIENTE + " PL). Completa todas para ganar los PL enteros.</p>");
   } else if (nivel === "parcial") {
     html += '<p class="hecho parcial">🟠 ' + hechas + " de " + tareas.length +
-      ": te libras del castigo y tu llama aguanta (+" + PL_PARCIAL + " PL), pero no suma racha. Con 3 ya suma.</p>";
+      ": te libras del castigo y tu llama aguanta, pero no suma PL ni racha. Con 3 ya suma.</p>";
   }
   html += '<p class="texto-suave regla-mision">📜 5 de 5: PL completos × llama y +1 día de racha · 3-4: +' + PL_SUFICIENTE +
-    " PL y +1 día · 1-2: sin castigo, pero no suma · 0: misión fallada.</p>";
+    " PL y +1 día · 1-2: sin castigo, pero no suma nada · 0: misión fallada.</p>";
   const pendientes = plPendientes();
   if (pendientes > 0) {
     html += '<p class="texto-suave">⏳ +' + pendientes + " PL pendientes: se suman a las 00:00. Hasta entonces puedes desmarcar lo que quieras.</p>";
