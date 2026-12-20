@@ -1,7 +1,7 @@
 // =====================================================
 // 4. PANTALLAS
 // =====================================================
-const PANTALLAS = ["pantallaPrologo", "pantallaRegistro", "pantallaPrueba", "pantallaCombate",
+const PANTALLAS = ["pantallaPrologo", "pantallaRegistro", "pantallaEntreno", "pantallaPrueba", "pantallaCombate",
   "pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaCodice", "pantallaAjustes"];
 const PESTANAS = ["pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaCodice", "pantallaAjustes"];
 let pestanaActual = "pantallaHoy";
@@ -40,8 +40,8 @@ function fila(izquierda, derecha) {
 
 // ----- Prólogo (5 pantallas con efecto de máquina de escribir) -----
 const PROLOGO = [
-  "Analizando…\nSe ha detectado una decisión.\nUn humano ha decidido cambiar.",
-  "No te he elegido por lo que eres.\nTe he elegido porque hoy has decidido dejar de serlo.",
+  "⚠ NOTIFICACIÓN DEL SISTEMA\n\nSe ha detectado un nuevo candidato.\nNivel actual: desconocido.",
+  "Aquí no hay atajos.\nNo hay suerte.\nCada punto que ganes, lo habrás sudado.",
   "Llevo siglos observando. Millones de promesas cada enero.\nCasi ninguna llega a febrero.\nYo no escucho promesas. Mido hechos.",
   "Ante ti se alza la Escala: ocho peldaños.\nHierro. Bronce. Plata. Oro. Platino. Esmeralda. Diamante. Maestro.\nCada peldaño tiene un guardián. Ninguno te dejará pasar por pedirlo.",
   "Antes de subir, debo saber quién eres.\nTe mediré. Sin piedad y sin trampas.\n¿Aceptas?"
@@ -167,17 +167,25 @@ function abrirPaso(p) {
     const minimo = modo === "examen" ? REPS_COMBATE : REPS_MINIMAS;
     campos.innerHTML =
       '<input id="campoKg" type="number" min="1" step="0.5" inputmode="decimal" placeholder="Peso de la barra y discos (kg), NO tu peso" required>' +
-      '<input id="campoReps" type="number" min="' + minimo + '" max="10" placeholder="Repeticiones (' + minimo + ' a 10)" required>';
+      '<input id="campoReps" type="number" min="' + minimo + '" max="10" placeholder="Repeticiones (' + minimo + ' a 10)" required>' +
+      '<p class="nota-prueba">⚖ <b>¿Pesas lo mismo que la última vez?</b> Tu marca se calcula con tu peso corporal. Si ha cambiado, corrígelo aquí:</p>' +
+      '<input id="campoPesoCorporal" type="number" min="30" max="250" step="0.1" inputmode="decimal" placeholder="Tu peso corporal hoy (kg)" required>';
+    document.getElementById("campoPesoCorporal").value = datos.perfil.peso;
     if (marca !== undefined) {
       document.getElementById("campoKg").value = marca.kg;
       document.getElementById("campoReps").value = marca.reps;
+      if (modo === "corregir" && marca.peso) document.getElementById("campoPesoCorporal").value = marca.peso;
     }
   } else if (esCajon) {
     // El teclado del móvil no tiene signo menos: se elige con dos botones
     campos.innerHTML =
+      '<div class="nota-prueba">❗ <b>¿Cómo se apunta?</b> Mira dónde quedan tus dedos respecto a la punta de los pies:' +
+      "<br>• <b>No llegas</b> a la punta → pulsa «No llego» y escribe los cm que te faltan (ej.: te faltan 5 cm → No llego + 5)." +
+      "<br>• <b>Llegas justo</b> a la punta → pulsa «Llego» y escribe 0." +
+      "<br>• <b>Pasas</b> de la punta → pulsa «Llego» y escribe los cm que pasas (ej.: pasas 8 cm → Llego + 8).</div>" +
       '<div class="signo">' +
       '<label><input type="radio" name="signo" value="-1" required> No llego</label>' +
-      '<label><input type="radio" name="signo" value="1"> Paso</label>' +
+      '<label><input type="radio" name="signo" value="1"> Llego</label>' +
       "</div>" +
       '<input id="campoValor" type="number" min="0" step="any" inputmode="decimal" placeholder="Centímetros (0 si llegas justo)" required>';
     if (marca !== undefined) {
@@ -212,13 +220,23 @@ function abrirPaso(p) {
   mostrar("pantallaPrueba");
 }
 
+// Peso corporal escrito en la prueba: si ha cambiado, se actualiza el perfil
+function leerPesoCorporal() {
+  const peso = Number(document.getElementById("campoPesoCorporal").value);
+  if (modo !== "corregir" && peso !== datos.perfil.peso) {
+    datos.perfil.peso = peso;
+    avisos.push("⚖ Peso actualizado: " + peso + " kg.");
+  }
+  return peso;
+}
+
 // Lee lo que has escrito en la pantalla de la prueba
 function leerCampos(prueba) {
   if (prueba.tipo === "peso") {
     return {
       kg: Number(document.getElementById("campoKg").value),
       reps: Number(document.getElementById("campoReps").value),
-      peso: datos.perfil.peso
+      peso: leerPesoCorporal()
     };
   }
   const valor = Number(document.getElementById("campoValor").value);
@@ -428,6 +446,7 @@ function abrirCombate(stat) {
 
   let html = '<p class="modo">EXAMEN DE ASCENSO · ' + STATS[stat].toUpperCase() + "</p>";
   html += '<p class="jefe">⚔ Enfréntate al ' + jefe.nombre + "</p>";
+  html += '<p class="frase-jefe">' + jefe.reto + "</p>";
   html += '<p class="texto-suave">' + RANGOS[techo] + " → " + RANGOS[techo + 1] + "</p>";
   html += fila("Vida del jefe", vidaJefe(stat) + " (armadura +" + jefe.armadura + ")");
   html += fila("Tu ataque con tus récords", Math.round(puntosStatReales(stat, datos.marcas, datos.perfil.peso)));
@@ -436,7 +455,7 @@ function abrirCombate(stat) {
   if (!permiso.si) {
     html += '<p class="castigo">🔒 ' + permiso.motivo + "</p>";
   } else {
-    html += '<p class="aviso-salud">🔥 Antes de luchar: calienta 10-15 min y haz series de aproximación. ' +
+    html += '<p class="aviso-salud">🔥 Antes de luchar: calienta 10-15 min y haz series de aproximación (series cortas y cada vez más pesadas). ' +
       "Si tienes dolor, estás enfermo o has dormido mal, huye: no cuenta como derrota.</p>";
   }
   document.getElementById("combateContenido").innerHTML = html;
@@ -602,6 +621,8 @@ function mostrarEstado() {
   mostrarCopia();
   mostrarExpediente();
   mostrarAjustes();
+  mostrarEntrenoHoy();
+  mostrarHistorialEntrenos();
   mostrar(pestanaActual);
 }
 

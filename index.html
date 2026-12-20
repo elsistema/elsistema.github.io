@@ -84,6 +84,34 @@
       <p class="prueba">📜 Misión diaria</p>
       <div id="estadoMision"></div>
       <button type="button" id="botonEntreno">HE ENTRENADO HOY</button>
+      <div id="entrenoHoy"></div>
+      <button type="button" id="botonApuntarEntreno" class="secundario">📝 APUNTAR ENTRENO</button>
+    </section>
+
+    <!-- PANTALLA: APUNTAR ENTRENO -->
+    <section id="pantallaEntreno" class="oculto">
+      <p class="modo">📝 REGISTRO DE ENTRENO</p>
+      <h1>Entreno de hoy</h1>
+      <p class="prueba">¿Qué has entrenado?</p>
+      <div id="entrenoTipos" class="chips"></div>
+      <input id="entrenoTipoOtro" type="text" class="oculto" placeholder="Escribe el tipo de entreno">
+      <div id="entrenoWod" class="oculto">
+        <p class="prueba">⏱ WOD</p>
+        <input id="wodNombre" type="text" placeholder="Nombre del WOD (ej.: Fran, AMRAP 20 min)">
+        <input id="wodResultado" type="text" placeholder="Resultado (ej.: 8:45 o 6 rondas + 10)">
+        <div class="signo">
+          <label><input type="radio" name="wodRx" value="rx"> Rx (oficial)</label>
+          <label><input type="radio" name="wodRx" value="escalado"> Escalado</label>
+        </div>
+      </div>
+      <p class="prueba">Ejercicios</p>
+      <div id="entrenoEjercicios"></div>
+      <button type="button" id="botonAnadirEjercicio" class="secundario">➕ AÑADIR EJERCICIO</button>
+      <p class="prueba">🗒 Nota (opcional)</p>
+      <textarea id="entrenoNota" rows="2" placeholder="Ej.: me molestaba el hombro"></textarea>
+      <button type="button" id="botonGuardarEntreno">GUARDAR ENTRENO</button>
+      <button type="button" id="botonBorrarEntreno" class="secundario oculto">🗑 BORRAR ENTRENO DE HOY</button>
+      <button type="button" id="botonCancelarEntreno" class="enlace">Cancelar</button>
     </section>
 
     <!-- PESTAÑA: STATS -->
@@ -104,7 +132,7 @@
 
     <!-- PESTAÑA: EXPEDIENTE (día 1 frente a ahora) -->
     <section id="pantallaExpediente" class="oculto">
-      <h1>📊 Expediente</h1>
+      <h1>📊 Progreso</h1>
       <div id="expedienteContenido">
         <p id="expedienteFechas" class="texto-suave"></p>
         <p class="prueba">Rango global en el tiempo</p>
@@ -115,6 +143,10 @@
         <div id="expedientePruebas"></div>
       </div>
       <p id="expedienteVacio" class="texto-suave">Completa la Prueba de Despertar para abrir tu expediente.</p>
+      <p class="prueba">🏅 Mejores marcas de tus entrenos</p>
+      <div id="mejoresMarcas"></div>
+      <p class="prueba">📝 Historial de entrenos</p>
+      <div id="historialEntrenos"></div>
     </section>
 
     <!-- PESTAÑA: CÓDICE -->
@@ -135,7 +167,7 @@
         <details><summary>III. Los cinco atributos</summary>
           <p class="relato">Un cuerpo no es un número. Es cinco.</p>
           <p class="punto">• 💪 <b>Fuerza</b>: lo que puedes mover. <i>(Gimnasio: sentadilla, press banca, peso muerto. Casa: sentadilla búlgara, fondos, puente de glúteo a una pierna)</i></p>
-          <p class="punto">• 🤸 <b>Calistenia</b>: lo que dominas de tu propio cuerpo. <i>(Gimnasio: dominadas y flexiones. Casa: remo invertido y flexiones)</i></p>
+          <p class="punto">• 🤸 <b>Calistenia</b>: lo que dominas de tu propio cuerpo. <i>(Gimnasio: dominadas y flexiones. Casa: plancha y flexiones)</i></p>
           <p class="punto">• 🫁 <b>Resistencia</b>: lo que aguantas cuando los demás paran. <i>(Test de Cooper)</i></p>
           <p class="punto">• ⚡ <b>Potencia</b>: lo que eres capaz de hacer en un instante. <i>(Salto de longitud)</i></p>
           <p class="punto">• 🧘 <b>Movilidad</b>: hasta dónde llega tu cuerpo sin romperse. <i>(Cajón, pase de hombros)</i></p>
@@ -152,6 +184,7 @@
           <p class="relato">La fuerza no se construye en un día épico, sino en cien días normales.</p>
           <p class="claro">📖 <b>En claro:</b> 5 ejercicios que cambian cada día y suben con tu rango. Puedes repartirlos a lo largo del día. Los días que entrenas, pulsa <b>"He entrenado hoy"</b> y cuenta como misión. La misión se renueva a medianoche.</p>
           <p class="claro">📖 <b>Todo se cuenta a las 00:00.</b> Durante el día puedes marcar y desmarcar las casillas y el botón de entreno las veces que quieras. A medianoche el Sistema mira lo que está marcado y suma los PL, la racha o la penalización.</p>
+          <p class="claro">📖 <b>Registro de entrenos:</b> con "📝 Apuntar entreno" anotas qué has hecho (tipo de entreno, ejercicios con series × repeticiones × kg, cardio en minutos y km, tu WOD y una nota). Al guardarlo, "He entrenado hoy" se marca solo. En Progreso verás tu historial y tu mejor marca de cada ejercicio. Los ejercicios que escribas tú se recuerdan para la próxima vez.</p>
         </details>
         <details><summary>VI. La Llama</summary>
           <p class="relato">Dentro de cada cazador arde una llama. Crece cada día que cumples.</p>
@@ -273,6 +306,7 @@
 
   <script src="datos.js"></script>
   <script src="logica.js"></script>
+  <script src="entrenos.js"></script>
   <script src="pantallas.js"></script>
   <script>
     // Activa el modo sin internet (solo funciona cuando la app está publicada)

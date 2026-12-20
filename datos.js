@@ -1,7 +1,7 @@
 // =====================================================
 // 1. DATOS DEL JUEGO
 // =====================================================
-const VERSION = "9.6";
+const VERSION = "9.7.1";
 
 // Enlace al formulario de sugerencias (Google Forms). Vacío = no se enseña el botón.
 const URL_SUGERENCIAS = "";
@@ -24,7 +24,7 @@ const STATS = {
 const TODAS_LAS_PRUEBAS = [  {
     id: "cajon", stat: "movilidad", nombre: "Sit and reach (cajón)",
     tipo: "normal", unidad: "cm", edad: false, lugar: "ambos",
-    instrucciones: "Sentado, piernas estiradas y pies contra un cajón o escalón. Estírate hacia delante. 0 = punta de los pies. Elige «No llego» o «Paso» y escribe los centímetros.",
+    instrucciones: "Sentado, piernas estiradas y pies contra un cajón o escalón. Estírate hacia delante. 0 = punta de los pies. Lee abajo cómo apuntarlo.",
     calentamiento: "5 min de movimiento suave (caminar, círculos de cadera y brazos). Estira despacio, sin rebotes.",
     marcas: { h: [-20, -10, -5, 0, 5, 10, 15, 20], m: [-15, -5, 0, 5, 10, 15, 20, 25] }
   },
@@ -46,7 +46,7 @@ const TODAS_LAS_PRUEBAS = [  {
     id: "sentadilla", stat: "fuerza", nombre: "Sentadilla",
     tipo: "peso", unidad: "kg", edad: true, lugar: "gimnasio",
     instrucciones: "Elige un peso con el que hagas entre 3 y 10 repeticiones. Escribe el peso que levantas (barra + discos), NO tu peso corporal, y cuántas repeticiones hiciste.",
-    calentamiento: "5 min de cardio suave. Luego series de aproximación: 10 reps con la barra sola, 5 reps al 50 %, 3 reps al 70 % y 1-2 reps al 85 % del peso final. Descansa 2-3 min antes de la serie de verdad.",
+    calentamiento: "5 min de cardio suave. Luego haz series de aproximación (series cortas y cada vez más pesadas, sin cansarte): 10 reps con la barra sola, 5 reps con la mitad del peso final, 3 reps con el 70 % y 1-2 reps con el 85 %. Descansa 2-3 min antes de la serie de verdad.",
     marcas: { h: [0, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.4], m: [0, 0.5, 0.75, 1, 1.2, 1.4, 1.6, 1.9] }
   },
   {
@@ -59,8 +59,8 @@ const TODAS_LAS_PRUEBAS = [  {
   {
     id: "banca", stat: "fuerza", nombre: "Press banca",
     tipo: "peso", unidad: "kg", edad: true, lugar: "gimnasio",
-    instrucciones: "Elige un peso con el que hagas entre 3 y 10 repeticiones. Escribe el peso que levantas (barra + discos), NO tu peso corporal, y cuántas repeticiones hiciste. Si entrenas solo, hazlo con 5-10 repeticiones y sin llegar al fallo total.",
-    calentamiento: "5 min de cardio suave. Luego series de aproximación: 10 reps con la barra sola, 5 reps al 50 %, 3 reps al 70 % y 1-2 reps al 85 % del peso final. Descansa 2-3 min antes de la serie de verdad.",
+    instrucciones: "Elige un peso con el que hagas entre 3 y 10 repeticiones. Escribe el peso que levantas (barra + discos), NO tu peso corporal, y cuántas repeticiones hiciste. Si entrenas solo, hazlo con 5-10 repeticiones y deja siempre 1 repetición en la recámara (no llegues al punto de no poder subir la barra).",
+    calentamiento: "5 min de cardio suave. Luego haz series de aproximación (series cortas y cada vez más pesadas, sin cansarte): 10 reps con la barra sola, 5 reps con la mitad del peso final, 3 reps con el 70 % y 1-2 reps con el 85 %. Descansa 2-3 min antes de la serie de verdad.",
     marcas: { h: [0, 0.5, 0.75, 1, 1.2, 1.4, 1.6, 1.85], m: [0, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.25] }
   },
   {
@@ -74,7 +74,7 @@ const TODAS_LAS_PRUEBAS = [  {
     id: "muerto", stat: "fuerza", nombre: "Peso muerto",
     tipo: "peso", unidad: "kg", edad: true, lugar: "gimnasio",
     instrucciones: "Elige un peso con el que hagas entre 3 y 10 repeticiones. Escribe el peso que levantas (barra + discos), NO tu peso corporal, y cuántas repeticiones hiciste.",
-    calentamiento: "5 min de cardio suave. Luego series de aproximación: 10 reps con la barra sola, 5 reps al 50 %, 3 reps al 70 % y 1-2 reps al 85 % del peso final. Descansa 2-3 min antes de la serie de verdad.",
+    calentamiento: "5 min de cardio suave. Luego haz series de aproximación (series cortas y cada vez más pesadas, sin cansarte): 10 reps con la barra sola, 5 reps con la mitad del peso final, 3 reps con el 70 % y 1-2 reps con el 85 %. Descansa 2-3 min antes de la serie de verdad.",
     marcas: { h: [0, 1, 1.25, 1.5, 1.85, 2.15, 2.5, 2.9], m: [0, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.4] }
   },
   {
@@ -87,16 +87,16 @@ const TODAS_LAS_PRUEBAS = [  {
   {
     id: "dominadas", stat: "control", nombre: "Dominadas estrictas",
     tipo: "normal", unidad: "reps", edad: true, lugar: "gimnasio",
-    instrucciones: "Sin balanceo ni kipping, barbilla por encima de la barra y brazos estirados abajo. Escribe el máximo de repeticiones seguidas.",
+    instrucciones: "Sin balanceo ni kipping (impulso con la cadera, típico del CrossFit), barbilla por encima de la barra y brazos estirados abajo. Escribe el máximo de repeticiones seguidas.",
     calentamiento: "Círculos de brazos, 10 flexiones fáciles y 20 s colgado de la barra. Descansa 2 min.",
     marcas: { h: [0, 1, 5, 10, 15, 20, 25, 30], m: [0, 1, 2, 4, 7, 10, 13, 17] }
   },
   {
-    id: "remo", stat: "control", nombre: "Remo invertido bajo una mesa",
-    tipo: "normal", unidad: "reps", edad: true, lugar: "casa",
-    instrucciones: "Túmbate bajo una mesa robusta, agárrate al borde y sube el pecho hasta tocarla con el cuerpo recto. Máximo seguido.",
-    calentamiento: "Círculos de brazos y 5 repeticiones fáciles. Descansa 2 min.",
-    marcas: { h: [0, 3, 6, 10, 15, 20, 25, 30], m: [0, 1, 3, 6, 10, 14, 18, 24] }
+    id: "plancha", stat: "control", nombre: "Plancha",
+    tipo: "normal", unidad: "s", edad: true, lugar: "casa",
+    instrucciones: "Apoyado en antebrazos y puntas de los pies, cuerpo recto. Aguanta todo lo que puedas y escribe los segundos.",
+    calentamiento: "Círculos de brazos y cadera, y 15 s de plancha suave. Descansa 2 min.",
+    marcas: { h: [0, 30, 60, 90, 120, 150, 180, 240], m: [0, 20, 45, 75, 105, 135, 165, 210] }
   },
   {
     id: "flexiones", stat: "control", nombre: "Flexiones",
@@ -208,36 +208,43 @@ const EXTRAS = {
 const JEFES = [
   { // Hierro → Bronce
     nombre: "Soldado Ryan", armadura: 0,
+    reto: "«Todos empiezan conmigo. Enséñame que no eres uno más.»",
     victoria: "«Pasa. Te lo has ganado.»",
     derrota: "«Todavía no. Vuelve cuando seas otro.»"
   },
   { // Bronce → Plata
     nombre: "Cabo Miller", armadura: 5,
+    reto: "«Voy a contar cada repetición en voz alta. Y no se me escapa ninguna.»",
     victoria: "«…48, 49, 50. Ni una menos. Adelante.»",
     derrota: "«Has fallado una. Ya sabes lo que toca: volver a empezar.»"
   },
   { // Plata → Oro
     nombre: "Sargento Walker", armadura: 10,
+    reto: "«No me gustan los discursos. Ni los míos ni los tuyos. Aquí solo hablan las marcas, así que deja de mirarme y empieza.»",
     victoria: "«Bien.»",
     derrota: "«No.»"
   },
   { // Oro → Platino
     nombre: "Teniente Jackson", armadura: 15,
+    reto: "«¿Excusas? Yo también las tenía. Las dejé en la puerta. Haz lo mismo.»",
     victoria: "«¿Ves? La edad no tenía nada que decir.»",
     derrota: "«No es la edad. Es que aún no estás listo.»"
   },
   { // Platino → Esmeralda
     nombre: "Capitán Hayes", armadura: 20,
+    reto: "«Enséñame tu técnica. Ella me dirá todo lo que necesito saber de ti.»",
     victoria: "«Técnica limpia. He leído todo lo que necesitaba.»",
     derrota: "«Tu técnica te delata. Corrígela y vuelve.»"
   },
   { // Esmeralda → Diamante
     nombre: "Comandante Brooks", armadura: 25,
+    reto: "«Yo no me canso. Veamos cuánto aguantas tú.»",
     victoria: "«Por fin alguien me hace sudar.»",
     derrota: "«¿Cansado? Yo no.»"
   },
   { // Diamante → Maestro
     nombre: "Coronel Graves", armadura: 35,
+    reto: "«Treinta años esperando en este peldaño. No me hagas perder el tiempo.»",
     victoria: "«Treinta años esperando… Lo has conseguido. Bienvenido a la cima, Cazador.»",
     derrota: "«Por un punto o por cien, la Escala no perdona. Lo sé mejor que nadie.»"
   }
@@ -294,41 +301,66 @@ const ORDEN_DIAS = [1, 2, 3, 4, 5, 6, 0]; // para enseñarlos de lunes a domingo
 // TÉCNICA: explicación de cada prueba y ejercicio (botón ⓘ)
 // =====================================================
 const TECNICA = {
-  cajon: { titulo: "Sit and reach", texto: "1. Siéntate en el suelo con las piernas estiradas y las plantas de los pies contra un cajón o un escalón.\n2. Pon una mano encima de la otra.\n3. Échate hacia delante despacio, con las rodillas estiradas, y aguanta 2 segundos lo más lejos que llegues.\n4. Mide desde la punta de los pies: si no llegas, «No llego» y los cm que faltan; si pasas, «Paso» y los cm que pasas.\n❌ Rebotar o doblar las rodillas." },
+  cajon: { titulo: "Sit and reach", texto: "1. Siéntate en el suelo con las piernas estiradas y las plantas de los pies contra un cajón o un escalón.\n2. Pon una mano encima de la otra, con los brazos estirados.\n3. Échate hacia delante despacio, con las rodillas estiradas, y aguanta 2 segundos lo más lejos que llegues.\n4. Mide desde la punta de los pies:\n• Si no llegas: «No llego» y los cm que te faltan.\n• Si llegas o pasas: «Llego» y los cm que pasas (0 si llegas justo).\n❌ Rebotar o doblar las rodillas." },
   hombros: { titulo: "Pase de hombros con pica", texto: "1. De pie, coge un palo de escoba con las manos muy separadas.\n2. Con los brazos rectos, pásalo por encima de la cabeza hasta la espalda y vuelve.\n3. Ve juntando las manos poco a poco.\n4. Mide la distancia entre los pulgares en el agarre más estrecho con el que lo consigas.\n❌ Doblar los codos o forzar con dolor." },
   salto: { titulo: "Salto de longitud", texto: "1. Pies juntos detrás de una línea.\n2. Lleva los brazos atrás, flexiona y salta hacia delante con todo.\n3. Aterriza con los dos pies sin caerte hacia atrás.\n4. Mide desde la línea hasta el talón más atrasado. Mejor de 3 intentos.\n❌ Dar un paso o carrera antes de saltar." },
-  sentadilla: { titulo: "Sentadilla con barra", texto: "1. Barra apoyada en la parte alta de la espalda, pies a la anchura de los hombros.\n2. Baja sentándote hacia atrás, con la espalda recta y las rodillas en la dirección de los pies.\n3. Baja hasta que la cadera quede a la altura de las rodillas o un poco más abajo.\n4. Sube empujando el suelo.\n⚖ Apunta el peso de la barra + discos, NO tu peso corporal.\n❌ Rodillas hacia dentro o espalda redondeada. Usa los seguros del rack." },
-  banca: { titulo: "Press banca", texto: "1. Tumbado en el banco, ojos bajo la barra y pies firmes en el suelo.\n2. Agarre algo más ancho que los hombros, omóplatos juntos.\n3. Baja la barra controlada hasta tocar el pecho.\n4. Empuja hasta estirar los brazos.\n⚖ Apunta el peso de la barra + discos.\n❌ Rebotar en el pecho o levantar el culo. Sin compañero: 5-10 repeticiones y nunca al fallo total." },
+  sentadilla: { titulo: "Sentadilla con barra", texto: "1. Barra apoyada en la parte alta de la espalda (encima de los omóplatos, no en el cuello), pies a la anchura de los hombros.\n2. Baja sentándote hacia atrás, con la espalda recta y las rodillas en la dirección de las puntas de los pies.\n3. Baja hasta que la cadera quede a la altura de las rodillas o un poco más abajo.\n4. Sube empujando el suelo.\n⚖ Apunta el peso de la barra + discos, NO tu peso corporal.\n❌ Rodillas hacia dentro o espalda redondeada.\n🛟 Hazla dentro de un rack (la jaula de sentadillas) con las barras de seguridad un poco por debajo de tu punto más bajo: si no puedes subir, dejas la barra encima." },
+  banca: { titulo: "Press banca", texto: "1. Tumbado en el banco, con los ojos justo debajo de la barra y los pies firmes en el suelo.\n2. Agarra la barra algo más ancho que los hombros y junta los omóplatos (como si sacaras pecho).\n3. Baja la barra controlada hasta tocar el pecho, a la altura de los pezones.\n4. Empuja hasta estirar los brazos.\n⚖ Apunta el peso de la barra + discos.\n❌ Rebotar la barra en el pecho o levantar el culo del banco.\n🛟 Sin compañero: 5-10 repeticiones y deja siempre 1 en la recámara." },
   muerto: { titulo: "Peso muerto", texto: "1. Barra sobre la mitad del pie, pies a la anchura de la cadera.\n2. Agarra la barra, espalda recta y pecho arriba.\n3. Sube empujando el suelo con las piernas, la barra pegada al cuerpo.\n4. Termina de pie, con la cadera estirada. Baja con la misma técnica.\n⚖ Apunta el peso de la barra + discos.\n❌ Espalda redondeada. Si se redondea, baja el peso." },
-  dominadas: { titulo: "Dominadas estrictas", texto: "1. Cuélgate de la barra con las palmas hacia delante y los brazos estirados.\n2. Sube hasta que la barbilla pase la barra.\n3. Baja controlado hasta estirar los brazos del todo.\n❌ Balanceo, kipping o media repetición: no cuentan." },
+  dominadas: { titulo: "Dominadas estrictas", texto: "1. Cuélgate de la barra con las palmas mirando hacia delante y los brazos estirados.\n2. Sube hasta que la barbilla pase por encima de la barra.\n3. Baja controlado hasta estirar los brazos del todo.\n❌ No cuentan: balancearte, hacer kipping (impulsarte con la cadera, típico del CrossFit) ni las repeticiones a medias." },
   flexiones: { titulo: "Flexiones", texto: "1. Manos algo más abiertas que los hombros, cuerpo recto de la cabeza a los talones.\n2. Baja hasta que el pecho quede a un puño del suelo.\n3. Sube hasta estirar los brazos.\n❌ Cadera caída o subida, o no bajar del todo: no cuentan.\n💡 Si no puedes, hazlas con las rodillas apoyadas o con las manos en una silla." },
   cooper: { titulo: "Test de Cooper", texto: "1. Calienta bien.\n2. Pon un cronómetro de 12 minutos y una app de GPS (Strava, Google Fit…), o corre en una pista de 400 m contando vueltas.\n3. Corre (o anda si hace falta) la mayor distancia posible en 12 minutos.\n4. Escribe los metros.\n⚠ Si notas dolor en el pecho, mareo o falta de aire extrema, para." },
   bulgara: { titulo: "Sentadilla búlgara", texto: "1. De espaldas a una silla, apoya el empeine de un pie en ella.\n2. Adelanta el otro pie lo suficiente para que, al bajar, la rodilla de delante no pase mucho de la punta del pie.\n3. Baja hasta que la rodilla de atrás casi toque el suelo.\n4. Sube empujando con la pierna de delante.\n❌ Perder el equilibrio o apoyarse en la pierna de atrás." },
   fondos: { titulo: "Fondos en silla", texto: "1. Siéntate al borde de una silla estable (contra la pared) y pon las manos a los lados de la cadera.\n2. Saca la cadera hacia delante, piernas estiradas.\n3. Baja hasta que los codos formen 90°.\n4. Sube hasta estirar los brazos.\n❌ Bajar demasiado o con los hombros hacia delante." },
   puente: { titulo: "Puente de glúteo a una pierna", texto: "1. Tumbado boca arriba, una rodilla doblada y la otra pierna estirada en el aire.\n2. Empuja con el talón y sube la cadera hasta alinear rodilla, cadera y hombro.\n3. Aprieta el glúteo 1 segundo arriba y baja.\n❌ Arquear la zona lumbar o empujar con la punta del pie." },
-  remo: { titulo: "Remo invertido bajo una mesa", texto: "1. Túmbate bajo una mesa MUY robusta y agárrate al borde.\n2. Cuerpo recto, talones en el suelo.\n3. Tira hasta que el pecho toque la mesa.\n4. Baja hasta estirar los brazos.\n⚠ Comprueba antes que la mesa no vuelca." },
-  triceps: { titulo: "Flexiones de tríceps", texto: "Como una flexión normal, pero con las manos juntas bajo el pecho (formando un rombo con los dedos) y los codos pegados al cuerpo.\n💡 Más fácil: con las rodillas apoyadas." },
-  pica: { titulo: "Flexiones en pica", texto: "1. Ponte en forma de V invertida: manos y pies en el suelo, cadera muy alta.\n2. Dobla los codos y baja la cabeza hacia el suelo, entre las manos.\n3. Empuja hasta estirar los brazos.\nTrabaja los hombros." },
+  triceps: { titulo: "Flexiones de tríceps", texto: "Como una flexión normal, pero con las manos juntas bajo el pecho (los pulgares y los índices se tocan formando un rombo) y los codos pegados al cuerpo.\n💡 Más fácil: con las rodillas apoyadas." },
+  pica: { titulo: "Flexiones en pica", texto: "1. Ponte en forma de V invertida: manos y pies en el suelo, piernas lo más estiradas posible y cadera muy alta.\n2. Dobla los codos y baja la cabeza hacia el suelo, por delante de las manos.\n3. Empuja hasta estirar los brazos.\nTrabaja los hombros." },
   abiertas: { titulo: "Flexiones abiertas", texto: "Como una flexión normal, con las manos bastante más abiertas que los hombros. Trabaja más el pecho." },
-  flexbiceps: { titulo: "Flexiones con manos hacia atrás", texto: "Flexión con las palmas giradas, los dedos apuntando hacia los pies y las manos a la altura de la cintura. Baja poco a poco: cargan mucho el antebrazo y el bíceps.\n💡 Empieza con las rodillas apoyadas." },
+  flexbiceps: { titulo: "Flexiones con manos hacia atrás", texto: "Flexión con las manos giradas: los dedos apuntan hacia los pies y las manos están a la altura de la cintura, no del pecho. Baja poco a poco: cargan mucho el antebrazo y el bíceps.\n💡 Empieza con las rodillas apoyadas." },
   sentadillas: { titulo: "Sentadilla sin peso", texto: "1. Pies a la anchura de los hombros.\n2. Baja como si te sentaras en una silla baja, con el pecho arriba y los talones en el suelo.\n3. Sube hasta estar de pie del todo." },
   zancadas: { titulo: "Zancadas", texto: "1. De pie, da un paso largo hacia delante.\n2. Baja hasta que la rodilla de atrás casi toque el suelo.\n3. Vuelve empujando con la pierna de delante y cambia de pierna." },
   hipthrust: { titulo: "Hip thrust en el suelo", texto: "1. Tumbado boca arriba, rodillas dobladas y pies en el suelo.\n2. Sube la cadera apretando los glúteos hasta alinear rodillas, cadera y hombros.\n3. Aguanta 1 segundo y baja." },
   sumo: { titulo: "Sentadilla sumo", texto: "Sentadilla con los pies muy abiertos y las puntas hacia fuera. Las rodillas siguen la dirección de los pies." },
-  plancha: { titulo: "Plancha", texto: "Apoyado en los antebrazos y las puntas de los pies, con el cuerpo recto como una tabla. Aprieta el abdomen y los glúteos.\n❌ Cadera caída o subida." },
-  hollow: { titulo: "Hollow hold (barquito)", texto: "1. Tumbado boca arriba, pega la zona lumbar al suelo.\n2. Levanta piernas, hombros y brazos estirados, formando un plátano.\n3. Aguanta.\n💡 Más fácil: con las rodillas dobladas." },
-  lateral: { titulo: "Plancha lateral", texto: "De lado, apoyado en un antebrazo y en el canto del pie, con la cadera alta y el cuerpo recto. Aguanta y cambia de lado." },
-  superman: { titulo: "Superman", texto: "Tumbado boca abajo, levanta a la vez brazos estirados, pecho y piernas unos centímetros. Aguanta mirando al suelo." },
-  movcadera: { titulo: "Movilidad de cadera e isquios", texto: "Reparte el tiempo entre:\n• Bisagra de pie: tocar las espinillas con la espalda recta (10 reps).\n• Estiramiento de isquios sentado (30 s por pierna).\n• Postura de la paloma (30 s por lado).\n• Círculos de cadera a cuatro patas (10 por lado)." },
-  movhombros: { titulo: "Movilidad de hombros y espalda", texto: "Reparte el tiempo entre:\n• Pase de hombros con palo (10 reps).\n• Gato-vaca a cuatro patas (10 reps).\n• Rotaciones de espalda tumbado de lado (10 por lado).\n• Colgarte de una barra si tienes (20 s)." },
-  movtobillos: { titulo: "Movilidad de tobillos y cadera", texto: "Reparte el tiempo entre:\n• Rodilla a la pared, con el talón en el suelo (10 por pierna).\n• Sentadilla profunda aguantada (30 s).\n• Zancada baja con la cadera hacia delante (30 s por lado)." },
-  estiramientos: { titulo: "Estiramientos de cuerpo completo", texto: "Recorre el cuerpo de arriba abajo, 30 s cada uno: cuello, hombros, pecho, espalda, cadera, isquios, cuádriceps y gemelos. Respira lento, sin rebotes." },
+  plancha: { titulo: "Plancha", texto: "1. Túmbate boca abajo y apóyate en los antebrazos (codos justo debajo de los hombros) y en las puntas de los pies.\n2. Sube la cadera hasta que el cuerpo quede recto como una tabla, de la cabeza a los talones.\n3. Aprieta el abdomen y los glúteos, y mira al suelo.\n4. En la prueba: pon un cronómetro y aguanta todo lo que puedas. Se acaba cuando la cadera cae o sube claramente.\n❌ Cadera caída (te duele la zona lumbar) o culo en pico." },
+  hollow: { titulo: "Hollow hold (barquito)", texto: "1. Tumbado boca arriba, aprieta el abdomen para pegar la zona lumbar (la parte baja de la espalda) al suelo.\n2. Levanta del suelo las piernas estiradas, los hombros y los brazos estirados por encima de la cabeza: el cuerpo queda curvado como un plátano.\n3. Aguanta sin que la zona lumbar se despegue.\n💡 Más fácil: con las rodillas dobladas y los brazos junto al cuerpo." },
+  lateral: { titulo: "Plancha lateral", texto: "Túmbate de lado y apóyate en un antebrazo (codo debajo del hombro) y en el lateral del pie. Sube la cadera hasta que el cuerpo quede recto y aguanta. Luego cambia de lado." },
+  superman: { titulo: "Superman", texto: "Tumbado boca abajo, con los brazos estirados por delante, levanta a la vez los brazos, el pecho y las piernas unos centímetros del suelo. Aguanta mirando al suelo." },
+  movcadera: { titulo: "Movilidad de cadera e isquios", texto: "Reparte el tiempo entre estos ejercicios:\n• Bisagra de pie (10 reps): piernas casi estiradas, echa el culo hacia atrás y baja las manos por las piernas hasta las espinillas, con la espalda recta. Sube.\n• Estiramiento de isquios sentado (30 s por pierna): sentado, una pierna estirada y la otra doblada; lleva el pecho hacia la rodilla estirada.\n• Paloma (30 s por lado): desde cuatro patas, lleva una rodilla hacia delante entre las manos, con la pierna doblada y cruzada bajo el cuerpo; estira la otra pierna hacia atrás y baja la cadera. Se nota en el glúteo.\n• Círculos de cadera (10 por lado): a cuatro patas, levanta una rodilla hacia un lado y dibuja círculos grandes con ella." },
+  movhombros: { titulo: "Movilidad de hombros y espalda", texto: "Reparte el tiempo entre estos ejercicios:\n• Pase de hombros con palo (10 reps): brazos rectos, pasa un palo por encima de la cabeza hasta la espalda y vuelve.\n• Gato-vaca (10 reps): a cuatro patas, arquea la espalda hacia arriba como un gato enfadado metiendo la barbilla, y luego húndela mirando hacia delante.\n• Rotaciones de espalda (10 por lado): tumbado de lado con las rodillas dobladas y los brazos estirados juntos delante; abre el brazo de arriba hacia el otro lado como si abrieras un libro, siguiéndolo con la mirada.\n• Colgarte de una barra (20 s), si tienes: cuelga con los brazos estirados y relaja los hombros." },
+  movtobillos: { titulo: "Movilidad de tobillos y cadera", texto: "Reparte el tiempo entre estos ejercicios:\n• Rodilla a la pared (10 por pierna): de pie frente a una pared, un pie a un palmo de ella; lleva la rodilla a tocar la pared sin levantar el talón del suelo.\n• Sentadilla profunda aguantada (30 s): baja todo lo que puedas en sentadilla con los talones en el suelo y aguanta; puedes agarrarte a algo.\n• Zancada baja (30 s por lado): una rodilla apoyada en el suelo y el otro pie delante; lleva la cadera hacia delante hasta notar el estiramiento delante de la cadera de atrás." },
+  estiramientos: { titulo: "Estiramientos de cuerpo completo", texto: "30 segundos cada uno, respirando lento y sin rebotes:\n• Cuello: inclina la oreja hacia el hombro, un lado y luego el otro.\n• Hombro: cruza un brazo estirado por delante del pecho y apriétalo con el otro.\n• Pecho: apoya la palma en una pared con el brazo estirado y gira el cuerpo hacia el otro lado.\n• Espalda: a cuatro patas, siéntate sobre los talones con los brazos estirados hacia delante (postura del niño).\n• Isquios: de pie, piernas estiradas, baja las manos hacia los pies.\n• Cuádriceps: de pie, coge un pie con la mano y llévalo al culo.\n• Gemelos: manos en una pared, una pierna atrás estirada con el talón en el suelo." },
   toques: { titulo: "Toques de hombro en plancha", texto: "En posición de flexión con los brazos estirados, toca el hombro contrario con una mano y luego con la otra, sin mover la cadera. Cada toque cuenta 1." },
   burpees: { titulo: "Burpees", texto: "1. Agáchate y apoya las manos.\n2. Lleva los pies atrás de un salto (posición de flexión).\n3. Vuelve los pies hacia las manos.\n4. Salta arriba con los brazos estirados." },
-  climbers: { titulo: "Mountain climbers", texto: "En posición de flexión, lleva las rodillas al pecho alternando, rápido, como si corrieras. Cada rodilla cuenta 1." },
+  climbers: { titulo: "Mountain climbers", texto: "En posición de flexión con los brazos estirados, lleva una rodilla al pecho y vuelve, y luego la otra, rápido, como si corrieras en el suelo. Cada rodilla cuenta 1." },
   jacks: { titulo: "Jumping jacks", texto: "Salta abriendo piernas y brazos por encima de la cabeza, y vuelve a cerrar. Ritmo constante." },
   sentsalto: { titulo: "Sentadillas con salto", texto: "Baja en sentadilla y salta hacia arriba con fuerza. Aterriza suave, con las rodillas dobladas, y encadena." },
   rana: { titulo: "Saltos de rana", texto: "Desde sentadilla, salta hacia delante lo más lejos posible con los dos pies. Aterriza suave y vuelve a empezar." },
   zancadasalto: { titulo: "Zancadas con salto", texto: "Desde una zancada, salta y cambia de pierna en el aire. Aterriza suave. Cada aterrizaje cuenta 1." },
-  isquios: { titulo: "Estiramiento de isquios", texto: "Sentado o de pie, con la pierna estirada, lleva el pecho hacia la rodilla con la espalda recta. 30 s por pierna, varias veces. Sin rebotes." }
+  isquios: { titulo: "Estiramiento de isquios", texto: "Sentado en el suelo con una pierna estirada y la otra doblada, lleva el pecho hacia la rodilla estirada con la espalda recta, hasta notar tirantez detrás del muslo. 30 s por pierna, varias veces. Sin rebotes." }
+};
+
+// =====================================================
+// REGISTRO DE ENTRENOS
+// =====================================================
+const TIPOS_ENTRENO = [
+  { id: "piernas", nombre: "🦵 Piernas", grupos: ["piernas"] },
+  { id: "pecho", nombre: "🫀 Pecho", grupos: ["empuje"] },
+  { id: "empuje", nombre: "🫸 Empuje", grupos: ["empuje"] },
+  { id: "tiron", nombre: "🪢 Tirón", grupos: ["tiron"] },
+  { id: "cardio", nombre: "🏃 Cardio", grupos: ["cardio"] },
+  { id: "wod", nombre: "⏱ WOD", grupos: [] },
+  { id: "completo", nombre: "💥 Cuerpo completo", grupos: ["piernas", "empuje", "tiron", "core"] },
+  { id: "otro", nombre: "✏ Otro", grupos: [] }
+];
+
+// Ejercicios típicos. Los de cardio se apuntan en minutos y km.
+const CATALOGO = {
+  piernas: { nombre: "Piernas", ejercicios: ["Sentadilla", "Prensa", "Peso muerto", "Peso muerto rumano", "Zancadas", "Sentadilla búlgara",
+    "Extensión de cuádriceps", "Curl femoral", "Hip thrust", "Gemelos"] },
+  empuje: { nombre: "Pecho y empuje", ejercicios: ["Press banca", "Press inclinado", "Press militar", "Press con mancuernas", "Aperturas",
+    "Fondos", "Extensión de tríceps"] },
+  tiron: { nombre: "Tirón", ejercicios: ["Dominadas", "Jalón al pecho", "Remo con barra", "Remo con mancuerna", "Remo en polea",
+    "Face pull", "Curl de bíceps"] },
+  core: { nombre: "Core", ejercicios: ["Plancha", "Rueda abdominal", "Elevaciones de piernas"] },
+  cardio: { nombre: "Cardio", ejercicios: ["Correr", "Bici", "Remo (máquina)", "Elíptica", "Comba"] }
 };

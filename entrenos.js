@@ -1,0 +1,299 @@
+// =====================================================
+// REGISTRO DE ENTRENOS (Paso 9.7)
+// datos.entrenos["2026-12-20"] = { tipos, tipoOtro, ejercicios, wod, nota }
+// =====================================================
+let borrador = null; // el entreno que se está escribiendo
+
+function entrenoVacio() {
+  return { tipos: [], tipoOtro: "", ejercicios: [], wod: { nombre: "", resultado: "", rx: "rx" }, nota: "" };
+}
+
+// Máquinas de cardio con nivel de resistencia
+const CON_NIVEL = ["Bici", "Elíptica", "Remo (máquina)"];
+
+function esCardio(nombre) {
+  return CATALOGO.cardio.ejercicios.includes(nombre);
+}
+
+// Abre la pantalla para apuntar (o editar) el entreno de hoy
+function abrirEntreno() {
+  const guardado = datos.entrenos[hoy()];
+  borrador = guardado ? JSON.parse(JSON.stringify(guardado)) : entrenoVacio();
+  if (borrador.ejercicios.length === 0) borrador.ejercicios.push(nuevoEjercicio(""));
+  document.getElementById("botonBorrarEntreno").classList.toggle("oculto", !guardado);
+  pintarEntreno();
+  mostrar("pantallaEntreno");
+}
+
+function nuevoEjercicio(nombre) {
+  return { nombre: nombre, otro: false, series: "", reps: "", kg: "", min: "", km: "" };
+}
+
+// Lista de ejercicios: primero los de los tipos elegidos, luego los tuyos y luego el resto
+function opcionesEjercicio(elegido) {
+  const gruposElegidos = [];
+  for (const tipo of TIPOS_ENTRENO) {
+    if (borrador.tipos.includes(tipo.id)) {
+      for (const grupo of tipo.grupos) {
+        if (!gruposElegidos.includes(grupo)) gruposElegidos.push(grupo);
+      }
+    }
+  }
+  const resto = Object.keys(CATALOGO).filter(g => !gruposElegidos.includes(g));
+  const opcion = nombre => '<option' + (nombre === elegido ? " selected" : "") + ">" + nombre + "</option>";
+
+  let html = '<option value="">Elige un ejercicio…</option>';
+  for (const grupo of gruposElegidos) {
+    html += '<optgroup label="' + CATALOGO[grupo].nombre + '">' + CATALOGO[grupo].ejercicios.map(opcion).join("") + "</optgroup>";
+  }
+  if (datos.misEjercicios.length > 0) {
+    html += '<optgroup label="Mis ejercicios">' + datos.misEjercicios.map(opcion).join("") + "</optgroup>";
+  }
+  for (const grupo of resto) {
+    html += '<optgroup label="' + CATALOGO[grupo].nombre + '">' + CATALOGO[grupo].ejercicios.map(opcion).join("") + "</optgroup>";
+  }
+  html += '<option value="__otro">✏ Otro (escribir el nombre)</option>';
+  return html;
+}
+
+function campo(i, clave, texto, valor) {
+  return '<label class="mini">' + texto + '<input type="number" min="0" step="any" inputmode="decimal" data-i="' + i +
+    '" data-campo="' + clave + '" value="' + valor + '"></label>';
+}
+
+function pintarEntreno() {
+  // Tipo de entreno
+  let html = "";
+  for (const tipo of TIPOS_ENTRENO) {
+    const activo = borrador.tipos.includes(tipo.id) ? " activo" : "";
+    html += '<button type="button" class="chip' + activo + '" data-tipo="' + tipo.id + '">' + tipo.nombre + "</button>";
+  }
+  document.getElementById("entrenoTipos").innerHTML = html;
+  const otroTipo = document.getElementById("entrenoTipoOtro");
+  otroTipo.classList.toggle("oculto", !borrador.tipos.includes("otro"));
+  otroTipo.value = borrador.tipoOtro;
+
+  // WOD
+  document.getElementById("entrenoWod").classList.toggle("oculto", !borrador.tipos.includes("wod"));
+  document.getElementById("wodNombre").value = borrador.wod.nombre;
+  document.getElementById("wodResultado").value = borrador.wod.resultado;
+  document.querySelector('input[name="wodRx"][value="' + borrador.wod.rx + '"]').checked = true;
+
+  // Ejercicios
+  html = "";
+  borrador.ejercicios.forEach(function (ej, i) {
+    html += '<div class="ejercicio">';
+    html += '<div class="ejercicio-cabeza"><span>' + (i + 1) + ".</span>";
+    if (ej.otro) {
+      html += '<input type="text" data-i="' + i + '" data-campo="nombre" placeholder="Nombre del ejercicio" value="' + ej.nombre.replace(/"/g, "&quot;") + '">';
+    } else {
+      html += '<select data-i="' + i + '">' + opcionesEjercicio(ej.nombre) + "</select>";
+    }
+    html += '<button type="button" class="boton-mini" data-quitar="' + i + '" aria-label="Quitar">✕</button></div>';
+    if (esCardio(ej.nombre) && !ej.otro) {
+      html += '<div class="fila">' + campo(i, "min", "Minutos", ej.min) + campo(i, "km", "Km", ej.km);
+      if (CON_NIVEL.includes(ej.nombre)) html += campo(i, "nivel", "Nivel", ej.nivel || "");
+      html += "</div>";
+    } else {
+      html += '<div class="fila">' + campo(i, "series", "Series", ej.series) + campo(i, "reps", "Reps", ej.reps) +
+        campo(i, "kg", "Kg", ej.kg) + "</div>";
+    }
+    html += "</div>";
+  });
+  document.getElementById("entrenoEjercicios").innerHTML = html;
+  document.getElementById("entrenoNota").value = borrador.nota;
+}
+
+// Elegir tipo de entreno
+document.getElementById("entrenoTipos").addEventListener("click", function (evento) {
+  const id = evento.target.dataset.tipo;
+  if (id === undefined) return;
+  if (borrador.tipos.includes(id)) {
+    borrador.tipos = borrador.tipos.filter(t => t !== id);
+  } else {
+    borrador.tipos.push(id);
+  }
+  pintarEntreno();
+});
+
+document.getElementById("entrenoTipoOtro").addEventListener("input", function (evento) {
+  borrador.tipoOtro = evento.target.value;
+});
+
+// Escribir en los ejercicios
+document.getElementById("entrenoEjercicios").addEventListener("input", function (evento) {
+  const objetivo = evento.target;
+  if (objetivo.dataset.campo === undefined) return;
+  borrador.ejercicios[Number(objetivo.dataset.i)][objetivo.dataset.campo] = objetivo.value;
+});
+
+document.getElementById("entrenoEjercicios").addEventListener("change", function (evento) {
+  const objetivo = evento.target;
+  if (objetivo.tagName !== "SELECT") return;
+  const ej = borrador.ejercicios[Number(objetivo.dataset.i)];
+  if (objetivo.value === "__otro") {
+    ej.otro = true;
+    ej.nombre = "";
+  } else {
+    ej.nombre = objetivo.value;
+  }
+  pintarEntreno();
+});
+
+document.getElementById("entrenoEjercicios").addEventListener("click", function (evento) {
+  const quitar = evento.target.dataset.quitar;
+  if (quitar === undefined) return;
+  borrador.ejercicios.splice(Number(quitar), 1);
+  pintarEntreno();
+});
+
+document.getElementById("botonAnadirEjercicio").addEventListener("click", function () {
+  borrador.ejercicios.push(nuevoEjercicio(""));
+  pintarEntreno();
+});
+
+// WOD y nota
+document.getElementById("entrenoWod").addEventListener("input", function () {
+  borrador.wod.nombre = document.getElementById("wodNombre").value;
+  borrador.wod.resultado = document.getElementById("wodResultado").value;
+  borrador.wod.rx = document.querySelector('input[name="wodRx"]:checked').value;
+});
+
+document.getElementById("entrenoNota").addEventListener("input", function (evento) {
+  borrador.nota = evento.target.value;
+});
+
+// GUARDAR
+document.getElementById("botonGuardarEntreno").addEventListener("click", function () {
+  borrador.ejercicios = borrador.ejercicios
+    .map(ej => Object.assign(ej, { nombre: ej.nombre.trim() }))
+    .filter(ej => ej.nombre !== "");
+  const hayWod = borrador.tipos.includes("wod") && borrador.wod.nombre.trim() !== "";
+  if (borrador.ejercicios.length === 0 && !hayWod) {
+    alert("Apunta al menos un ejercicio (o el WOD) antes de guardar.");
+    if (borrador.ejercicios.length === 0) borrador.ejercicios.push(nuevoEjercicio(""));
+    pintarEntreno();
+    return;
+  }
+  if (!borrador.tipos.includes("wod")) borrador.wod = entrenoVacio().wod;
+  if (!borrador.tipos.includes("otro")) borrador.tipoOtro = "";
+
+  // Recordar los nombres nuevos para la próxima vez
+  for (const ej of borrador.ejercicios) {
+    if (ej.otro && !datos.misEjercicios.includes(ej.nombre) && !Object.values(CATALOGO).some(g => g.ejercicios.includes(ej.nombre))) {
+      datos.misEjercicios.push(ej.nombre);
+    }
+    ej.otro = false;
+  }
+
+  datos.entrenos[hoy()] = borrador;
+  registroDeHoy().entreno = true; // "He entrenado hoy" se marca solo
+  avisos.push("📝 Entreno apuntado. Los PL se suman a las 00:00.");
+  guardar();
+  mostrarEstado();
+});
+
+document.getElementById("botonCancelarEntreno").addEventListener("click", function () {
+  mostrarEstado();
+});
+
+document.getElementById("botonBorrarEntreno").addEventListener("click", function () {
+  if (!confirm("¿Borrar el entreno apuntado hoy?")) return;
+  delete datos.entrenos[hoy()];
+  const registro = registroDeHoy();
+  if (!registro.pagadoEntreno) registro.entreno = false;
+  guardar();
+  mostrarEstado();
+});
+
+// =====================================================
+// TEXTOS PARA "HOY" Y "PROGRESO"
+// =====================================================
+function nombresTipos(entreno) {
+  return entreno.tipos.map(function (id) {
+    if (id === "otro") return entreno.tipoOtro || "Otro";
+    return TIPOS_ENTRENO.find(t => t.id === id).nombre;
+  }).join(" · ");
+}
+
+function textoEjercicio(ej) {
+  if (esCardio(ej.nombre)) {
+    const partes = [];
+    if (ej.min) partes.push(ej.min + " min");
+    if (ej.km) partes.push(ej.km + " km");
+    if (ej.nivel) partes.push("nivel " + ej.nivel);
+    return ej.nombre + (partes.length ? ": " + partes.join(", ") : "");
+  }
+  let texto = ej.nombre;
+  if (ej.series || ej.reps) texto += ": " + (ej.series || "?") + " × " + (ej.reps || "?");
+  if (ej.kg) texto += " × " + ej.kg + " kg";
+  return texto;
+}
+
+// Resumen del entreno de hoy en la pestaña Hoy
+function mostrarEntrenoHoy() {
+  const entreno = datos.entrenos[hoy()];
+  const caja = document.getElementById("entrenoHoy");
+  const boton = document.getElementById("botonApuntarEntreno");
+  if (entreno === undefined) {
+    caja.innerHTML = "";
+    boton.textContent = "📝 APUNTAR ENTRENO";
+    return;
+  }
+  const cuantos = entreno.ejercicios.length;
+  caja.innerHTML = '<p class="texto-suave">📝 Entreno apuntado' + (entreno.tipos.length ? ": " + nombresTipos(entreno) : "") +
+    " · " + cuantos + (cuantos === 1 ? " ejercicio" : " ejercicios") + "</p>";
+  boton.textContent = "📝 EDITAR ENTRENO DE HOY";
+}
+
+// Historial y mejores marcas en la pestaña Progreso
+function mostrarHistorialEntrenos() {
+  const fechas = Object.keys(datos.entrenos).sort().reverse();
+  let html = "";
+  if (fechas.length === 0) {
+    html = '<p class="texto-suave">Todavía no has apuntado ningún entreno. Hazlo desde la pestaña Hoy.</p>';
+  }
+  for (const fecha of fechas.slice(0, 30)) {
+    const entreno = datos.entrenos[fecha];
+    html += '<div class="dia-entreno"><p class="dia-entreno-fecha">' + fechaCorta(fecha) +
+      (entreno.tipos.length ? " · " + nombresTipos(entreno) : "") + "</p>";
+    for (const ej of entreno.ejercicios) html += "<p>• " + textoEjercicio(ej) + "</p>";
+    if (entreno.wod.nombre) {
+      html += "<p>⏱ WOD " + entreno.wod.nombre + (entreno.wod.resultado ? ": " + entreno.wod.resultado : "") +
+        " (" + (entreno.wod.rx === "rx" ? "Rx" : "escalado") + ")</p>";
+    }
+    if (entreno.nota) html += '<p class="texto-suave">🗒 ' + entreno.nota + "</p>";
+    html += "</div>";
+  }
+  document.getElementById("historialEntrenos").innerHTML = html;
+
+  // Mejores marcas: máximo estimado con peso, más repeticiones sin peso, más km en cardio
+  const mejores = {};
+  for (const fecha of fechas) {
+    for (const ej of datos.entrenos[fecha].ejercicios) {
+      let valor, texto;
+      if (esCardio(ej.nombre)) {
+        if (!ej.km) continue;
+        valor = Number(ej.km);
+        texto = ej.km + " km" + (ej.min ? " en " + ej.min + " min" : "") + (ej.nivel ? " (nivel " + ej.nivel + ")" : "");
+      } else if (Number(ej.kg) > 0 && Number(ej.reps) > 0) {
+        valor = maximoEstimado(Number(ej.kg), Math.min(Number(ej.reps), 10)) + 100000; // con peso va por delante
+        texto = ej.kg + " kg × " + ej.reps + " (máx. ≈ " + Math.round(valor - 100000) + " kg)";
+      } else if (Number(ej.reps) > 0) {
+        valor = Number(ej.reps);
+        texto = ej.reps + " repeticiones";
+      } else {
+        continue;
+      }
+      if (mejores[ej.nombre] === undefined || valor > mejores[ej.nombre].valor) {
+        mejores[ej.nombre] = { valor: valor, texto: texto, fecha: fecha };
+      }
+    }
+  }
+  const nombres = Object.keys(mejores).sort();
+  document.getElementById("mejoresMarcas").innerHTML = nombres.length === 0
+    ? '<p class="texto-suave">Aquí saldrá tu mejor marca de cada ejercicio.</p>'
+    : nombres.map(n => fila(n, mejores[n].texto + ' <span class="falta">' + fechaCorta(mejores[n].fecha) + "</span>")).join("");
+}
+
+document.getElementById("botonApuntarEntreno").addEventListener("click", abrirEntreno);

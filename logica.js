@@ -36,6 +36,10 @@ function completarDatos() {
   if (datos.ultimaCopia === undefined) datos.ultimaCopia = null;
   if (datos.inicio === undefined) datos.inicio = hoy();
 
+  // Paso 9.7: registro de entrenos
+  if (datos.entrenos === undefined) datos.entrenos = {};
+  if (datos.misEjercicios === undefined) datos.misEjercicios = [];
+
   // Paso 9.6: sexo y modalidad (los antiguos: hombre y gimnasio)
   if (datos.perfil.sexo === undefined) datos.perfil.sexo = "h";
   if (datos.perfil.material === undefined) datos.perfil.material = "gimnasio";

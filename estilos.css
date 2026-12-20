@@ -434,8 +434,15 @@ select {
   border-radius: 4px;
 }
 
-select option {
-  background: var(--fondo);
+select option,
+select optgroup {
+  background: #120e24;
+  color: var(--texto);
+}
+
+select optgroup {
+  color: var(--acento);
+  font-style: normal;
 }
 
 .boton-enlace {
@@ -604,4 +611,92 @@ select option {
 
 .tarea input {
   flex-shrink: 0;
+}
+
+.nota-prueba {
+  margin: 4px 0 12px;
+  padding: 8px 10px;
+  border: 1px solid #3b3160;
+  border-radius: 4px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--suave);
+}
+
+/* ----- Paso 9.7: registro de entrenos ----- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.chips .chip {
+  width: auto;
+  margin: 0;
+  padding: 8px 10px;
+  border-color: #3b3160;
+  color: var(--suave);
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.chips .chip.activo {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--fondo);
+}
+
+.ejercicio {
+  padding: 8px 0;
+  border-bottom: 1px solid #2a2347;
+}
+
+.ejercicio-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.ejercicio-cabeza select,
+.ejercicio-cabeza input {
+  flex: 1;
+  margin: 0;
+}
+
+.ejercicio .fila input {
+  margin-bottom: 0;
+  padding: 10px 4px;
+}
+
+textarea {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+  background: #0f0b1e;
+  border: 1px solid #3b3160;
+  border-radius: 4px;
+  color: var(--texto);
+  font: inherit;
+  font-size: 16px;
+}
+
+.dia-entreno {
+  padding: 8px 0;
+  border-bottom: 1px solid #2a2347;
+  text-align: left;
+  font-size: 14px;
+}
+
+.dia-entreno-fecha {
+  color: var(--acento);
+  font-weight: bold;
+}
+
+.mini {
+  flex: 1;
+  font-size: 12px;
+  color: var(--suave);
 }
