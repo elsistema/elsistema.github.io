@@ -134,71 +134,118 @@ function marcaCorta(prueba) {
   return marca + " " + prueba.unidad;
 }
 
-function tarjetaSVG() {
+// Tarjeta en formato historia (9:16): galón bajo un foco, placa militar y hoja de servicio.
+// fuentes: reglas @font-face incrustadas (solo para la imagen que se comparte)
+function tarjetaSVG(fuentes) {
   const puntos = puntosGlobal();
   const indice = Math.min(7, Math.floor(puntos / 100));
   const c = ASPECTO_RANGOS[indice].c;
-  const ancho = 360, alto = 640;
-  const letra = 'font-family="Sora, Segoe UI, Arial, sans-serif"';
-  const maquina = 'font-family="Special Elite, Courier New, monospace"';
-  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + ancho + " " + alto + '" width="' + ancho + '" height="' + alto + '">';
-  s += '<defs><radialGradient id="tjBrillo" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="' + c + '" stop-opacity=".28"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient></defs>';
-  s += '<rect width="' + ancho + '" height="' + alto + '" rx="18" fill="#0d0c12"/>';
-  s += '<rect width="' + ancho + '" height="' + alto + '" rx="18" fill="url(#tjBrillo)"/>';
-  s += '<rect x="6" y="6" width="' + (ancho - 12) + '" height="' + (alto - 12) + '" rx="14" fill="none" stroke="' + c + '" stroke-opacity=".9"/>';
-  s += '<rect x="11" y="11" width="' + (ancho - 22) + '" height="' + (alto - 22) + '" rx="10" fill="none" stroke="' + c + '" stroke-opacity=".25"/>';
-  // esquinas
-  const e = 22;
-  s += '<path d="M6 ' + (6 + e) + "V6H" + (6 + e) + "M" + (ancho - 6 - e) + " 6H" + (ancho - 6) + "V" + (6 + e) + "M" + (ancho - 6) + " " + (alto - 6 - e) + "V" + (alto - 6) + "H" + (ancho - 6 - e) +
-    "M" + (6 + e) + " " + (alto - 6) + "H6V" + (alto - 6 - e) + '" fill="none" stroke="' + c + '" stroke-width="3"/>';
-  s += "<text x=\"180\" y=\"38\" text-anchor=\"middle\" " + maquina + ' font-size="11" letter-spacing="1.2" fill="#b9b29a">EL SISTEMA · EXPEDIENTE DE CAZADOR</text>';
-
-  // galón y datos
-  s += galon(indice).replace("<svg ", '<svg x="22" y="54" width="76" height="92" ');
+  const ancho = 360, alto = 640, cx = 180;
+  const letra = 'font-family="Sora, Segoe UI, Roboto, Arial, sans-serif"';
+  const plantilla = 'font-family="Saira Stencil One, Impact, Arial Black, sans-serif"';
+  const grabado = 'font-family="Courier New, Courier, monospace" font-weight="700"';
   const perfil = datos.perfil;
-  s += "<text x=\"112\" y=\"78\" " + letra + ' font-size="20" font-weight="700" fill="#ecebf2">' + esc(perfil.nombre.toUpperCase()) + "</text>";
-  s += "<text x=\"112\" y=\"98\" " + letra + ' font-size="12" fill="#b9b7c6">' + perfil.edad + " años · " + (perfil.material === "casa" ? "En casa" : "Gimnasio") + "</text>";
-  s += "<text x=\"112\" y=\"124\" " + letra + ' font-size="19" font-weight="700" fill="' + c + '">' + esc(nombreRango(puntos)) + " · " + datos.pl + " PL</text>";
-  const titulo = tituloVisible();
-  if (titulo) s += "<text x=\"112\" y=\"144\" " + letra + ' font-size="12" font-style="italic" fill="#ecebf2">«' + esc(titulo) + "»</text>";
 
-  // pentágono de stats
-  const cx = 180, cy = 262, R = 72, claves = Object.keys(STATS);
-  const punto = (k, f) => { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; return [(cx + Math.cos(a) * R * f).toFixed(1), (cy + Math.sin(a) * R * f).toFixed(1)]; };
-  for (const f of [0.25, 0.5, 0.75, 1]) {
-    s += '<polygon points="' + claves.map((_, k) => punto(k, f).join(",")).join(" ") + '" fill="none" stroke="#ffffff" stroke-opacity=".12"/>';
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + ancho + " " + alto + '" width="' + ancho + '" height="' + alto + '">';
+  s += "<defs>" + (fuentes ? "<style>" + fuentes + "</style>" : "") +
+    '<linearGradient id="tjFoco" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c + '" stop-opacity=".55"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></linearGradient>' +
+    '<radialGradient id="tjSuelo"><stop offset="0" stop-color="' + c + '" stop-opacity=".45"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="tjMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8ebef"/><stop offset=".35" stop-color="#9aa0a9"/>' +
+    '<stop offset=".55" stop-color="#d9dde2"/><stop offset=".8" stop-color="#7d838c"/><stop offset="1" stop-color="#c3c8cf"/></linearGradient>' +
+    '<filter id="tjDifuso"><feGaussianBlur stdDeviation="7"/></filter>' +
+    '<filter id="tjBrillo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+    "</defs>";
+
+  // Fondo negro y foco de luz
+  s += '<rect width="' + ancho + '" height="' + alto + '" fill="#050506"/>';
+  s += '<polygon points="166,0 194,0 285,196 75,196" fill="url(#tjFoco)" filter="url(#tjDifuso)"/>';
+  s += '<ellipse cx="' + cx + '" cy="190" rx="115" ry="14" fill="url(#tjSuelo)"/>';
+  s += '<text x="' + cx + '" y="30" text-anchor="middle" ' + plantilla + ' font-size="13" letter-spacing="5" fill="#8f9467">EL SISTEMA</text>';
+
+  // Galón protagonista
+  const g = galon(indice);
+  s += '<g filter="url(#tjBrillo)">' + (ASPECTO_RANGOS[indice].alas
+    ? g.replace("<svg ", '<svg x="80" y="46" width="200" height="145" ')
+    : g.replace("<svg ", '<svg x="128" y="44" width="104" height="145" ')) + "</g>";
+  s += '<text x="' + cx + '" y="236" text-anchor="middle" ' + plantilla + ' font-size="40" letter-spacing="2" fill="' + c + '">' + esc(nombreRango(puntos).toUpperCase()) + "</text>";
+
+  // Placa militar (dog tag) con cadena de bolitas
+  const px = 58, py = 254, pw = 244, ph = 124;
+  for (let k = 0; k < 16; k++) {
+    const t = k / 15, x = px + 22 - 40 * t, y = py + ph / 2 - 8 - (py + ph / 2 - 268) * 0 - 70 * t * t;
+    s += '<circle cx="' + x.toFixed(1) + '" cy="' + (y - 4).toFixed(1) + '" r="2.3" fill="#9aa0a9" stroke="#55595f" stroke-width=".5"/>';
   }
-  s += '<polygon points="' + claves.map((st, k) => punto(k, Math.max(0.04, Math.min(1, puntosStat(st) / 700))).join(",")).join(" ") +
-    '" fill="' + c + '" fill-opacity=".25" stroke="' + c + '" stroke-width="1.8"/>';
-  claves.forEach((st, k) => {
-    const [x, y] = punto(k, 1.32);
-    s += '<text x="' + x + '" y="' + (Number(y) - 2) + '" text-anchor="middle" ' + letra + ' font-size="10.5" fill="#cfcbe0">' + esc(nombreStat(st)) + "</text>";
-    s += '<text x="' + x + '" y="' + (Number(y) + 11) + '" text-anchor="middle" ' + letra + ' font-size="9.5" font-weight="700" fill="' + c + '">' + esc(nombreRango(puntosStat(st))) + "</text>";
-  });
-
-  // marcas y rangos
-  let y = 384;
-  s += "<text x=\"24\" y=\"" + (y - 12) + "\" " + maquina + ' font-size="10.5" letter-spacing="2" fill="#b9b29a">MARCAS</text>';
-  for (const prueba of PRUEBAS) {
-    const pts = puntosPrueba(prueba);
-    s += "<text x=\"24\" y=\"" + y + "\" " + letra + ' font-size="11.5" fill="#ecebf2">' + esc(prueba.nombre) +
-      ' <tspan fill="#9a97a8">· ' + esc(marcaCorta(prueba)) + "</tspan></text>";
-    s += "<text x=\"336\" y=\"" + y + "\" text-anchor=\"end\" " + letra + ' font-size="11.5" font-weight="700" fill="' + c + '">' + (pts === null ? "—" : esc(nombreRango(pts))) + "</text>";
-    s += '<line x1="24" x2="336" y1="' + (y + 6) + '" y2="' + (y + 6) + '" stroke="#ffffff" stroke-opacity=".07"/>';
-    y += 21;
+  s += '<path d="M' + (px + 22) + " " + py + "H" + (px + pw - 22) + "Q" + (px + pw) + " " + py + " " + (px + pw) + " " + (py + 22) +
+    "V" + (py + ph - 22) + "Q" + (px + pw) + " " + (py + ph) + " " + (px + pw - 22) + " " + (py + ph) + "H" + (px + 22) +
+    "Q" + px + " " + (py + ph) + " " + px + " " + (py + ph - 22) + "V" + (py + 78) + "Q" + (px + 9) + " " + (py + 70) + " " + px + " " + (py + 62) +
+    "V" + (py + 22) + "Q" + px + " " + py + " " + (px + 22) + " " + py + 'Z" fill="url(#tjMetal)" stroke="#5f646b" stroke-width="1.2"/>';
+  s += '<path d="M' + (px + 26) + " " + (py + 6) + "H" + (px + pw - 26) + '" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>';
+  s += '<circle cx="' + (px + 18) + '" cy="' + (py + ph / 2 - 8) + '" r="6" fill="#050506" stroke="#5f646b"/>';
+  const lineas = [
+    [esc(perfil.nombre.toUpperCase()), 17],
+    [perfil.edad + " AÑOS · " + (perfil.material === "casa" ? "EN CASA" : "GIMNASIO"), 12],
+    [esc(nombreRango(puntos).toUpperCase()) + " · " + datos.pl + " PL", 12],
+    [tituloVisible() ? "«" + esc(tituloVisible().toUpperCase()) + "»" : "SIN TÍTULO", 12],
+    ["EN EL SISTEMA DESDE " + fechaCorta(datos.inicio || hoy()), 10]
+  ];
+  let ly = py + 28;
+  for (const [texto, tam] of lineas) {
+    // letras grabadas: sombra clara debajo y relleno oscuro encima
+    s += '<text x="' + (px + 36) + '" y="' + (ly + 0.8) + '" ' + grabado + ' font-size="' + tam + '" fill="#ffffff" fill-opacity=".55">' + texto + "</text>";
+    s += '<text x="' + (px + 36) + '" y="' + ly + '" ' + grabado + ' font-size="' + tam + '" fill="#2b2e33">' + texto + "</text>";
+    ly += tam + 7;
   }
 
-  // llama, guardianes y logros
+  // Hoja de servicio: cada atributo con su rango y sus marcas
+  let y = 404;
+  s += '<text x="28" y="' + (y - 4) + '" ' + plantilla + ' font-size="11" letter-spacing="3" fill="#8f9467">HOJA DE SERVICIO</text>';
+  y += 18;
+  for (const st of Object.keys(STATS)) {
+    const pruebas = PRUEBAS.filter(p => p.stat === st);
+    s += '<text x="28" y="' + y + '" ' + plantilla + ' font-size="14" letter-spacing="1.5" fill="#ecebf2">' + esc(nombreStat(st).toUpperCase()) + "</text>";
+    s += '<text x="332" y="' + y + '" text-anchor="end" ' + plantilla + ' font-size="14" fill="' + c + '">' + esc(nombreRango(puntosStat(st)).toUpperCase()) + "</text>";
+    s += '<text x="28" y="' + (y + 14) + '" ' + letra + ' font-size="9.5" fill="#9a97a8">' +
+      esc(pruebas.map(p => nombreCorto(p) + " " + marcaCorta(p)).join("  ·  ")) + "</text>";
+    y += 31;
+  }
+
+  // Tres cifras
   const dias = datos.moribunda ? datos.rachaGuardada : datos.racha;
   const vencidos = JEFES.filter((_, i) => jefeDesclasificado(i)).length;
-  const logros = Object.keys(datos.logros || {}).length;
-  y += 10;
-  s += "<text x=\"24\" y=\"" + y + "\" " + letra + ' font-size="12" fill="#ecebf2">Llama: <tspan fill="#fb923c" font-weight="700">' + esc(nivelLlama(dias).nombre) + "</tspan> · " + dias + " días</text>";
-  s += "<text x=\"336\" y=\"" + y + "\" text-anchor=\"end\" " + letra + ' font-size="12" fill="#ecebf2">Guardianes superados: <tspan font-weight="700">' + vencidos + "/" + JEFES.length + "</tspan></text>";
-  s += "<text x=\"24\" y=\"" + (y + 20) + "\" " + letra + ' font-size="12" fill="#ecebf2">Logros: <tspan font-weight="700">' + logros + "/" + LOGROS.length + "</tspan></text>";
-  s += "<text x=\"336\" y=\"" + (y + 20) + "\" text-anchor=\"end\" " + letra + ' font-size="12" fill="#9a97a8">' + fechaCorta(hoy()) + "</text>";
-  s += "<text x=\"180\" y=\"" + (alto - 22) + "\" text-anchor=\"middle\" " + letra + ' font-size="10" letter-spacing="3" fill="#ffffff" fill-opacity=".45">ELSISTEMA.GITHUB.IO</text>';
+  const cifras = [[dias, "DÍAS DE RACHA"], [vencidos + "/" + JEFES.length, "GUARDIANES"], [Object.keys(datos.logros || {}).length + "/" + LOGROS.length, "LOGROS"]];
+  cifras.forEach(([valor, nombre], k) => {
+    const x = 68 + k * 112;
+    s += '<text x="' + x + '" y="' + (y + 8) + '" text-anchor="middle" ' + plantilla + ' font-size="24" fill="' + c + '">' + esc(valor) + "</text>";
+    s += '<text x="' + x + '" y="' + (y + 21) + '" text-anchor="middle" ' + letra + ' font-size="8.5" letter-spacing="1.5" fill="#9a97a8">' + nombre + "</text>";
+  });
+  s += '<text x="' + cx + '" y="' + (alto - 14) + '" text-anchor="middle" ' + letra + ' font-size="9" letter-spacing="3" fill="#ffffff" fill-opacity=".4">ELSISTEMA.GITHUB.IO</text>';
   return s + "</svg>";
+}
+
+// Nombre corto de cada prueba para la hoja de servicio
+function nombreCorto(prueba) {
+  const cortos = { cajon: "Cajón", hombros: "Hombros", salto: "Salto", sentadilla: "Sentadilla", bulgara: "Búlgara", banca: "Banca",
+    fondos: "Fondos", muerto: "Muerto", puente: "Puente", dominadas: "Dominadas", plancha: "Plancha", flexiones: "Flexiones", cooper: "Cooper" };
+  return cortos[prueba.id] || prueba.nombre;
+}
+
+// Incrusta la letra militar en la imagen (si no hay internet, se usa una letra del sistema)
+let fuentesTarjeta = null;
+async function cargarFuentesTarjeta() {
+  if (fuentesTarjeta !== null) return fuentesTarjeta;
+  try {
+    const css = await (await fetch("https://fonts.googleapis.com/css2?family=Saira+Stencil+One&display=swap")).text();
+    const bloque = css.includes("/* latin */") ? css.split("/* latin */")[1] : css;
+    const url = bloque.match(/url\((https:[^)]+)\)/)[1];
+    const datosFuente = await (await fetch(url)).arrayBuffer();
+    let binario = "";
+    const bytes = new Uint8Array(datosFuente);
+    for (let i = 0; i < bytes.length; i += 8192) binario += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    fuentesTarjeta = '@font-face{font-family:"Saira Stencil One";src:url(data:font/woff2;base64,' + btoa(binario) + ') format("woff2");}';
+  } catch (e) {
+    fuentesTarjeta = "";
+  }
+  return fuentesTarjeta;
 }
 
 function fechaCorta(fecha) {
@@ -219,7 +266,7 @@ document.getElementById("botonCompartirTarjeta").addEventListener("click", async
   boton.disabled = true;
   try {
     const imagen = new Image();
-    imagen.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(tarjetaSVG());
+    imagen.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(tarjetaSVG(await cargarFuentesTarjeta()));
     await imagen.decode();
     const lienzo = document.createElement("canvas");
     lienzo.width = 1080;
