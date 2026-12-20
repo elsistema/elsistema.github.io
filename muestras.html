@@ -328,7 +328,7 @@ function tareas() {
 function llama() { return `<div class="llama">${icono("Llama")}<span><b>Hoguera</b> · 23 días · ×1,5 PL</span></div>`; }
 function pintarMoviles() {
   const r = RANGOS[actual];
-  const cab = (extra = "") => `<div class="cab">${galon(actual)}<div><div class="nombre">CAZADOR</div><div class="rango">${r.n} II</div><div class="pl">${actual * 100 + 63} PL</div>${extra}</div></div>`;
+  const cab = (extra = "") => `<div class="cab">${galon(actual)}<div><div class="nombre">CAZADOR</div><div class="rango">${r.n} III</div><div class="pl">${actual * 100 + 38} PL</div>${extra}</div></div>`;
   const anillo = `<div class="anillo"><svg class="aro" viewBox="0 0 84 84"><circle cx="42" cy="42" r="38" fill="none" stroke="#ffffff14" stroke-width="4"/>
      <circle cx="42" cy="42" r="38" fill="none" stroke="var(--r)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${2*Math.PI*38*.63} 999" transform="rotate(-90 42 42)"/></svg>${galon(actual)}</div>`;
   document.getElementById("moviles").innerHTML = `
@@ -340,7 +340,7 @@ function pintarMoviles() {
     <div class="movil estiloB"><div class="contenido"><div class="hud"><span>SIS://HOY</span><span>20.12 · 07:42</span></div>${cab()}
       ${puzle(2, 12)}${tareas()}${llama()}<div class="boton">[ APUNTAR ENTRENO ]</div></div>${nav()}</div></div>
   <div><div class="etiqueta">C · Cristal<small>suave y moderno, brillo del rango</small></div>
-    <div class="movil estiloC"><div class="contenido"><div class="cab">${anillo}<div><div class="nombre">Hola, cazador</div><div class="rango">${r.n} II</div><div class="pl">${actual * 100 + 63} PL</div></div></div>
+    <div class="movil estiloC"><div class="contenido"><div class="cab">${anillo}<div><div class="nombre">Hola, cazador</div><div class="rango">${r.n} III</div><div class="pl">${actual * 100 + 38} PL</div></div></div>
       ${puzle(2, 12)}${tareas()}${llama()}<div class="boton">Apuntar entreno</div></div>${nav()}</div></div>`;
 }
 
