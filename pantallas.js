@@ -44,7 +44,7 @@ function fila(izquierda, derecha) {
 
 // ----- Prólogo (5 pantallas con efecto de máquina de escribir) -----
 const PROLOGO = [
-  "⚠ NOTIFICACIÓN DEL SISTEMA\n\nSe ha detectado un nuevo candidato.\nNivel actual: desconocido.",
+  "⚠ NOTIFICACIÓN DEL MANDO\n\nSe ha detectado un nuevo candidato.\nNivel actual: desconocido.",
   "Aquí no hay atajos.\nNo hay suerte.\nCada punto que ganes, lo habrás sudado.",
   "Llevo siglos observando. Millones de promesas cada enero.\nCasi ninguna llega a febrero.\nYo no escucho promesas. Mido hechos.",
   "Ante ti se alza la Escala: ocho peldaños.\nHierro. Bronce. Plata. Oro. Platino. Esmeralda. Diamante. Maestro.\nCada peldaño tiene un guardián. Ninguno te dejará pasar por pedirlo.",
@@ -547,14 +547,14 @@ function mostrarEstado() {
   const hechas = pruebasCompletadas();
   const despertado = estaDespertado();
 
-  // Avisos del Sistema (los 5 últimos)
+  // Avisos del Mando (los 5 últimos)
   let htmlAvisos = "";
   for (const aviso of avisos.slice(-5)) {
     htmlAvisos += "<p>" + aviso + "</p>";
   }
   document.getElementById("estadoAvisos").innerHTML = htmlAvisos;
 
-  document.getElementById("estadoNombre").textContent = "Cazador " + perfil.nombre;
+  document.getElementById("estadoNombre").textContent = tratamiento() + " " + perfil.nombre;
   document.getElementById("estadoTitulo").textContent = datos.titulo ? "☠ " + datos.titulo : (tituloVisible() ? "«" + tituloVisible() + "»" : "");
   let textoDatos = perfil.edad + " años · " + perfil.peso + " kg";
   if (factorEdad(perfil.edad) > 1) {
@@ -593,13 +593,14 @@ function mostrarEstado() {
     caja.innerHTML = '<button type="button" id="botonReevaluar">🔄 CONTINUAR REEVALUACIÓN (' +
       datos.reevaluacion.hechas.length + "/" + PRUEBAS.length + ")</button>";
   } else if (tocaReevaluacion()) {
-    caja.innerHTML = '<p class="castigo">📢 El Sistema solicita una reevaluación</p>' +
+    caja.innerHTML = '<p class="castigo">📢 El Mando solicita una reevaluación</p>' +
       '<button type="button" id="botonReevaluar">🔄 EMPEZAR REEVALUACIÓN (+' + PL_REEVALUACION + " PL)</button>";
   } else {
     caja.innerHTML = "";
   }
 
   comprobarLogros();
+  comprobarTratamiento();
   mostrarCabecera();
   mostrarMision();
 
@@ -925,7 +926,7 @@ document.getElementById("botonDescargarCopia").addEventListener("click", functio
   const archivo = new Blob([JSON.stringify(datos)], { type: "application/json" });
   const enlace = document.createElement("a");
   enlace.href = URL.createObjectURL(archivo);
-  enlace.download = "el-sistema-copia-" + hoy() + ".json";
+  enlace.download = "elite-copia-" + hoy() + ".json";
   enlace.click();
   mostrarEstado();
 });
@@ -948,7 +949,7 @@ document.getElementById("archivoCopia").addEventListener("change", function (eve
         location.reload();
       }
     } catch (error) {
-      alert("Ese archivo no es una copia válida de EL SISTEMA.");
+      alert("Ese archivo no es una copia válida de ÉLITE.");
     }
   };
   lector.readAsText(archivo);
@@ -1082,10 +1083,28 @@ function mostrarAjustes() {
     : "🏋️ Gimnasio: pruebas con barra y discos. Se elige al registrarte.";
   document.getElementById("botonSonidos").textContent = datos.sonidos === false ? "🔇 SONIDOS DESACTIVADOS" : "🔊 SONIDOS ACTIVADOS";
   document.getElementById("botonSonidos").classList.toggle("activo", datos.sonidos !== false);
-  document.getElementById("textoVersion").textContent = "EL SISTEMA · Versión " + VERSION;
+  document.getElementById("textoVersion").textContent = NOMBRE_APP + " · Versión " + VERSION;
   const sugerencia = document.getElementById("botonSugerencia");
   sugerencia.classList.toggle("oculto", URL_SUGERENCIAS === "");
   sugerencia.href = URL_SUGERENCIAS;
+}
+
+// ----- Cómo te llama el Mando (cambia con tu rango global) -----
+function tratamiento() {
+  if (!estaDespertado()) return "Iniciado";
+  return TRATAMIENTOS[Math.min(7, Math.floor(puntosGlobal() / 100))];
+}
+
+// Si el tratamiento sube, el Mando lo anuncia una vez
+function comprobarTratamiento() {
+  if (!estaDespertado()) return;
+  const indice = Math.min(7, Math.floor(puntosGlobal() / 100));
+  if (datos.tratamiento === undefined) { datos.tratamiento = indice; guardar(); return; }
+  if (indice > datos.tratamiento) {
+    datos.tratamiento = indice;
+    avisos.push("🎖 El Mando ya no te llama igual. A partir de hoy eres: " + TRATAMIENTOS[indice].toUpperCase() + ".");
+    guardar();
+  }
 }
 
 // ----- Cabecera de Hoy: galón, rango, frase del día y puzle -----
@@ -1105,7 +1124,7 @@ function mostrarCabecera() {
     '<svg class="aro" viewBox="0 0 84 84"><circle cx="42" cy="42" r="' + radio + '" class="aro-fondo"/>' +
     (dentro > 0 ? '<circle cx="42" cy="42" r="' + radio + '" class="aro-avance" stroke-dasharray="' + (vuelta * dentro).toFixed(1) + ' 999" transform="rotate(-90 42 42)"/>' : "") + "</svg>" +
     galon(despertado ? indice : 0, despertado ? "" : "apagado") + "</div><div>" +
-    '<p class="cab-nombre">Cazador ' + datos.perfil.nombre + "</p>" +
+    '<p class="cab-nombre">' + tratamiento() + " " + datos.perfil.nombre + "</p>" +
     '<p class="cab-rango">' + (despertado ? nombreRango(puntos) : "Iniciado") + "</p>" +
     '<p class="cab-pl">' + datos.pl + " PL</p></div></div>";
 

@@ -1,5 +1,5 @@
 // =====================================================
-// LOGROS, TÍTULOS Y TARJETA DEL CAZADOR
+// LOGROS, TÍTULOS Y LA PLACA
 // =====================================================
 
 // Cada logro da un título que puedes lucir (se elige en Progreso)
@@ -122,7 +122,7 @@ function tituloVisible() {
   return logro ? logro.nombre : "";
 }
 
-// ----- Tarjeta del cazador (SVG: se ve en la app y se comparte como imagen) -----
+// ----- La Placa (SVG: se ve en la app y se comparte como imagen) -----
 function esc(texto) {
   return String(texto).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -159,7 +159,7 @@ function tarjetaSVG(fuentes) {
   // Fondo negro y escudo del rango
   s += '<rect width="' + ancho + '" height="' + alto + '" fill="#050506"/>';
   s += '<ellipse cx="' + cx + '" cy="128" rx="120" ry="100" fill="url(#tjSuelo)" opacity=".5"/>';
-  s += '<text x="' + cx + '" y="30" text-anchor="middle" ' + plantilla + ' font-size="13" letter-spacing="5" fill="#8f9467">EL SISTEMA</text>';
+  s += '<text x="' + cx + '" y="30" text-anchor="middle" ' + plantilla + ' font-size="13" letter-spacing="5" fill="#8f9467">' + NOMBRE_APP + '</text>';
   s += escudoRango(indice, c);
   s += '<text x="' + cx + '" y="236" text-anchor="middle" ' + plantilla + ' font-size="40" letter-spacing="2" fill="' + c + '">' + esc(nombreRango(puntos).toUpperCase()) + "</text>";
 
@@ -177,10 +177,10 @@ function tarjetaSVG(fuentes) {
   s += '<circle cx="' + (px + 18) + '" cy="' + (py + ph / 2 - 8) + '" r="6" fill="#050506" stroke="#5f646b"/>';
   const lineas = [
     [esc(perfil.nombre.toUpperCase()), 17],
-    [perfil.edad + " AÑOS · " + (perfil.material === "casa" ? "EN CASA" : "GIMNASIO"), 12],
+    [tratamiento().toUpperCase() + " · " + perfil.edad + " AÑOS · " + (perfil.material === "casa" ? "CASA" : "GYM"), 12],
     [esc(nombreRango(puntos).toUpperCase()) + " · " + datos.pl + " PL", 12],
     [tituloVisible() ? "«" + esc(tituloVisible().toUpperCase()) + "»" : "SIN TÍTULO", 12],
-    ["EN EL SISTEMA DESDE " + fechaCorta(datos.inicio || hoy()), 10]
+    ["EN LA ESCALA DESDE " + fechaCorta(datos.inicio || hoy()), 10]
   ];
   let ly = py + 28;
   for (const [texto, tam] of lineas) {
@@ -318,13 +318,13 @@ document.getElementById("botonCompartirTarjeta").addEventListener("click", async
     const ctx = lienzo.getContext("2d");
     ctx.drawImage(imagen, 0, 0, 1080, 1920);
     const blob = await new Promise(r => lienzo.toBlob(r, "image/png"));
-    const archivo = new File([blob], "tarjeta-cazador.png", { type: "image/png" });
+    const archivo = new File([blob], "placa-elite.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-      await navigator.share({ files: [archivo], title: "EL SISTEMA", text: "Mi tarjeta de cazador · elsistema.github.io" });
+      await navigator.share({ files: [archivo], title: NOMBRE_APP, text: "Mi placa de ÉLITE · elsistema.github.io" });
     } else {
       const enlace = document.createElement("a");
       enlace.href = URL.createObjectURL(blob);
-      enlace.download = "tarjeta-cazador.png";
+      enlace.download = "placa-elite.png";
       enlace.click();
       setTimeout(() => URL.revokeObjectURL(enlace.href), 5000);
     }

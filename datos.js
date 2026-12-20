@@ -1,7 +1,10 @@
 // =====================================================
 // 1. DATOS DEL JUEGO
 // =====================================================
-const VERSION = "9.9.4.2";
+const VERSION = "9.9.5";
+const NOMBRE_APP = "ÉLITE";
+// Cómo te llama el Mando según tu rango global (antes de las pruebas: Iniciado)
+const TRATAMIENTOS = ["Recluta", "Aspirante", "Luchador", "Guerrero", "Veterano", "Campeón", "Titán", "Leyenda"];
 
 // Enlace al formulario de sugerencias (Google Forms). Vacío = no se enseña el botón.
 const URL_SUGERENCIAS = "";
@@ -245,7 +248,7 @@ const JEFES = [
   { // Diamante → Maestro
     nombre: "Coronel Graves", armadura: 35,
     reto: "«Treinta años esperando en este peldaño. No me hagas perder el tiempo.»",
-    victoria: "«Treinta años esperando… Lo has conseguido. Bienvenido a la cima, Cazador.»",
+    victoria: "«Treinta años esperando… Lo has conseguido. Bienvenido a la cima, Leyenda.»",
     derrota: "«Por un punto o por cien, la Escala no perdona. Lo sé mejor que nadie.»"
   }
 ];
@@ -386,9 +389,9 @@ const FRASES = [
   "La *constancia* vence al talento que no entrena.",
   "Firme. Constante. *Imparable*.",
   "No pares cuando estés cansado. Para cuando hayas *terminado*.",
-  "Tu único rival es el cazador de *ayer*.",
+  "Tu único rival es quien eras *ayer*.",
   "Pequeño pero diario. Así se sube la *Escala*.",
-  "El Sistema no regala nada. Por eso *vale tanto*.",
+  "El Mando no regala nada. Por eso *vale tanto*.",
   "Que tu llama no se apague por un día *fácil*.",
   "Encaja hoy una pieza. Mañana, *otra*.",
   "La cima no tiene atajos. Solo *escalones*."
@@ -399,11 +402,11 @@ const FRASES = [
 // El texto entre [[corchetes dobles]] sale tachado hasta que vences (o superas) a ese guardián.
 // =====================================================
 const EXPEDIENTES = [
-  { num: "0118-R", perfil: "El primero que todos encuentran. [[Vigila la puerta desde el primer día del Sistema]] y nunca ha dejado pasar a nadie que no lo mereciera. [[Dicen que recuerda el nombre de cada cazador que ha tumbado.]]" },
+  { num: "0118-R", perfil: "El primero que todos encuentran. [[Vigila la puerta desde el primer día de la Escala]] y nunca ha dejado pasar a nadie que no lo mereciera. [[Dicen que recuerda el nombre de cada aspirante que ha tumbado.]]" },
   { num: "0215-M", perfil: "Cuenta cada repetición en voz alta. [[Si fallas una, vuelves a empezar.]] [[Fue el más rápido de su promoción hasta que una lesión le paró en seco.]]" },
   { num: "0347-W", perfil: "Habla poco. No le hace falta. [[Lleva veinte años en la puerta del Oro]] y nunca repite una orden. [[Nadie sabe por qué se quedó.]]" },
   { num: "0409-J", perfil: "Llegó a Platino con 40 años. [[Dice que la edad es una excusa con buena prensa.]] [[Entrena cada mañana antes de que salga el sol.]]" },
-  { num: "0526-H", perfil: "Lee tu técnica como un libro abierto. [[Con un solo gesto ya sabe dónde vas a fallar.]] [[Corrigió a cien cazadores antes de aceptar el puesto.]]" },
+  { num: "0526-H", perfil: "Lee tu técnica como un libro abierto. [[Con un solo gesto ya sabe dónde vas a fallar.]] [[Corrigió a cien guerreros antes de aceptar el puesto.]]" },
   { num: "0574-B", perfil: "Nadie recuerda haberle visto cansado. [[Corrió tres días sin parar para sacar a su escuadra de la niebla.]] [[Desde entonces no se sienta nunca.]]" },
-  { num: "0612-G", perfil: "El último guardián. [[Perdió su combate contra la Escala por un solo punto]] y lleva treinta años esperando a alguien que lo consiga. [[Dicen que una vez fue el mejor cazador del Sistema.]]" }
+  { num: "0612-G", perfil: "El último guardián. [[Perdió su combate contra la Escala por un solo punto]] y lleva treinta años esperando a alguien que lo consiga. [[Dicen que una vez fue el mejor guerrero de la Escala.]]" }
 ];

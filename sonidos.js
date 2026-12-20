@@ -89,7 +89,7 @@ document.addEventListener("pointerdown", function () {
   lista.forEach((nombre, i) => setTimeout(() => sonar(nombre), i * 600));
 }, true);
 
-// Avisos del Sistema y latido de la Zona de Castigo (el latido, una vez al día)
+// Avisos del Mando y latido de la Zona de Castigo (el latido, una vez al día)
 function sonidosDelDia(hayAvisos, ahoraMismo) {
   const lanzar = ahoraMismo ? sonar : sonarAlTocar;
   if (hayAvisos) lanzar("aviso");

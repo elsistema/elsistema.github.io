@@ -11,6 +11,7 @@ function guardar() {
 // Añade los datos nuevos si todavía no existen (así no se pierde nada al actualizar)
 function completarDatos() {
   if (datos.pl === undefined) datos.pl = 0;
+  if (datos.titulo === "Cazador caído") datos.titulo = "Caído"; // 9.9.5: nombres nuevos
   if (datos.reserva === undefined) datos.reserva = 0;
   if (datos.racha === undefined) datos.racha = 0;
   if (datos.descanso === undefined) datos.descanso = [];
@@ -395,7 +396,7 @@ function apuntarMarca(prueba, marca, origen) {
 // =====================================================
 // MISIONES Y PUNTOS DE LIGA
 // =====================================================
-let avisos = []; // mensajes del Sistema para enseñar arriba
+let avisos = []; // mensajes del Mando para enseñar arriba
 
 // Suma (o resta) PL. Si estás INICIADO van a la reserva ❄️
 function sumarPL(cantidad, fecha) {
@@ -568,7 +569,7 @@ function completarMision(registro) {
   datos.castigo = false;
   if (datos.titulo !== "" && datos.racha >= RACHA_PERDON) {
     datos.titulo = "";
-    avisos.push("✨ Has recuperado el honor. Se retira el título «Cazador caído».");
+    avisos.push("✨ Has recuperado el honor. Se retira el título «Caído».");
   }
 }
 
@@ -644,8 +645,8 @@ function revisarDias() {
     datos.moribunda = false;
     datos.rachaGuardada = 0;
     datos.racha = 0;
-    avisos.push("🌑 Has estado " + (fallos + perdonados) + " días sin cumplir. El Sistema solo cuenta " + MAX_FALLOS_AUSENCIA +
-      " penalizaciones, pero tu llama se ha apagado. Bienvenido de vuelta, cazador.");
+    avisos.push("🌑 Has estado " + (fallos + perdonados) + " días sin cumplir. El Mando solo cuenta " + MAX_FALLOS_AUSENCIA +
+      " penalizaciones, pero tu llama se ha apagado. Bienvenido de vuelta.");
   }
   if (diasDecaimiento > 0) {
     avisos.push("📉 Más de " + DIAS_SIN_ENTRENO + " días sin entrenar: −" + (diasDecaimiento * PL_DECAIMIENTO) + " PL por decaimiento.");
@@ -681,10 +682,10 @@ function fallarMision(dia) {
   // Castigo duro
   if (datos.penalizaciones[mes] === MAX_PENALIZACIONES) {
     sumarPL(-PL_CASTIGO_DURO, dia);
-    datos.titulo = "Cazador caído";
+    datos.titulo = "Caído";
     datos.moribunda = false;
     datos.rachaGuardada = 0;
-    avisos.push("☠ HAS FALLADO AL SISTEMA. " + MAX_PENALIZACIONES + " penalizaciones este mes: −" + PL_CASTIGO_DURO + " PL y título «Cazador caído».");
+    avisos.push("☠ HAS FALLADO AL MANDO. " + MAX_PENALIZACIONES + " penalizaciones este mes: −" + PL_CASTIGO_DURO + " PL y título «Caído».");
   }
 }
 
