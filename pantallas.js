@@ -510,6 +510,8 @@ function resolverCombate() {
 
   if (ataque >= vida) {
     datos.techo[stat] = techo + 1;
+    datos.victorias = (datos.victorias || 0) + 1;
+    if (techo === JEFES.length - 1) datos.leyenda = true;
     sumarPL(PL_VICTORIA);
     delete datos.derrotas[stat];
     html += '<div class="barra vida"><div style="width: 0%"></div></div>';
@@ -553,7 +555,7 @@ function mostrarEstado() {
   document.getElementById("estadoAvisos").innerHTML = htmlAvisos;
 
   document.getElementById("estadoNombre").textContent = "Cazador " + perfil.nombre;
-  document.getElementById("estadoTitulo").textContent = datos.titulo ? "☠ " + datos.titulo : "";
+  document.getElementById("estadoTitulo").textContent = datos.titulo ? "☠ " + datos.titulo : (tituloVisible() ? "«" + tituloVisible() + "»" : "");
   let textoDatos = perfil.edad + " años · " + perfil.peso + " kg";
   if (factorEdad(perfil.edad) > 1) {
     textoDatos += " · Coeficiente de edad ×" + factorEdad(perfil.edad);
@@ -597,6 +599,7 @@ function mostrarEstado() {
     caja.innerHTML = "";
   }
 
+  comprobarLogros();
   mostrarCabecera();
   mostrarMision();
 
@@ -641,6 +644,8 @@ function mostrarEstado() {
   mostrarEntrenoHoy();
   mostrarHistorialEntrenos();
   mostrarCalendario();
+  mostrarLogros();
+  mostrarTarjeta();
   mostrar(pestanaActual);
 }
 

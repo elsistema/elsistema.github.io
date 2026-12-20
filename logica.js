@@ -559,6 +559,7 @@ function completarMision(registro) {
   if (datos.moribunda) {
     // Has superado la Zona de Castigo: la llama se reaviva
     datos.racha = datos.rachaGuardada;
+    datos.reavivadas = (datos.reavivadas || 0) + 1;
     datos.moribunda = false;
     datos.rachaGuardada = 0;
     avisos.push("🔥 ¡LLAMA REAVIVADA! Has superado la Zona de Castigo y conservas tu racha.");

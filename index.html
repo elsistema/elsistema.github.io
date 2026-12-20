@@ -153,6 +153,13 @@
     <!-- PESTAÑA: EXPEDIENTE (día 1 frente a ahora) -->
     <section id="pantallaExpediente" class="oculto">
       <h1 data-icono="progreso">Progreso</h1>
+      <div id="seccionTarjeta" class="oculto">
+        <p class="prueba" data-icono="guardian">Tarjeta del cazador</p>
+        <div id="tarjetaCazador" class="tarjeta"></div>
+        <button type="button" id="botonCompartirTarjeta">COMPARTIR TARJETA</button>
+      </div>
+      <p class="prueba" data-icono="logro">Logros y títulos</p>
+      <div id="listaLogros" class="logros"></div>
       <p class="prueba">📅 Calendario de la racha</p>
       <div class="cal-cabeza">
         <button type="button" id="calendarioAnterior" class="boton-mini">‹</button>
@@ -288,7 +295,12 @@
           <p class="relato">Un guerrero que no descansa no es valiente: es imprudente.</p>
           <p class="claro">📖 <b>En claro:</b> eliges 2 días de descanso por semana, que no penalizan. Para lesiones, enfermedad o viajes existe la <b>pausa</b>: sin misiones, sin castigos y sin PL. El Sistema no premia lesionarse.</p>
         </details>
-        <details><summary>XV. (Próximamente) Las Escuadras</summary>
+        <details><summary>XV. Logros y títulos</summary>
+          <p class="relato">Cada hazaña deja una marca. Y cada marca, un nombre.</p>
+          <p class="claro">📖 <b>En claro:</b> hay 9 logros (uno es secreto). Cada logro que consigues te da un <b>título</b>. En Progreso, toca un logro conseguido para lucirlo bajo tu nombre y en tu tarjeta; tócalo otra vez para quitarlo. El título «Cazador caído» del castigo manda sobre cualquier otro hasta que te lo quites.</p>
+          <p class="claro">📖 <b>Tarjeta del cazador:</b> en Progreso tienes tu tarjeta con tu edad, tu rango, el pentágono de tus 5 atributos, tus marcas, tu llama, los guardianes superados y tus logros. Con «Compartir tarjeta» la mandas como imagen (WhatsApp, Instagram…). Tu peso no aparece.</p>
+        </details>
+        <details><summary>XVI. (Próximamente) Las Escuadras</summary>
           <p class="relato">Ningún cazador llega solo a la cima.</p>
           <p class="claro">📖 <b>En claro:</b> amigos, clasificaciones y liga semanal (Paso 10).</p>
         </details>
@@ -370,6 +382,7 @@
   <script src="cronometro.js"></script>
   <script src="insignias.js"></script>
   <script src="sonidos.js"></script>
+  <script src="logros.js"></script>
   <script src="pantallas.js"></script>
   <script>
     // Activa el modo sin internet (solo funciona cuando la app está publicada)

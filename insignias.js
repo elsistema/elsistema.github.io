@@ -84,6 +84,7 @@ const ICONOS = {
   mision: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 15h7M9 19h4"/>',
   entreno: '<path d="M7 10V7a2 2 0 014 0v3M13 10V6a2 2 0 014 0v6"/><path d="M5 12a2 2 0 014 0v1M17 12c2 0 2 2 2 3 0 4-3 7-7 7s-7-3-7-7v-3"/>',
   guardian: '<path d="M12 2l8 3v6c0 5.2-3.4 9.3-8 11-4.6-1.7-8-5.8-8-11V5z"/><path d="M8 12.5l4-3 4 3"/>',
+  logro: '<circle cx="12" cy="9" r="6"/><path d="M8.5 13.8L7 22l5-3 5 3-1.5-8.2"/><path d="M12 6.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
   pieza: '<path d="M4 8h4a2 2 0 114 0h4v4a2 2 0 110 4v4H4v-4a2 2 0 100-4z"/>'
 };
 function icono(nombre) {
