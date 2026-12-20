@@ -1,8 +1,8 @@
 // "Service worker": hace que la app funcione sin internet.
 // Estrategia: primero intenta descargar la versión nueva de internet;
 // si no hay conexión, usa la copia guardada en el móvil.
-const CACHE = "el-sistema-v1";
-const ARCHIVOS = ["./", "./index.html", "./estilos.css", "./app.js", "./manifest.json", "./icono-192.png", "./icono-512.png"];
+const CACHE = "el-sistema-v2";
+const ARCHIVOS = ["./", "./index.html", "./estilos.css", "./datos.js", "./logica.js", "./pantallas.js", "./manifest.json", "./icono-192.png", "./icono-512.png"];
 
 self.addEventListener("install", function (evento) {
   evento.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ARCHIVOS)));

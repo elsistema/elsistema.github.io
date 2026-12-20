@@ -1,754 +1,4 @@
 // =====================================================
-// 1. DATOS DEL JUEGO
-// =====================================================
-const RANGOS = ["Hierro", "Bronce", "Plata", "Oro", "Platino", "Esmeralda", "Diamante", "Maestro"];
-const DIVISIONES = ["IV", "III", "II", "I"];
-
-const STATS = {
-  fuerza: "💪 Fuerza",
-  control: "🤸 Control",
-  resistencia: "🫁 Resistencia",
-  potencia: "⚡ Potencia",
-  movilidad: "🧘 Movilidad"
-};
-
-// tipo "normal": más es mejor · "menos": menos es mejor · "peso": kg + repeticiones
-// edad: true si se aplica el coeficiente de edad
-// marcas: mínimo para entrar en cada rango (de Hierro a Maestro)
-const PRUEBAS = [
-  {
-    id: "cajon", stat: "movilidad", nombre: "Sit and reach (cajón)",
-    tipo: "normal", unidad: "cm", edad: false,
-    instrucciones: "Sentado, piernas estiradas y pies contra el cajón. Estírate hacia delante. 0 = punta de los pies. Elige «No llego» o «Paso» y escribe los centímetros.",
-    marcas: [-20, -10, -5, 0, 5, 10, 15, 20]
-  },
-  {
-    id: "hombros", stat: "movilidad", nombre: "Pase de hombros con pica",
-    tipo: "menos", unidad: "cm", edad: false,
-    instrucciones: "Con una pica o palo de escoba, pasa los brazos rectos por encima de la cabeza hasta la espalda. Escribe los cm entre tus manos con el agarre más estrecho que consigas.",
-    marcas: [150, 120, 105, 90, 80, 70, 60, 50]
-  },
-  {
-    id: "salto", stat: "potencia", nombre: "Salto de longitud",
-    tipo: "normal", unidad: "cm", edad: true,
-    instrucciones: "Sin carrera y con los pies juntos. Haz 3 intentos y escribe el mejor, en cm.",
-    marcas: [0, 150, 180, 200, 220, 240, 260, 280]
-  },
-  {
-    id: "sentadilla", stat: "fuerza", nombre: "Sentadilla",
-    tipo: "peso", unidad: "kg", edad: true,
-    instrucciones: "Haz una serie pesada de 1 a 10 repeticiones. Escribe el peso total y las repeticiones.",
-    marcas: [0, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.4]
-  },
-  {
-    id: "banca", stat: "fuerza", nombre: "Press banca",
-    tipo: "peso", unidad: "kg", edad: true,
-    instrucciones: "Haz una serie pesada de 1 a 10 repeticiones. Escribe el peso total y las repeticiones.",
-    marcas: [0, 0.5, 0.75, 1, 1.2, 1.4, 1.6, 1.85]
-  },
-  {
-    id: "muerto", stat: "fuerza", nombre: "Peso muerto",
-    tipo: "peso", unidad: "kg", edad: true,
-    instrucciones: "Haz una serie pesada de 1 a 10 repeticiones. Escribe el peso total y las repeticiones.",
-    marcas: [0, 1, 1.25, 1.5, 1.85, 2.15, 2.5, 2.9]
-  },
-  {
-    id: "dominadas", stat: "control", nombre: "Dominadas estrictas",
-    tipo: "normal", unidad: "reps", edad: true,
-    instrucciones: "Sin balanceo, barbilla por encima de la barra. Escribe el máximo de repeticiones seguidas.",
-    marcas: [0, 1, 5, 10, 15, 20, 25, 30]
-  },
-  {
-    id: "flexiones", stat: "control", nombre: "Flexiones",
-    tipo: "normal", unidad: "reps", edad: true,
-    instrucciones: "Pecho hasta casi tocar el suelo y brazos estirados arriba. Escribe el máximo seguido.",
-    marcas: [0, 10, 20, 30, 45, 60, 75, 90]
-  },
-  {
-    id: "cooper", stat: "resistencia", nombre: "Test de Cooper",
-    tipo: "normal", unidad: "m", edad: true,
-    instrucciones: "Corre 12 minutos y escribe los metros recorridos (con el GPS del móvil o en una pista).",
-    marcas: [0, 1800, 2100, 2400, 2650, 2850, 3050, 3300]
-  }
-];
-
-function factorEdad(edad) {
-  if (edad < 35) return 1;
-  if (edad < 40) return 1.03;
-  if (edad < 45) return 1.06;
-  if (edad < 50) return 1.10;
-  if (edad < 55) return 1.15;
-  if (edad < 60) return 1.20;
-  return 1.26;
-}
-
-// =====================================================
-// MISIÓN DIARIA
-// =====================================================
-// Cantidades base según el rango: [empuje (reps), pierna (reps), core (min), movilidad (min)]
-const MISIONES = [
-  [20, 30, 1, 10],    // Iniciado / Hierro
-  [25, 40, 1, 10],    // Bronce
-  [30, 50, 1.5, 10],  // Plata
-  [40, 60, 2, 10],    // Oro
-  [50, 75, 2.5, 15],  // Platino
-  [60, 90, 3, 15],    // Esmeralda
-  [75, 100, 3.5, 15], // Diamante
-  [100, 120, 4, 15]   // Maestro
-];
-
-// Ejercicios que van rotando cada día.
-// base: qué cantidad usa (0 empuje, 1 pierna, 2 core, 3 movilidad) · f: multiplicador
-const EJERCICIOS = {
-  empuje: [
-    { nombre: "flexiones", base: 0, f: 1 },
-    { nombre: "flexiones de tríceps (manos juntas)", base: 0, f: 0.6 },
-    { nombre: "flexiones en pica", base: 0, f: 0.5 },
-    { nombre: "flexiones abiertas", base: 0, f: 0.9 },
-    { nombre: "flexiones de bíceps (manos hacia atrás)", base: 0, f: 0.4 }
-  ],
-  pierna: [
-    { nombre: "sentadillas", base: 1, f: 1 },
-    { nombre: "zancadas (total de las dos piernas)", base: 1, f: 0.8 },
-    { nombre: "hip thrust en el suelo", base: 1, f: 1 },
-    { nombre: "sentadillas sumo", base: 1, f: 1 },
-    { nombre: "sentadillas búlgaras por pierna (pie atrás en una silla)", base: 1, f: 0.25 }
-  ],
-  core: [
-    { nombre: "de plancha", base: 2, f: 1 },
-    { nombre: "de hollow hold (barquito)", base: 2, f: 0.5 },
-    { nombre: "de plancha lateral por lado", base: 2, f: 0.5 },
-    { nombre: "de superman (tumbado boca abajo)", base: 2, f: 0.75 }
-  ],
-  movilidad: [
-    { nombre: "de movilidad de cadera e isquios", base: 3, f: 1 },
-    { nombre: "de movilidad de hombros y espalda", base: 3, f: 1 },
-    { nombre: "de movilidad de tobillos y cadera", base: 3, f: 1 },
-    { nombre: "de estiramientos de cuerpo completo", base: 3, f: 1 }
-  ]
-};
-
-// Tarea extra según tu punto débil (el stat más bajo)
-const EXTRAS = {
-  fuerza: [
-    { nombre: "zancadas por pierna", base: 1, f: 0.35 },
-    { nombre: "sentadillas búlgaras por pierna", base: 1, f: 0.25 },
-    { nombre: "hip thrust a una pierna, por pierna", base: 1, f: 0.25 }
-  ],
-  control: [
-    { nombre: "de hollow hold (barquito)", base: 2, f: 0.5 },
-    { nombre: "flexiones en pica", base: 0, f: 0.4 },
-    { nombre: "toques de hombro en plancha", base: 0, f: 0.8 }
-  ],
-  resistencia: [
-    { nombre: "burpees", base: 0, f: 0.75 },
-    { nombre: "mountain climbers", base: 1, f: 1 },
-    { nombre: "jumping jacks", base: 1, f: 1.5 }
-  ],
-  potencia: [
-    { nombre: "sentadillas con salto", base: 1, f: 0.35 },
-    { nombre: "saltos de rana", base: 1, f: 0.2 },
-    { nombre: "zancadas con salto (total)", base: 1, f: 0.3 }
-  ],
-  movilidad: [
-    { nombre: "extra de estiramientos de isquios", base: 3, f: 1 },
-    { nombre: "extra de movilidad de hombros", base: 3, f: 1 }
-  ]
-};
-
-// =====================================================
-// JEFES (exámenes de ascenso): uno por cada salto de rango
-// armadura: puntos extra que hay que superar (más alto = más difícil)
-// =====================================================
-const JEFES = [
-  { // Hierro → Bronce
-    nombre: "Soldado Ryan", armadura: 0,
-    victoria: "«Pasa. Te lo has ganado.»",
-    derrota: "«Todavía no. Vuelve cuando seas otro.»"
-  },
-  { // Bronce → Plata
-    nombre: "Cabo Miller", armadura: 5,
-    victoria: "«…48, 49, 50. Ni una menos. Adelante.»",
-    derrota: "«Has fallado una. Ya sabes lo que toca: volver a empezar.»"
-  },
-  { // Plata → Oro
-    nombre: "Sargento Walker", armadura: 10,
-    victoria: "«Bien.»",
-    derrota: "«No.»"
-  },
-  { // Oro → Platino
-    nombre: "Teniente Jackson", armadura: 15,
-    victoria: "«¿Ves? La edad no tenía nada que decir.»",
-    derrota: "«No es la edad. Es que aún no estás listo.»"
-  },
-  { // Platino → Esmeralda
-    nombre: "Capitán Hayes", armadura: 20,
-    victoria: "«Técnica limpia. He leído todo lo que necesitaba.»",
-    derrota: "«Tu técnica te delata. Corrígela y vuelve.»"
-  },
-  { // Esmeralda → Diamante
-    nombre: "Comandante Brooks", armadura: 25,
-    victoria: "«Por fin alguien me hace sudar.»",
-    derrota: "«¿Cansado? Yo no.»"
-  },
-  { // Diamante → Maestro
-    nombre: "Coronel Graves", armadura: 35,
-    victoria: "«Treinta años esperando… Lo has conseguido. Bienvenido a la cima, Cazador.»",
-    derrota: "«Por un punto o por cien, la Escala no perdona. Lo sé mejor que nadie.»"
-  }
-];
-
-// =====================================================
-// PUNTOS DE LIGA (PL) Y REGLAS
-// =====================================================
-const PL_MISION = 5;
-const PL_ENTRENO = 20;
-const PL_RECORD = 10;
-const PL_VICTORIA = 30;
-const PL_REEVALUACION = 30;
-const PL_PENALIZACION = 10;
-const PL_CASTIGO_DURO = 100;
-const PL_DECAIMIENTO = 5;
-const PL_PARA_EXAMEN = 100;     // PL ganados en el mes para poder hacer un examen
-const MEJORA_RECORD = 0.10;     // 10 % de mejora para dar PL
-const MEJORA_CAJON = 3;         // en el cajón: 3 cm
-const DIAS_TRAS_DERROTA = 14;
-const DIAS_REEVALUACION = 56;   // 8 semanas
-const MAX_PENALIZACIONES = 7;
-const DIAS_SIN_ENTRENO = 10;
-const RACHA_PERDON = 14;
-const DIAS_COPIA = 14;          // recordatorio de copia de seguridad
-
-// =====================================================
-// RACHA: niveles de llama (desde: días mínimos · x: multiplicador de PL)
-// color1: exterior · color2: interior
-// =====================================================
-const LLAMAS = [
-  { desde: 0,  nombre: "Ceniza",        x: 1.0,  color1: "#4b5563", color2: "#6b7280", tamano: 0.6 },
-  { desde: 1,  nombre: "Chispa",        x: 1.0,  color1: "#f97316", color2: "#fdba74", tamano: 0.65 },
-  { desde: 3,  nombre: "Brasa",         x: 1.1,  color1: "#ea580c", color2: "#fb923c", tamano: 0.72 },
-  { desde: 7,  nombre: "Llama",         x: 1.2,  color1: "#f97316", color2: "#fde047", tamano: 0.8 },
-  { desde: 14, nombre: "Fuego",         x: 1.35, color1: "#dc2626", color2: "#fb923c", tamano: 0.86 },
-  { desde: 21, nombre: "Hoguera",       x: 1.5,  color1: "#b91c1c", color2: "#facc15", tamano: 0.92 },
-  { desde: 30, nombre: "Llama azul",    x: 1.65, color1: "#2563eb", color2: "#93c5fd", tamano: 0.95 },
-  { desde: 45, nombre: "Fuego violeta", x: 1.8,  color1: "#7c3aed", color2: "#c4b5fd", tamano: 1.0 },
-  { desde: 60, nombre: "Fuego blanco",  x: 1.9,  color1: "#cbd5e1", color2: "#ffffff", tamano: 1.0 },
-  { desde: 90, nombre: "Llama eterna",  x: 2.0,  color1: "#d97706", color2: "#fde68a", tamano: 1.0 }
-];
-
-// Días de la semana (el 0 es domingo, así funciona JavaScript)
-const NOMBRES_DIAS = ["D", "L", "M", "X", "J", "V", "S"];
-const ORDEN_DIAS = [1, 2, 3, 4, 5, 6, 0]; // para enseñarlos de lunes a domingo
-
-// =====================================================
-// 2. GUARDADO (en la memoria del navegador)
-// =====================================================
-const CLAVE = "elSistema";
-let datos = JSON.parse(localStorage.getItem(CLAVE)) || { perfil: null, marcas: {} };
-
-function guardar() {
-  localStorage.setItem(CLAVE, JSON.stringify(datos));
-}
-
-// Añade los datos nuevos si todavía no existen (así no se pierde nada al actualizar)
-function completarDatos() {
-  if (datos.pl === undefined) datos.pl = 0;
-  if (datos.reserva === undefined) datos.reserva = 0;
-  if (datos.racha === undefined) datos.racha = 0;
-  if (datos.descanso === undefined) datos.descanso = [];
-  if (datos.pausa === undefined) datos.pausa = false;
-  if (datos.castigo === undefined) datos.castigo = false;
-  if (datos.titulo === undefined) datos.titulo = "";
-  if (datos.penalizaciones === undefined) datos.penalizaciones = {};
-  if (datos.dias === undefined) datos.dias = {};
-  if (datos.ultimoDiaRevisado === undefined) datos.ultimoDiaRevisado = hoy();
-  if (datos.ultimoEntreno === undefined) datos.ultimoEntreno = hoy();
-  // Paso 7
-  if (datos.historial === undefined) datos.historial = {};
-  if (datos.premio === undefined) datos.premio = {};
-  if (datos.techo === undefined) datos.techo = {};
-  if (datos.derrotas === undefined) datos.derrotas = {};
-  if (datos.plMes === undefined) datos.plMes = {};
-  if (datos.evolucion === undefined) datos.evolucion = [];
-  if (datos.reevaluacion === undefined) datos.reevaluacion = null;
-  if (datos.diaUno === undefined) datos.diaUno = null;
-  // Paso 8
-  if (datos.moribunda === undefined) datos.moribunda = false;
-  if (datos.rachaGuardada === undefined) datos.rachaGuardada = 0;
-  if (datos.ultimaCopia === undefined) datos.ultimaCopia = null;
-  if (datos.inicio === undefined) datos.inicio = hoy();
-
-  // Las marcas antiguas (de antes del Paso 7) pasan al historial con la fecha de hoy
-  for (const prueba of PRUEBAS) {
-    const marca = datos.marcas[prueba.id];
-    if (marca !== undefined && datos.historial[prueba.id] === undefined) {
-      datos.historial[prueba.id] = [{ fecha: hoy(), marca: marca, origen: "despertar" }];
-      datos.premio[prueba.id] = valorComparable(prueba, marca);
-    }
-  }
-}
-
-// =====================================================
-// FECHAS (las guardamos como texto: "2026-12-19")
-// =====================================================
-function textoFecha(fecha) {
-  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
-  const dia = String(fecha.getDate()).padStart(2, "0");
-  return fecha.getFullYear() + "-" + mes + "-" + dia;
-}
-
-function hoy() {
-  return textoFecha(new Date());
-}
-
-function leerFecha(texto) {
-  const partes = texto.split("-").map(Number);
-  return new Date(partes[0], partes[1] - 1, partes[2]);
-}
-
-function sumarDias(texto, cantidad) {
-  const fecha = leerFecha(texto);
-  fecha.setDate(fecha.getDate() + cantidad);
-  return textoFecha(fecha);
-}
-
-function diasEntre(desde, hasta) {
-  return Math.round((leerFecha(hasta) - leerFecha(desde)) / 86400000);
-}
-
-function fechaBonita(texto) {
-  return leerFecha(texto).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
-}
-
-function fechaCorta(texto) {
-  return leerFecha(texto).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
-}
-
-function esDescanso(texto) {
-  return datos.descanso.includes(leerFecha(texto).getDay());
-}
-
-// =====================================================
-// 3. CÁLCULOS
-// =====================================================
-
-// Convierte una marca en PUNTOS (de 0 a 700)
-function calcularPuntos(marca, marcas) {
-  let rango = 0;
-  for (let i = 0; i < marcas.length; i++) {
-    if (marca >= marcas[i]) {
-      rango = i;
-    }
-  }
-
-  if (rango === RANGOS.length - 1) {
-    return 700;
-  }
-
-  const inicio = marcas[rango];
-  const fin = marcas[rango + 1];
-  const progreso = (marca - inicio) / (fin - inicio);
-  let division = Math.floor(progreso * 4);
-  division = Math.max(0, Math.min(3, division)); // siempre entre 0 y 3
-
-  return rango * 100 + division * 25;
-}
-
-// Convierte PUNTOS en el nombre del rango (por ejemplo 250 → "Plata II")
-function nombreRango(puntos) {
-  const rango = Math.floor(puntos / 100);
-  if (rango >= RANGOS.length - 1) {
-    return "Maestro";
-  }
-  const division = Math.floor((puntos % 100) / 25);
-  return RANGOS[rango] + " " + DIVISIONES[division];
-}
-
-// Calcula el máximo de una repetición (fórmula de Epley)
-function maximoEstimado(kg, reps) {
-  if (reps === 1) return kg;
-  return kg * (1 + reps / 30);
-}
-
-// Un número para comparar marcas: el máximo estimado en las de peso, la marca en las demás
-function valorComparable(prueba, marca) {
-  if (prueba.tipo === "peso") return maximoEstimado(marca.kg, marca.reps);
-  return marca;
-}
-
-// ¿La marca nueva es mejor que la vieja?
-function esMejor(prueba, nueva, vieja) {
-  if (prueba.tipo === "menos") return nueva < vieja;
-  return nueva > vieja;
-}
-
-// Puntos de una marca concreta (sin techo)
-function puntosDeMarca(prueba, marca, peso) {
-  let valor = marca;
-  if (prueba.tipo === "peso") {
-    valor = maximoEstimado(marca.kg, marca.reps) / peso;
-  }
-  if (prueba.edad) {
-    valor = valor * factorEdad(datos.perfil.edad);
-  }
-  if (prueba.tipo === "menos") {
-    // Truco: damos la vuelta a los números para que "menos" sea "más"
-    return calcularPuntos(-valor, prueba.marcas.map(m => -m));
-  }
-  return calcularPuntos(valor, prueba.marcas);
-}
-
-// Puntos de una prueba con tu marca actual (o null si está pendiente)
-function puntosPrueba(prueba) {
-  const marca = datos.marcas[prueba.id];
-  if (marca === undefined) return null;
-  return puntosDeMarca(prueba, marca, datos.perfil.peso);
-}
-
-// Texto de una marca para enseñarla en pantalla
-function textoDe(prueba, marca) {
-  if (prueba.tipo === "peso") {
-    const maximo = Math.round(maximoEstimado(marca.kg, marca.reps));
-    return marca.kg + " kg × " + marca.reps + " (máx. ≈ " + maximo + " kg)";
-  }
-  return marca + " " + prueba.unidad;
-}
-
-function textoMarca(prueba) {
-  return textoDe(prueba, datos.marcas[prueba.id]);
-}
-
-// ¿Qué marca necesitas para la siguiente división?
-function textoObjetivo(prueba) {
-  const puntos = puntosPrueba(prueba);
-  if (puntos >= 700) return "Has llegado a Maestro";
-  const objetivo = puntos + 25;
-  const rango = Math.floor(objetivo / 100);
-  const division = Math.floor((objetivo % 100) / 25);
-  const m = prueba.marcas;
-  let necesario = rango >= 7 ? m[7] : m[rango] + (m[rango + 1] - m[rango]) * division / 4;
-
-  if (prueba.edad) {
-    necesario = necesario / factorEdad(datos.perfil.edad);
-  }
-
-  let texto;
-  if (prueba.tipo === "peso") {
-    texto = "máx. ≈ " + Math.ceil(necesario * datos.perfil.peso) + " kg";
-  } else if (prueba.tipo === "menos") {
-    texto = Math.floor(necesario) + " " + prueba.unidad;
-  } else if (prueba.unidad === "reps" || prueba.unidad === "m") {
-    texto = Math.ceil(necesario) + " " + prueba.unidad;
-  } else {
-    texto = Math.ceil(necesario) + " " + prueba.unidad;
-  }
-  return "Siguiente: " + texto + " → " + nombreRango(objetivo);
-}
-
-// Busca la primera prueba pendiente a partir de una posición (-1 si no hay)
-function primeraPendiente(desde) {
-  for (let i = desde; i < PRUEBAS.length; i++) {
-    if (datos.marcas[PRUEBAS[i].id] === undefined) {
-      return i;
-    }
-  }
-  return -1;
-}
-
-function pruebasCompletadas() {
-  let total = 0;
-  for (const prueba of PRUEBAS) {
-    if (datos.marcas[prueba.id] !== undefined) total++;
-  }
-  return total;
-}
-
-function estaDespertado() {
-  return pruebasCompletadas() === PRUEBAS.length;
-}
-
-// Media REAL de las pruebas de un stat (sin techo)
-function puntosStatReales(stat, marcas, peso) {
-  let suma = 0;
-  let cantidad = 0;
-  for (const prueba of PRUEBAS) {
-    if (prueba.stat === stat) {
-      suma += puntosDeMarca(prueba, marcas[prueba.id], peso);
-      cantidad++;
-    }
-  }
-  return suma / cantidad;
-}
-
-// Puntos de un stat CON techo: sin vencer al jefe no pasas de la división I
-function puntosStat(stat) {
-  const reales = puntosStatReales(stat, datos.marcas, datos.perfil.peso);
-  const techo = datos.techo[stat];
-  if (techo === undefined) return reales;
-  return Math.min(reales, techo * 100 + 75);
-}
-
-// ¿Este stat ha chocado contra el techo?
-function estaBloqueado(stat) {
-  const techo = datos.techo[stat];
-  if (techo === undefined || techo >= 7) return false;
-  return puntosStatReales(stat, datos.marcas, datos.perfil.peso) >= (techo + 1) * 100;
-}
-
-// Rango global: media de los 5 stats
-function puntosGlobal() {
-  const nombresStats = Object.keys(STATS);
-  let suma = 0;
-  for (const stat of nombresStats) {
-    suma += puntosStat(stat);
-  }
-  return suma / nombresStats.length;
-}
-
-// Stat más bajo (tu punto débil)
-function puntoDebil() {
-  let peor = null;
-  for (const stat of Object.keys(STATS)) {
-    if (peor === null || puntosStat(stat) < puntosStat(peor)) {
-      peor = stat;
-    }
-  }
-  return peor;
-}
-
-// Apunta el rango global de hoy para la gráfica
-function apuntarEvolucion() {
-  if (!estaDespertado()) return;
-  const puntos = puntosGlobal();
-  const ultimo = datos.evolucion[datos.evolucion.length - 1];
-  if (ultimo !== undefined && ultimo.fecha === hoy()) {
-    ultimo.puntos = puntos;
-  } else if (ultimo === undefined || ultimo.puntos !== puntos) {
-    // Solo se apunta un punto nuevo si el rango ha cambiado
-    datos.evolucion.push({ fecha: hoy(), puntos: puntos });
-  }
-}
-
-// Guarda una marca en el historial
-function apuntarMarca(prueba, marca, origen) {
-  datos.marcas[prueba.id] = marca;
-  if (datos.historial[prueba.id] === undefined) datos.historial[prueba.id] = [];
-  datos.historial[prueba.id].push({ fecha: hoy(), marca: marca, origen: origen });
-}
-
-// =====================================================
-// MISIONES Y PUNTOS DE LIGA
-// =====================================================
-let avisos = []; // mensajes del Sistema para enseñar arriba
-
-// Suma (o resta) PL. Si estás INICIADO van a la reserva ❄️
-function sumarPL(cantidad) {
-  if (estaDespertado()) {
-    datos.pl = Math.max(0, datos.pl + cantidad);
-  } else {
-    datos.reserva = Math.max(0, datos.reserva + cantidad);
-  }
-  if (cantidad > 0) {
-    const mes = hoy().slice(0, 7);
-    datos.plMes[mes] = (datos.plMes[mes] || 0) + cantidad;
-  }
-}
-
-// Nivel de llama según los días de racha
-function nivelLlama(dias) {
-  let nivel = LLAMAS[0];
-  for (const llama of LLAMAS) {
-    if (dias >= llama.desde) nivel = llama;
-  }
-  return nivel;
-}
-
-// PL multiplicados por la racha (misión, entreno y récords)
-function plConRacha(base) {
-  return Math.round(base * nivelLlama(datos.racha).x);
-}
-
-function plEsteMes() {
-  return datos.plMes[hoy().slice(0, 7)] || 0;
-}
-
-// Las tareas de la misión de hoy (dobles si estás en Zona de Castigo)
-function misionDeHoy() {
-  let nivel = 0;
-  if (estaDespertado()) {
-    nivel = Math.min(7, Math.floor(puntosGlobal() / 100));
-  }
-  const base = MISIONES[nivel];
-  const multiplicador = datos.castigo ? 2 : 1;
-  const numeroDia = diasEntre("2026-01-01", hoy()); // cambia cada día
-
-  // Punto débil (si aún no tienes rango, va rotando)
-  const nombresStats = Object.keys(STATS);
-  const debil = estaDespertado() ? puntoDebil() : nombresStats[numeroDia % nombresStats.length];
-
-  const elegidos = [
-    EJERCICIOS.empuje[numeroDia % EJERCICIOS.empuje.length],
-    EJERCICIOS.pierna[(numeroDia + 1) % EJERCICIOS.pierna.length],
-    EJERCICIOS.core[(numeroDia + 2) % EJERCICIOS.core.length],
-    EJERCICIOS.movilidad[(numeroDia + 3) % EJERCICIOS.movilidad.length]
-  ];
-
-  // La tarea extra no puede repetir un ejercicio que ya está en la misión
-  const dosPalabras = texto => texto.split(" ").slice(0, 2).join(" ");
-  let extra = numeroDia;
-  while (elegidos.some(e => dosPalabras(e.nombre) === dosPalabras(EXTRAS[debil][extra % EXTRAS[debil].length].nombre))) {
-    extra++;
-  }
-  elegidos.push(EXTRAS[debil][extra % EXTRAS[debil].length]);
-
-  const tareas = [];
-  for (let i = 0; i < elegidos.length; i++) {
-    const ejercicio = elegidos[i];
-    const cantidad = base[ejercicio.base] * ejercicio.f * multiplicador;
-    let texto;
-    if (ejercicio.base === 2) {
-      texto = textoTiempo(cantidad) + " " + ejercicio.nombre;
-    } else if (ejercicio.base === 3) {
-      texto = Math.round(cantidad) + " min " + ejercicio.nombre;
-    } else {
-      texto = Math.max(1, Math.round(cantidad)) + " " + ejercicio.nombre;
-    }
-    if (i === 4) {
-      texto = "⭐ " + texto + " (punto débil: " + STATS[debil] + ")";
-    }
-    tareas.push(texto);
-  }
-  return tareas;
-}
-
-// Minutos → "1 min 30 s"
-function textoTiempo(minutos) {
-  const segundos = Math.round(minutos * 60 / 5) * 5;
-  const min = Math.floor(segundos / 60);
-  const seg = segundos % 60;
-  if (min === 0) return seg + " s";
-  if (seg === 0) return min + " min";
-  return min + " min " + seg + " s";
-}
-
-// El registro de hoy (lo crea si no existe)
-function registroDeHoy() {
-  const fecha = hoy();
-  const numeroTareas = misionDeHoy().length;
-  if (datos.dias[fecha] === undefined) {
-    datos.dias[fecha] = { tareas: [], completada: false, entreno: false };
-  }
-  const registro = datos.dias[fecha];
-  while (registro.tareas.length < numeroTareas) {
-    registro.tareas.push(registro.completada);
-  }
-  return registro;
-}
-
-// Cuando la misión se completa (con las casillas o entrenando)
-function completarMision(registro) {
-  registro.completada = true;
-  registro.tareas = registro.tareas.map(() => true);
-  if (datos.moribunda) {
-    // Has superado la Zona de Castigo: la llama se reaviva
-    datos.racha = datos.rachaGuardada;
-    datos.moribunda = false;
-    datos.rachaGuardada = 0;
-    avisos.push("🔥 ¡LLAMA REAVIVADA! Has superado la Zona de Castigo y conservas tu racha.");
-  }
-  datos.racha++;
-  datos.castigo = false;
-  if (datos.titulo !== "" && datos.racha >= RACHA_PERDON) {
-    datos.titulo = "";
-    avisos.push("✨ Has recuperado el honor. Se retira el título «Cazador caído».");
-  }
-}
-
-// Revisa los días que han pasado desde la última vez que abriste la app
-function revisarDias() {
-  const fechaHoy = hoy();
-  let diasDecaimiento = 0;
-  let dia = sumarDias(datos.ultimoDiaRevisado, 1);
-
-  while (diasEntre(dia, fechaHoy) > 0) {
-    if (!datos.pausa) {
-      // Decaimiento: demasiados días sin entrenar
-      if (diasEntre(datos.ultimoEntreno, dia) > DIAS_SIN_ENTRENO) {
-        sumarPL(-PL_DECAIMIENTO);
-        diasDecaimiento++;
-      }
-
-      const registro = datos.dias[dia];
-      const cumplido = registro !== undefined && registro.completada;
-
-      if (!cumplido && !esDescanso(dia)) {
-        // Penalización suave
-        sumarPL(-PL_PENALIZACION);
-        if (datos.moribunda) {
-          // Segunda oportunidad perdida: la llama se apaga
-          avisos.push("🌑 Tu llama se ha apagado. La racha vuelve a cero.");
-          datos.moribunda = false;
-          datos.rachaGuardada = 0;
-        } else if (datos.racha > 0) {
-          datos.moribunda = true;
-          datos.rachaGuardada = datos.racha;
-          avisos.push("💀 Tu llama está moribunda. Completa la Zona de Castigo para reavivarla.");
-        }
-        datos.racha = 0;
-        datos.castigo = true;
-        const mes = dia.slice(0, 7);
-        datos.penalizaciones[mes] = (datos.penalizaciones[mes] || 0) + 1;
-        avisos.push("⚠ " + fechaBonita(dia) + ": misión no completada. −" + PL_PENALIZACION + " PL. Zona de Castigo activada.");
-
-        // Castigo duro
-        if (datos.penalizaciones[mes] === MAX_PENALIZACIONES) {
-          sumarPL(-PL_CASTIGO_DURO);
-          datos.titulo = "Cazador caído";
-          datos.moribunda = false;
-          datos.rachaGuardada = 0;
-          avisos.push("☠ HAS FALLADO AL SISTEMA. " + MAX_PENALIZACIONES + " penalizaciones este mes: −" + PL_CASTIGO_DURO + " PL y título «Cazador caído».");
-        }
-      }
-    }
-    datos.ultimoDiaRevisado = dia;
-    dia = sumarDias(dia, 1);
-  }
-
-  if (diasDecaimiento > 0) {
-    avisos.push("📉 Más de " + DIAS_SIN_ENTRENO + " días sin entrenar: −" + (diasDecaimiento * PL_DECAIMIENTO) + " PL por decaimiento.");
-  }
-  guardar();
-}
-
-// Al completar la Prueba de Despertar: se fija el Día 1, los techos y se activa la reserva ❄️
-function comprobarDespertar() {
-  if (!estaDespertado()) return;
-
-  if (datos.diaUno === null) {
-    datos.diaUno = { fecha: hoy(), marcas: JSON.parse(JSON.stringify(datos.marcas)), peso: datos.perfil.peso };
-    datos.ultimaEvaluacion = hoy();
-  }
-  for (const stat of Object.keys(STATS)) {
-    if (datos.techo[stat] === undefined) {
-      datos.techo[stat] = Math.min(7, Math.floor(puntosStatReales(stat, datos.marcas, datos.perfil.peso) / 100));
-    }
-  }
-  if (datos.reserva > 0) {
-    datos.pl += datos.reserva;
-    avisos.push("❄️→🔥 ¡Despertar completado! Se activan " + datos.reserva + " PL de reserva.");
-    datos.reserva = 0;
-  }
-  apuntarEvolucion();
-  guardar();
-}
-
-// ¿Toca reevaluación? (cada 8 semanas)
-function tocaReevaluacion() {
-  return estaDespertado() && datos.ultimaEvaluacion !== undefined &&
-    diasEntre(datos.ultimaEvaluacion, hoy()) >= DIAS_REEVALUACION;
-}
-
-// =====================================================
 // 4. PANTALLAS
 // =====================================================
 const PANTALLAS = ["pantallaPrologo", "pantallaRegistro", "pantallaPrueba", "pantallaCombate",
@@ -857,7 +107,9 @@ document.getElementById("formRegistro").addEventListener("submit", function (eve
   datos.perfil = {
     nombre: document.getElementById("nombre").value.trim(),
     edad: Number(document.getElementById("edad").value),
-    peso: Number(document.getElementById("peso").value)
+    peso: Number(document.getElementById("peso").value),
+    sexo: document.querySelector('input[name="sexo"]:checked').value,
+    material: document.querySelector('input[name="material"]:checked').value
   };
   completarDatos();
   guardar();
@@ -904,14 +156,18 @@ function abrirPaso(p) {
   if (modo === "corregir") contador = "Solo para errores al escribir. No da ni quita PL.";
   document.getElementById("pruebaContador").textContent = contador;
   document.getElementById("pruebaStat").textContent = STATS[prueba.stat];
-  document.getElementById("pruebaNombre").textContent = prueba.nombre;
+  document.getElementById("pruebaNombre").innerHTML = prueba.nombre + botonTecnica(prueba.id);
   document.getElementById("pruebaInstrucciones").textContent = prueba.instrucciones;
+  document.getElementById("pruebaCalentamiento").innerHTML =
+    modo === "corregir" ? "" : "🔥 <b>Calienta antes:</b> " + prueba.calentamiento;
 
   const campos = document.getElementById("pruebaCampos");
   if (prueba.tipo === "peso") {
+    // En combate, de 5 a 10 repeticiones; en el resto, de 3 a 10
+    const minimo = modo === "examen" ? REPS_COMBATE : REPS_MINIMAS;
     campos.innerHTML =
-      '<input id="campoKg" type="number" min="1" step="0.5" placeholder="Peso (kg)" required>' +
-      '<input id="campoReps" type="number" min="1" max="10" placeholder="Repeticiones (1 a 10)" required>';
+      '<input id="campoKg" type="number" min="1" step="0.5" inputmode="decimal" placeholder="Peso de la barra y discos (kg), NO tu peso" required>' +
+      '<input id="campoReps" type="number" min="' + minimo + '" max="10" placeholder="Repeticiones (' + minimo + ' a 10)" required>';
     if (marca !== undefined) {
       document.getElementById("campoKg").value = marca.kg;
       document.getElementById("campoReps").value = marca.reps;
@@ -961,7 +217,8 @@ function leerCampos(prueba) {
   if (prueba.tipo === "peso") {
     return {
       kg: Number(document.getElementById("campoKg").value),
-      reps: Number(document.getElementById("campoReps").value)
+      reps: Number(document.getElementById("campoReps").value),
+      peso: datos.perfil.peso
     };
   }
   const valor = Number(document.getElementById("campoValor").value);
@@ -981,7 +238,7 @@ document.getElementById("formPrueba").addEventListener("submit", function (event
 
   if (modo === "despertar") {
     datos.marcas[prueba.id] = marca;
-    datos.historial[prueba.id] = [{ fecha: hoy(), marca: marca, origen: "despertar" }];
+    datos.historial[prueba.id] = [{ fecha: hoy(), hora: Date.now(), marca: marca, origen: "despertar" }];
     datos.premio[prueba.id] = valorComparable(prueba, marca);
     guardar();
     resultado.textContent = "✔ " + prueba.nombre + ": " + nombreRango(puntosPrueba(prueba));
@@ -1064,6 +321,14 @@ function guardarRecord(prueba, marca) {
   apuntarEvolucion();
   guardar();
   mostrarEstado();
+}
+
+// Solo se puede corregir una marca durante las 24 horas siguientes a apuntarla
+function sePuedeCorregir(prueba) {
+  const historial = datos.historial[prueba.id] || [];
+  const ultima = historial[historial.length - 1];
+  return ultima !== undefined && ultima.hora !== undefined &&
+    Date.now() - ultima.hora < HORAS_CORREGIR * 3600000;
 }
 
 // Corrige una marca mal escrita: cambia la última anotada, sin dar ni quitar PL
@@ -1170,6 +435,9 @@ function abrirCombate(stat) {
     ".<br>Tu ataque será la media de lo que hagas HOY. Si supera su vida, ganas y subes a " + RANGOS[techo + 1] + " IV.</p>";
   if (!permiso.si) {
     html += '<p class="castigo">🔒 ' + permiso.motivo + "</p>";
+  } else {
+    html += '<p class="aviso-salud">🔥 Antes de luchar: calienta 10-15 min y haz series de aproximación. ' +
+      "Si tienes dolor, estás enfermo o has dormido mal, huye: no cuenta como derrota.</p>";
   }
   document.getElementById("combateContenido").innerHTML = html;
   document.getElementById("botonEmpezarCombate").classList.toggle("oculto", !permiso.si);
@@ -1302,13 +570,15 @@ function mostrarEstado() {
     let resultado = "Pendiente";
     if (datos.marcas[prueba.id] !== undefined) {
       resultado = textoMarca(prueba) + " · " + nombreRango(puntosPrueba(prueba));
-      resultado += '<button type="button" class="boton-mini" data-corregir="' + prueba.id + '">✏</button>';
+      if (sePuedeCorregir(prueba)) {
+        resultado += '<button type="button" class="boton-mini" data-corregir="' + prueba.id + '">✏</button>';
+      }
       if (despertado) {
         resultado += '<button type="button" class="boton-mini" data-record="' + prueba.id + '">🏆</button>';
         resultado += '<span class="falta">' + textoObjetivo(prueba) + "</span>";
       }
     }
-    htmlPruebas += fila(prueba.nombre, resultado);
+    htmlPruebas += fila(prueba.nombre + botonTecnica(prueba.id), resultado);
   }
   document.getElementById("estadoPruebas").innerHTML = htmlPruebas;
   document.getElementById("botonContinuar").classList.toggle("oculto", despertado);
@@ -1331,6 +601,7 @@ function mostrarEstado() {
   mostrarRacha();
   mostrarCopia();
   mostrarExpediente();
+  mostrarAjustes();
   mostrar(pestanaActual);
 }
 
@@ -1354,7 +625,7 @@ function mostrarMision() {
   html += '<p class="texto-suave">📅 ' + fecha.charAt(0).toUpperCase() + fecha.slice(1) +
     '<br>⏳ Nueva misión en <span id="cuentaAtras"></span></p>';
 
-  if (datos.castigo && !registro.completada) {
+  if (datos.castigo) {
     html += '<p class="castigo">🔴 ZONA DE CASTIGO: misión doble</p>';
   }
   if (esDescanso(hoy())) {
@@ -1363,22 +634,26 @@ function mostrarMision() {
 
   for (let i = 0; i < tareas.length; i++) {
     const marcada = registro.tareas[i] ? "checked" : "";
-    const bloqueada = registro.completada ? "disabled" : "";
-    html += '<label class="tarea"><input type="checkbox" data-tarea="' + i + '" ' + marcada + " " + bloqueada + "> " + tareas[i] + "</label>";
+    html += '<div class="tarea"><label><input type="checkbox" data-tarea="' + i + '" ' + marcada + "> " + tareas[i].texto + "</label>" +
+      botonTecnica(tareas[i].tec) + "</div>";
   }
 
-  if (registro.completada) {
-    html += '<p class="hecho">✔ Misión de hoy completada</p>';
+  if (misionCumplida(registro)) {
+    html += '<p class="hecho">✔ Misión de hoy cumplida</p>';
+  }
+  const pendientes = plPendientes();
+  if (pendientes > 0) {
+    html += '<p class="texto-suave">⏳ +' + pendientes + " PL pendientes: se suman a las 00:00. Hasta entonces puedes desmarcar lo que quieras.</p>";
   }
   caja.innerHTML = html;
   actualizarReloj();
 
   if (registro.entreno) {
-    botonEntreno.textContent = "✔ ENTRENO REGISTRADO";
-    botonEntreno.disabled = true;
+    botonEntreno.textContent = "✔ ENTRENO MARCADO (pulsa para quitarlo)";
+    botonEntreno.classList.add("activo");
   } else {
-    botonEntreno.textContent = "HE ENTRENADO HOY (+" + plConRacha(PL_ENTRENO) + " PL)";
-    botonEntreno.disabled = false;
+    botonEntreno.textContent = "HE ENTRENADO HOY (+" + plConRacha(PL_ENTRENO) + " PL a las 00:00)";
+    botonEntreno.classList.remove("activo");
   }
 }
 
@@ -1481,38 +756,42 @@ setInterval(actualizarReloj, 30000);
 // Marcar una casilla de la misión
 document.getElementById("estadoMision").addEventListener("change", function (evento) {
   const casilla = evento.target;
+  if (casilla.dataset.tarea === undefined) return;
   const registro = registroDeHoy();
   registro.tareas[Number(casilla.dataset.tarea)] = casilla.checked;
-
-  if (!registro.completada && registro.tareas.every(hecha => hecha)) {
-    completarMision(registro);
-    const ganados = plConRacha(PL_MISION);
-    sumarPL(ganados);
-    avisos.push("✔ Misión diaria completada: +" + ganados + " PL.");
-  }
   guardar();
   mostrarEstado();
 });
 
-// HE ENTRENADO HOY
+// HE ENTRENADO HOY: se marca y se desmarca; cuenta a medianoche
 document.getElementById("botonEntreno").addEventListener("click", function () {
   const registro = registroDeHoy();
-  if (registro.entreno) return;
-  registro.entreno = true;
-  datos.ultimoEntreno = hoy();
-  const ganados = plConRacha(PL_ENTRENO);
-  sumarPL(ganados);
-  if (datos.castigo && !registro.completada) {
-    // En Zona de Castigo el entreno NO sustituye a la misión doble
-    avisos.push("💪 Entreno registrado: +" + ganados + " PL. Estás en Zona de Castigo: aún debes completar la misión doble.");
-  } else {
-    avisos.push("💪 Entreno registrado: +" + ganados + " PL. Cuenta como misión de hoy.");
-    if (!registro.completada) {
-      completarMision(registro);
-    }
-  }
+  if (registro.pagadoEntreno) return; // ya se pagó con la versión antigua
+  registro.entreno = !registro.entreno;
   guardar();
   mostrarEstado();
+});
+
+// =====================================================
+// TÉCNICA: ventana con la explicación (botón ⓘ)
+// =====================================================
+function botonTecnica(clave) {
+  if (TECNICA[clave] === undefined) return "";
+  return '<button type="button" class="boton-info" data-tecnica="' + clave + '" aria-label="Ver técnica">ⓘ</button>';
+}
+
+document.addEventListener("click", function (evento) {
+  const boton = evento.target.closest("[data-tecnica]");
+  if (boton === null) return;
+  evento.preventDefault();
+  const tecnica = TECNICA[boton.dataset.tecnica];
+  document.getElementById("tecnicaTitulo").textContent = tecnica.titulo;
+  document.getElementById("tecnicaTexto").textContent = tecnica.texto;
+  document.getElementById("ventanaTecnica").classList.remove("oculto");
+});
+
+document.getElementById("botonCerrarTecnica").addEventListener("click", function () {
+  document.getElementById("ventanaTecnica").classList.add("oculto");
 });
 
 // Elegir días de descanso
@@ -1713,11 +992,31 @@ document.getElementById("formPeso").addEventListener("submit", function (evento)
   datos.perfil.peso = Number(document.getElementById("nuevoPeso").value);
   document.getElementById("nuevoPeso").value = "";
   pestanaActual = "pantallaHoy";
-  avisos.push("⚖ Peso actualizado: " + datos.perfil.peso + " kg. Tus rangos de fuerza se han recalculado.");
+  avisos.push("⚖ Peso actualizado: " + datos.perfil.peso + " kg. Tus marcas ya guardadas no cambian: el nuevo peso se usará en tus próximas marcas de fuerza.");
   apuntarEvolucion();
   guardar();
   mostrarEstado();
 });
+
+// Sexo (cambia los baremos)
+document.getElementById("ajusteSexo").addEventListener("change", function (evento) {
+  datos.perfil.sexo = evento.target.value;
+  avisos.push("Baremos cambiados a " + (datos.perfil.sexo === "m" ? "mujer" : "hombre") + ".");
+  apuntarEvolucion();
+  guardar();
+  mostrarEstado();
+});
+
+function mostrarAjustes() {
+  document.getElementById("ajusteSexo").value = datos.perfil.sexo;
+  document.getElementById("textoMaterial").textContent = datos.perfil.material === "casa"
+    ? "🏠 Sin material (en casa). Se elige al registrarte."
+    : "🏋️ Gimnasio o casa con barra y discos. Se elige al registrarte.";
+  document.getElementById("textoVersion").textContent = "EL SISTEMA · Versión " + VERSION;
+  const sugerencia = document.getElementById("botonSugerencia");
+  sugerencia.classList.toggle("oculto", URL_SUGERENCIAS === "");
+  sugerencia.href = URL_SUGERENCIAS;
+}
 
 // =====================================================
 // 5. AL ABRIR LA APP

@@ -29,6 +29,17 @@
         <input id="nombre" type="text" placeholder="Tu nombre de cazador" required>
         <input id="edad" type="number" min="10" max="100" placeholder="Edad" required>
         <input id="peso" type="number" min="30" max="250" step="0.1" placeholder="Peso corporal (kg)" required>
+        <p class="texto-suave">Tus baremos</p>
+        <div class="signo">
+          <label><input type="radio" name="sexo" value="h" required> Hombre</label>
+          <label><input type="radio" name="sexo" value="m"> Mujer</label>
+        </div>
+        <p class="texto-suave">¿Dónde harás las pruebas?</p>
+        <div class="signo">
+          <label><input type="radio" name="material" value="gimnasio" required> 🏋️ Gimnasio (barra y discos)</label>
+          <label><input type="radio" name="material" value="casa"> 🏠 Casa sin material</label>
+        </div>
+        <p class="aviso-salud">⚠ Las pruebas te piden tu máximo. Si tienes alguna lesión, problema de corazón, tensión alta o hace mucho que no haces deporte, consulta antes con tu médico. Calienta siempre y para si sientes dolor.</p>
         <button type="submit">ACEPTAR</button>
       </form>
     </section>
@@ -41,6 +52,7 @@
       <p id="pruebaStat" class="prueba"></p>
       <h1 id="pruebaNombre"></h1>
       <p id="pruebaInstrucciones" class="texto-suave"></p>
+      <p id="pruebaCalentamiento" class="calentamiento"></p>
       <form id="formPrueba">
         <div id="pruebaCampos"></div>
         <button type="submit" id="botonSiguiente">SIGUIENTE</button>
@@ -85,7 +97,7 @@
     <section id="pantallaPruebas" class="oculto">
       <p class="aviso-reciente"></p>
       <h1>🏆 Pruebas</h1>
-      <p class="texto-suave">Pulsa 🏆 para registrar un nuevo récord.</p>
+      <p class="texto-suave">Pulsa 🏆 para registrar un nuevo récord, ⓘ para ver la técnica y ✏ para corregir una marca mal escrita (solo durante 24 horas).</p>
       <div id="estadoPruebas"></div>
       <button type="button" id="botonContinuar">CONTINUAR PRUEBAS</button>
     </section>
@@ -122,12 +134,13 @@
         </details>
         <details><summary>III. Los cinco atributos</summary>
           <p class="relato">Un cuerpo no es un número. Es cinco.</p>
-          <p class="punto">• 💪 <b>Fuerza</b>: lo que puedes mover. <i>(Sentadilla, press banca, peso muerto)</i></p>
-          <p class="punto">• 🤸 <b>Control</b>: lo que dominas de tu propio cuerpo. <i>(Dominadas, flexiones)</i></p>
+          <p class="punto">• 💪 <b>Fuerza</b>: lo que puedes mover. <i>(Gimnasio: sentadilla, press banca, peso muerto. Casa: sentadilla búlgara, fondos, puente de glúteo a una pierna)</i></p>
+          <p class="punto">• 🤸 <b>Calistenia</b>: lo que dominas de tu propio cuerpo. <i>(Gimnasio: dominadas y flexiones. Casa: remo invertido y flexiones)</i></p>
           <p class="punto">• 🫁 <b>Resistencia</b>: lo que aguantas cuando los demás paran. <i>(Test de Cooper)</i></p>
           <p class="punto">• ⚡ <b>Potencia</b>: lo que eres capaz de hacer en un instante. <i>(Salto de longitud)</i></p>
           <p class="punto">• 🧘 <b>Movilidad</b>: hasta dónde llega tu cuerpo sin romperse. <i>(Cajón, pase de hombros)</i></p>
           <p class="claro">📖 <b>En claro:</b> cada atributo tiene su propio rango y el rango global es la media de los cinco. Tu atributo más bajo es tu <b>punto débil</b>, y la misión diaria siempre incluye una tarea para él ⭐.</p>
+          <p class="claro">📖 Al registrarte eliges <b>hombre o mujer</b> (cada uno tiene sus baremos) y <b>gimnasio o casa sin material</b> (cambian las pruebas de Fuerza y las dominadas). Pulsa <b>ⓘ</b> en cualquier prueba o ejercicio para ver cómo se hace.</p>
         </details>
         <details><summary>IV. La Escala</summary>
           <p class="relato">Ocho peldaños. Cuatro escalones en cada uno: IV, III, II, I.</p>
@@ -138,6 +151,7 @@
           <p class="relato">Cada día te asigno una tarea. Pequeña, pero diaria.</p>
           <p class="relato">La fuerza no se construye en un día épico, sino en cien días normales.</p>
           <p class="claro">📖 <b>En claro:</b> 5 ejercicios que cambian cada día y suben con tu rango. Puedes repartirlos a lo largo del día. Los días que entrenas, pulsa <b>"He entrenado hoy"</b> y cuenta como misión. La misión se renueva a medianoche.</p>
+          <p class="claro">📖 <b>Todo se cuenta a las 00:00.</b> Durante el día puedes marcar y desmarcar las casillas y el botón de entreno las veces que quieras. A medianoche el Sistema mira lo que está marcado y suma los PL, la racha o la penalización.</p>
         </details>
         <details><summary>VI. La Llama</summary>
           <p class="relato">Dentro de cada cazador arde una llama. Crece cada día que cumples.</p>
@@ -159,6 +173,7 @@
           <p class="punto">• En Zona de Castigo, entrenar <b>no</b> sustituye a la misión doble.</p>
           <p class="punto">• 7 fallos en un mes: −100 PL, la llama se apaga y te llevas el título "Cazador caído", que se quita con 14 días seguidos cumpliendo.</p>
           <p class="punto">• Más de 10 días sin entrenar: pierdes 5 PL cada día.</p>
+          <p class="punto">• Si pasas varios días sin abrir la app, solo cuentan <b>3 misiones falladas</b> (−30 PL). El resto no se castiga, pero tu llama se apaga. Si sabes que vas a faltar, activa la pausa.</p>
         </details>
         <details><summary>IX. La Guardia del Umbral</summary>
           <p class="relato">Antiguos cazadores que no llegaron a la cima y ahora custodian cada peldaño.</p>
@@ -169,16 +184,21 @@
           <p class="punto">• Para pasar de <b>Oro a Platino</b> te enfrentas al <b>Teniente Jackson</b> (vida 415).</p>
           <p class="punto">• El combate es <b>en Fuerza, no en una prueba suelta</b>. Ese mismo día haces <b>las 3 pruebas de Fuerza</b>: sentadilla, press banca y peso muerto.</p>
           <p class="punto">• Tu ataque es <b>la media de las tres</b>. Si supera 415, ganas: <b>Fuerza pasa a Platino IV</b> (+30 PL).</p>
-          <p class="punto">• <b>Solo sube Fuerza.</b> Cada atributo sube por separado, así que puedes ser Platino en Fuerza y seguir en Oro en Control.</p>
+          <p class="punto">• <b>Solo sube Fuerza.</b> Cada atributo sube por separado, así que puedes ser Platino en Fuerza y seguir en Oro en Calistenia.</p>
+          <p class="punto">• En el combate, las pruebas de peso se hacen con <b>5 a 10 repeticiones</b>. Calienta 10-15 min antes. Si tienes dolor o has dormido mal, huye: no cuenta como derrota.</p>
+          <p class="punto">• Por encima de Maestro se siguen sumando puntos (hasta 800): el Coronel Graves solo cae ante marcas excepcionales.</p>
           <p class="punto">• <b>Tu rango global es la media de tus 5 atributos.</b> Para ser Platino global tendrás que vencer al Teniente Jackson en varios atributos, cada uno cuando estés preparado.</p>
         </details>
         <details><summary>X. Los récords</summary>
           <p class="relato">Superarte es la única victoria que nadie te puede quitar.</p>
           <p class="claro">📖 <b>En claro:</b> cualquier mejora queda guardada con su fecha (botón 🏆). Solo da PL si mejora un <b>10 %</b> respecto a tu último récord premiado (en el cajón, 3 cm). Así no vale subir de 100 a 100,5 kg para sumar puntos.</p>
+          <p class="claro">📖 <b>Pruebas de peso:</b> elige un peso con el que hagas de 3 a 10 repeticiones. Escribe el peso de la barra y los discos, <b>no tu peso corporal</b>. La app calcula tu máximo con la fórmula de Epley. Cada marca guarda tu peso corporal de ese día: si adelgazas o engordas, tus marcas antiguas no cambian.</p>
+          <p class="claro">📖 <b>¿Te has equivocado al escribir?</b> Pulsa ✏ en la pestaña Pruebas. Solo funciona durante las 24 horas siguientes y no da ni quita PL.</p>
         </details>
         <details><summary>XI. La Reevaluación</summary>
           <p class="relato">Cada ocho semanas volveré a medirte entero. No para juzgarte, sino para que veas la verdad.</p>
           <p class="claro">📖 <b>En claro:</b> cada 8 semanas, las 9 pruebas otra vez (+30 PL). Se guarda lo que hagas, aunque sea peor. El rango que ya desbloqueaste nunca baja.</p>
+          <p class="claro">📖 <b>Consejo:</b> haz la reevaluación un día en que estés en plena forma (descansado y sin agujetas). Si un día estás cansado, guarda lo que tengas y sigue otro día: se puede hacer por partes.</p>
         </details>
         <details><summary>XII. El Expediente</summary>
           <p class="relato">Tu primer día queda grabado. Para siempre. Para que nunca olvides de dónde vienes.</p>
@@ -207,6 +227,13 @@
       <div id="estadoDescanso" class="dias"></div>
       <p class="prueba">⏸ Pausa</p>
       <button type="button" id="botonPausa" class="secundario"></button>
+      <p class="prueba">⚧ Baremos</p>
+      <select id="ajusteSexo">
+        <option value="h">Hombre</option>
+        <option value="m">Mujer</option>
+      </select>
+      <p class="prueba">📍 Modalidad</p>
+      <p id="textoMaterial" class="texto-suave"></p>
       <p class="prueba">⚖ Peso corporal</p>
       <form id="formPeso">
         <input id="nuevoPeso" type="number" min="30" max="250" step="0.1" placeholder="Nuevo peso (kg)" required>
@@ -219,20 +246,34 @@
       <input type="file" id="archivoCopia" accept=".json,application/json" class="oculto">
       <p class="prueba">☠ Zona peligrosa</p>
       <button type="button" id="botonReiniciar" class="enlace">Reiniciar cazador (borra todo)</button>
+      <a id="botonSugerencia" class="boton-enlace oculto" target="_blank" rel="noopener">💬 ENVIAR SUGERENCIA</a>
+      <p id="textoVersion" class="texto-suave version"></p>
     </section>
   </main>
+
+  <!-- VENTANA DE TÉCNICA (botón ⓘ) -->
+  <div id="ventanaTecnica" class="fondo-ventana oculto">
+    <div class="ventana-tecnica">
+      <p class="modo">ⓘ TÉCNICA</p>
+      <h2 id="tecnicaTitulo"></h2>
+      <p id="tecnicaTexto"></p>
+      <button type="button" id="botonCerrarTecnica">ENTENDIDO</button>
+    </div>
+  </div>
 
   <!-- BARRA DE PESTAÑAS (abajo) -->
   <nav id="barraPestanas" class="oculto">
     <button type="button" data-pestana="pantallaHoy">🏠<span>Hoy</span></button>
     <button type="button" data-pestana="pantallaStats">📈<span>Stats</span></button>
     <button type="button" data-pestana="pantallaPruebas">🏆<span>Pruebas</span></button>
-    <button type="button" data-pestana="pantallaExpediente">📊<span>Expedien.</span></button>
+    <button type="button" data-pestana="pantallaExpediente">📊<span>Progreso</span></button>
     <button type="button" data-pestana="pantallaCodice">📖<span>Códice</span></button>
     <button type="button" data-pestana="pantallaAjustes">⚙<span>Ajustes</span></button>
   </nav>
 
-  <script src="app.js"></script>
+  <script src="datos.js"></script>
+  <script src="logica.js"></script>
+  <script src="pantallas.js"></script>
   <script>
     // Activa el modo sin internet (solo funciona cuando la app está publicada)
     if ("serviceWorker" in navigator && location.protocol === "https:") {
