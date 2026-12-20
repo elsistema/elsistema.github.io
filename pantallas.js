@@ -1351,3 +1351,7 @@ if (datos.perfil === null) {
 }
 document.getElementById("entrarRegistro").innerHTML = formularioCuenta(true);
 if (sesion && sesion.usuario.id) comprobarNube();
+if (invitacionPendiente() && !sesion && datos.perfil) {
+  avisos.push("👥 Te han invitado a una escuadra. Crea tu cuenta en Ajustes → Cuenta y te añadirá solo.");
+  mostrarEstado();
+}

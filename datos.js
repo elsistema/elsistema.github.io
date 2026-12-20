@@ -1,7 +1,7 @@
 // =====================================================
 // 1. DATOS DEL JUEGO
 // =====================================================
-const VERSION = "10.2";
+const VERSION = "10.3";
 const NOMBRE_APP = "ÉLITE";
 // Cómo te llama el Mando según tu rango global (antes de las pruebas: Iniciado)
 const TRATAMIENTOS = ["Recluta", "Aspirante", "Luchador", "Guerrero", "Veterano", "Campeón", "Titán", "Leyenda"];
@@ -104,7 +104,7 @@ const TODAS_LAS_PRUEBAS = [  {
   {
     id: "flexiones", stat: "control", nombre: "Flexiones",
     tipo: "normal", unidad: "reps", edad: true, lugar: "ambos",
-    instrucciones: "Pecho hasta casi tocar el suelo y brazos estirados arriba, cuerpo recto. Escribe el máximo seguido.",
+    instrucciones: "Manos algo más abiertas que los hombros y cuerpo recto de la cabeza a los talones. Cada flexión: baja hasta que el pecho quede a un puño del suelo y sube hasta estirar del todo los brazos. Hazlas seguidas, sin parar a descansar. Cuando no puedas hacer una bien, para. Escribe cuántas has hecho bien.",
     calentamiento: "Círculos de brazos y muñecas y 5 flexiones suaves. Descansa 2 min.",
     marcas: { h: [0, 10, 20, 30, 45, 60, 75, 90], m: [0, 3, 8, 15, 25, 35, 45, 60] }
   },

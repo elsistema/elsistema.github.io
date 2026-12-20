@@ -249,9 +249,41 @@ async function comprobarNube() {
     }
     nubeLista = true;
     if (nube.pendiente || !copia) await subir();
+    await anadirAmigoPendiente();
   } catch (e) {
     nubeLista = true; // sin conexión: seguimos y se subirá más tarde
   }
+}
+
+// ----- Invitaciones: el enlace lleva el código (elsistema.github.io/?amigo=ELT-XXXXX) -----
+const CLAVE_INVITACION = "eliteInvitacion";
+(function () {
+  const codigo = new URLSearchParams(location.search).get("amigo");
+  if (!codigo) return;
+  localStorage.setItem(CLAVE_INVITACION, codigo.trim().toUpperCase());
+  history.replaceState(null, "", location.pathname + location.hash);
+})();
+
+function invitacionPendiente() {
+  return localStorage.getItem(CLAVE_INVITACION);
+}
+
+// Si te han invitado y ya tienes cuenta (con permiso dado), se añade sola
+async function anadirAmigoPendiente() {
+  const codigo = invitacionPendiente();
+  if (!codigo || !sesion || !datos.consentimiento) return;
+  try {
+    const resultado = await peticion("/rest/v1/rpc/anadir_amigo", { metodo: "POST", cuerpo: { codigo_amigo: codigo } });
+    localStorage.removeItem(CLAVE_INVITACION);
+    if (resultado === "ok") {
+      avisos.push("👥 Invitación aceptada: el código " + codigo + " ya está en tu escuadra.");
+      sonar("mision");
+      escuadra = null;
+    } else if (resultado === "no_existe") {
+      avisos.push("✖ La invitación (" + codigo + ") no es válida: ese código no existe.");
+    }
+    if (datos.perfil) mostrarEstado();
+  } catch (e) { /* sin conexión: se intenta la próxima vez */ }
 }
 
 window.addEventListener("online", function () {
@@ -308,7 +340,9 @@ function anunciar(tipo, texto) {
 async function mostrarEscuadra() {
   const caja = document.getElementById("escuadraContenido");
   if (!sesion) {
-    caja.innerHTML = '<p class="texto-suave">Nadie llega solo a la cima.</p>' +
+    const invitacion = invitacionPendiente();
+    caja.innerHTML = (invitacion ? '<p class="aviso-mision">👥 Te han invitado a una escuadra (' + esc(invitacion) + "). Crea tu cuenta y te añadirá solo.</p>" : "") +
+      '<p class="texto-suave">Nadie llega solo a la cima.</p>' +
       '<p>Crea una cuenta para guardar tus datos en la nube y competir con tus amigos: clasificación de PL, sus placas y un muro con sus hazañas.</p>' +
       '<button type="button" id="irACuenta">CREAR CUENTA O ENTRAR</button>';
     document.getElementById("irACuenta").addEventListener("click", function () {
@@ -416,7 +450,7 @@ document.getElementById("escuadraContenido").addEventListener("click", async fun
   }
   if (evento.target.id === "botonCompartirCodigo") {
     const yo = escuadra.perfiles.find(p => p.id === escuadra.yo);
-    const texto = "Únete a mi escuadra en ÉLITE: https://elsistema.github.io · Crea tu cuenta (Ajustes → Cuenta) y añade mi código: " + yo.codigo;
+    const texto = "Únete a mi escuadra en " + NOMBRE_APP + ". Abre este enlace y, cuando tengas tu cuenta, te añadirá solo: https://elsistema.github.io/?amigo=" + yo.codigo;
     if (navigator.share) {
       navigator.share({ title: NOMBRE_APP, text: texto }).catch(() => {});
     } else {
@@ -573,6 +607,7 @@ document.addEventListener("submit", async function (evento) {
       return;
     }
     avisos.push("☁ Cuenta conectada: tus datos ya se guardan en la nube.");
+    await anadirAmigoPendiente();
     mostrarEstado();
   } catch (e) {
     aviso.textContent = "✖ " + e.message;
@@ -609,6 +644,7 @@ document.addEventListener("click", async function (evento) {
       darConsentimiento();
       await subir();
       sonar("mision");
+      await anadirAmigoPendiente();
       mostrarAjustes();
     } else if (objetivo.id === "botonSubirAhora") {
       aviso.textContent = "Subiendo…";
