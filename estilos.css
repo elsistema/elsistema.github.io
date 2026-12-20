@@ -700,3 +700,115 @@ textarea {
   font-size: 12px;
   color: var(--suave);
 }
+
+/* ----- Paso 9.8: cronómetros y calendario ----- */
+.crono:empty {
+  display: none;
+}
+
+.crono {
+  margin: 8px 0 12px;
+  padding: 12px;
+  border: 1px solid #3b3160;
+  border-radius: 8px;
+}
+
+.crono-tiempo {
+  font-size: 48px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+}
+
+.crono-activo {
+  border-color: var(--acento);
+  box-shadow: 0 0 12px rgba(167, 139, 250, 0.35);
+}
+
+.crono-activo .crono-tiempo {
+  color: var(--acento);
+}
+
+.crono-fin {
+  border-color: #f87171;
+}
+
+.crono-fin .crono-tiempo {
+  color: #f87171;
+}
+
+.crono .fila button {
+  margin-bottom: 0;
+}
+
+.crono .crono-reinicio {
+  flex: 0 0 56px;
+}
+
+.descanso {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 -8px 8px;
+  padding: 4px 8px;
+  background: #120e24;
+}
+
+.descanso .crono-tiempo {
+  font-size: 32px;
+}
+
+.cal-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.cal-cabeza .boton-mini {
+  font-size: 18px;
+  padding: 2px 14px;
+}
+
+.calendario {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.cal-letra {
+  font-size: 12px;
+  color: var(--suave);
+}
+
+.cal-dia {
+  min-height: 42px;
+  padding: 2px;
+  border: 1px solid #2a2347;
+  border-radius: 4px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.cal-dia span {
+  display: block;
+  font-size: 10px;
+  color: var(--suave);
+}
+
+.cal-hoy {
+  border-color: var(--acento);
+}
+
+.cal-pendiente {
+  opacity: 0.6;
+}
+
+.cal-futuro {
+  opacity: 0.35;
+}
+
+.cal-leyenda {
+  font-size: 12px;
+}

@@ -200,6 +200,12 @@ function abrirPaso(p) {
     }
   }
 
+  // Cronómetro (Cooper y plancha), salvo al corregir una marca
+  if (modo !== "corregir" && (prueba.id === "cooper" || prueba.unidad === "s")) {
+    campos.insertAdjacentHTML("afterbegin", '<div id="cronoPrueba" class="crono"></div>');
+    cronoDePrueba(prueba);
+  }
+
   // Qué botones se ven en cada modo
   const atras = document.getElementById("botonAtras");
   const saltar = document.getElementById("botonSaltar");
@@ -623,6 +629,7 @@ function mostrarEstado() {
   mostrarAjustes();
   mostrarEntrenoHoy();
   mostrarHistorialEntrenos();
+  mostrarCalendario();
   mostrar(pestanaActual);
 }
 

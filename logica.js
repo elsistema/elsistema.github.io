@@ -523,15 +523,21 @@ function revisarDias() {
       }
 
       // El día del registro no se castiga
-      if (!cumplido && !esDescanso(dia) && dia !== datos.inicio) {
-        if (fallos >= MAX_FALLOS_AUSENCIA) {
-          // Llevas días sin abrir la app: a partir del 3.º fallo ya no se castiga más
-          perdonados++;
-        } else {
-          fallos++;
-          fallarMision(dia);
-        }
+      if (cumplido) {
+        resultadoDia(dia, "cumplido");
+      } else if (esDescanso(dia) || dia === datos.inicio) {
+        resultadoDia(dia, "descanso");
+      } else if (fallos >= MAX_FALLOS_AUSENCIA) {
+        // Llevas días sin abrir la app: a partir del 3.º fallo ya no se castiga más
+        perdonados++;
+        resultadoDia(dia, "ausente");
+      } else {
+        fallos++;
+        fallarMision(dia);
+        resultadoDia(dia, "fallado");
       }
+    } else {
+      resultadoDia(dia, "pausa");
     }
     datos.ultimoDiaRevisado = dia;
     dia = sumarDias(dia, 1);
@@ -548,6 +554,12 @@ function revisarDias() {
     avisos.push("📉 Más de " + DIAS_SIN_ENTRENO + " días sin entrenar: −" + (diasDecaimiento * PL_DECAIMIENTO) + " PL por decaimiento.");
   }
   guardar();
+}
+
+// Apunta cómo acabó un día (para el calendario de la racha)
+function resultadoDia(dia, resultado) {
+  if (datos.dias[dia] === undefined) datos.dias[dia] = { tareas: [], completada: false, entreno: false };
+  datos.dias[dia].resultado = resultado;
 }
 
 // Una misión no cumplida: penalización, castigo y llama
