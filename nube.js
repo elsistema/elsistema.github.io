@@ -9,7 +9,7 @@ const CLAVE_SESION = "eliteSesion"; // separada de los datos: la copia de seguri
 const CLAVE_NUBE = "eliteNube";
 const EDAD_MINIMA_CUENTA = 14;  // en España, edad mínima para dar tu propio consentimiento
 const VERSION_CONSENTIMIENTO = 1;
-const TEXTO_CONSENTIMIENTO = "Tengo " + EDAD_MINIMA_CUENTA + " años o más. Acepto que mis datos de Vyxto (también mi peso, edad y rendimiento físico) " +
+const TEXTO_CONSENTIMIENTO = "Tengo " + EDAD_MINIMA_CUENTA + " años o más. Acepto que mis datos de Vencex (también mi peso, edad y rendimiento físico) " +
   "se guarden en la nube, y que mi escuadra vea mi Placa con mis marcas. Mi peso, mi email y mis notas no se comparten. Puedo borrarlo todo cuando quiera.";
 
 let sesion = JSON.parse(localStorage.getItem(CLAVE_SESION) || "null");

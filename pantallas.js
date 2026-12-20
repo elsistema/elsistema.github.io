@@ -974,7 +974,7 @@ document.getElementById("archivoCopia").addEventListener("change", function (eve
         location.reload();
       }
     } catch (error) {
-      alert("Ese archivo no es una copia válida de Vyxto.");
+      alert("Ese archivo no es una copia válida de Vencex.");
     }
   };
   lector.readAsText(archivo);
