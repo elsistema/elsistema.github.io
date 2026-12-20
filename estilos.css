@@ -1241,3 +1241,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 a:not(.boton-enlace) { color: var(--acento); text-decoration: underline; text-underline-offset: 3px; }
 a:not(.boton-enlace):visited { color: var(--acento); }
 a:not(.boton-enlace):hover { color: var(--texto); }
+
+/* ===== 10.14: avisos ===== */
+#cajaAvisos { margin-bottom: 8px; }
+.hora-avisos { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; color: var(--suave); font-size: 0.9rem; }
+.hora-avisos select { width: auto; padding: 6px 10px; }

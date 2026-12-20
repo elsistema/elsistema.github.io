@@ -1119,6 +1119,7 @@ document.getElementById("botonSonidos").addEventListener("click", function () {
 
 function mostrarAjustes() {
   mostrarCuenta();
+  pintarAvisos();
   const botonDescarga = document.getElementById("botonDescarga");
   const espera = diasParaDescarga();
   botonDescarga.disabled = false;
@@ -1350,7 +1351,7 @@ if (datos.perfil === null) {
   mostrarEstado();
 }
 document.getElementById("entrarRegistro").innerHTML = formularioCuenta(true);
-if (sesion && sesion.usuario.id) comprobarNube();
+if (sesion && sesion.usuario.id) comprobarNube().then(revisarAvisos);
 if (invitacionPendiente() && !sesion && datos.perfil) {
   avisos.push("👥 Te han invitado a una escuadra. Crea tu cuenta en Ajustes → Cuenta y te añadirá solo.");
   mostrarEstado();
