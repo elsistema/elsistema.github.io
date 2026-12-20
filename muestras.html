@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EL SISTEMA · Muestras de diseño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Manrope:wght@400;600;800&family=Sora:wght@400;600;700&family=JetBrains+Mono:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root { --r:#f2c14e; --rOsc:#7a5410; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#050507; color:#e8e6f0; font-family:Manrope, system-ui, sans-serif; line-height:1.45; padding:18px 14px 80px; }
+h1 { font-size:20px; letter-spacing:.18em; text-align:center; }
+.sub { text-align:center; color:#9a97a8; font-size:13px; margin:4px 0 14px; }
+h2 { font-size:13px; letter-spacing:.25em; color:var(--r); margin:38px 0 6px; text-transform:uppercase; }
+.nota { color:#a9a6b6; font-size:13.5px; margin-bottom:14px; max-width:720px; }
+.selector { position:sticky; top:0; z-index:20; background:#050507ee; backdrop-filter:blur(6px); padding:8px 0; display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.selector button { background:#111018; color:#cfcbe0; border:1px solid #2a2836; border-radius:20px; padding:5px 11px; font:600 12.5px Manrope; cursor:pointer; }
+.selector button.activo { border-color:var(--r); color:#fff; box-shadow:0 0 10px var(--r); }
+.fila { display:flex; flex-wrap:wrap; gap:22px; justify-content:center; }
+.etiqueta { text-align:center; font-weight:800; font-size:14px; margin-bottom:8px; }
+.etiqueta small { display:block; font-weight:400; color:#9a97a8; font-size:12px; }
+
+/* ---------- MÓVIL ---------- */
+.movil { width:300px; height:610px; border-radius:30px; overflow:hidden; position:relative; display:flex; flex-direction:column; border:2px solid #222; }
+.movil .contenido { flex:1; padding:16px 14px; overflow:hidden; }
+.nav { display:flex; justify-content:space-around; padding:10px 6px 14px; }
+.nav div { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:9.5px; opacity:.55; }
+.nav div.on { opacity:1; color:var(--r); }
+.nav svg { width:20px; height:20px; }
+.cab { display:flex; align-items:center; gap:10px; }
+.cab .insignia { width:62px; height:72px; flex:none; }
+.cab .nombre { font-size:11px; letter-spacing:.2em; opacity:.7; }
+.cab .rango { font-size:22px; font-weight:800; }
+.cab .pl { font-family:'JetBrains Mono'; font-size:12px; opacity:.8; }
+.puzle { margin:12px 0 4px; }
+.puzle svg { width:100%; height:auto; overflow:visible; }
+.puzle p { font-size:11.5px; opacity:.8; text-align:center; }
+.tareas { margin-top:10px; padding:10px 12px; }
+.tareas .tit { font-size:10.5px; letter-spacing:.2em; opacity:.7; margin-bottom:6px; display:flex; justify-content:space-between; }
+.tarea { display:flex; align-items:center; gap:9px; font-size:13px; padding:5px 0; }
+.caja { width:17px; height:17px; border:1.5px solid currentColor; flex:none; display:grid; place-items:center; opacity:.6; }
+.tarea.hecha .caja { background:var(--r); border-color:var(--r); opacity:1; }
+.tarea.hecha .caja::after { content:""; width:7px; height:4px; border:2px solid #000; border-top:0; border-right:0; transform:rotate(-45deg) translate(1px,-1px); }
+.tarea.hecha span { opacity:.55; text-decoration:line-through; }
+.llama { display:flex; align-items:center; gap:8px; margin-top:10px; padding:9px 12px; font-size:12.5px; }
+.llama svg { width:22px; height:22px; color:#fb923c; }
+.boton { margin-top:12px; text-align:center; padding:11px; font-weight:800; font-size:13px; letter-spacing:.12em; }
+
+/* A · OBSIDIANA */
+.estiloA { background:radial-gradient(120% 60% at 50% 0%, #16130b 0%, #08080a 55%); border-color:#1c1a14; box-shadow:0 0 0 1px var(--r) inset, 0 0 26px -6px var(--r); }
+.estiloA .rango { letter-spacing:.04em; }
+.estiloA .nombre { letter-spacing:.45em; }
+.estiloA .tareas, .estiloA .llama { background:#0f0f12; border:1px solid #23222a; border-radius:14px; }
+.estiloA .caja { border-radius:5px; }
+.estiloA .boton { border:1px solid var(--r); color:var(--r); border-radius:30px; }
+.estiloA .nav { background:#0c0c0f; border-top:1px solid #1d1c22; }
+.estiloA .frase { font-size:17px; font-weight:800; line-height:1.15; margin-top:14px; letter-spacing:.02em; }
+.estiloA .frase b { color:var(--r); }
+
+/* B · TERMINAL TÁCTICO */
+.estiloB { font-family:'Chakra Petch', sans-serif; background:#04080a; border-color:#0d1a1d;
+  background-image:linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg,#ffffff06 1px, transparent 1px); background-size:18px 18px;
+  box-shadow:0 0 22px -8px var(--r); }
+.estiloB::before { content:""; position:absolute; inset:8px; pointer-events:none; opacity:.7;
+  --l:linear-gradient(var(--r),var(--r));
+  background:var(--l) top left/34px 2px, var(--l) top left/2px 34px, var(--l) top right/34px 2px, var(--l) top right/2px 34px,
+    var(--l) bottom left/34px 2px, var(--l) bottom left/2px 34px, var(--l) bottom right/34px 2px, var(--l) bottom right/2px 34px;
+  background-repeat:no-repeat; }
+.estiloB .rango { text-transform:uppercase; letter-spacing:.06em; }
+.estiloB .tareas, .estiloB .llama { background:#071013cc; border:1px solid color-mix(in srgb, var(--r) 40%, transparent);
+  clip-path:polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+.estiloB .boton { background:color-mix(in srgb, var(--r) 18%, transparent); border:1px solid var(--r); color:var(--r);
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px); }
+.estiloB .nav { border-top:1px solid color-mix(in srgb, var(--r) 30%, transparent); }
+.estiloB .hud { font-family:'JetBrains Mono'; font-size:9.5px; opacity:.55; display:flex; justify-content:space-between; margin-bottom:8px; }
+
+/* C · CRISTAL */
+.estiloC { font-family:Sora, sans-serif; background:radial-gradient(90% 50% at 80% 0%, color-mix(in srgb, var(--r) 22%, transparent), transparent 70%), #0d0c14; border-color:#1d1b29; }
+.estiloC .tareas, .estiloC .llama { background:#ffffff08; border:1px solid #ffffff12; border-radius:20px; backdrop-filter:blur(8px); box-shadow:0 8px 24px #0006; }
+.estiloC .caja { border-radius:50%; }
+.estiloC .boton { background:var(--r); color:#0b0a10; border-radius:20px; box-shadow:0 0 22px -4px var(--r); }
+.estiloC .nav { background:#16141f; margin:0 10px 10px; border-radius:24px; padding:9px 6px; }
+.estiloC .anillo { position:relative; width:84px; height:84px; flex:none; }
+.estiloC .anillo svg.aro { position:absolute; inset:0; }
+.estiloC .anillo .insignia { position:absolute; inset:12px 14px; width:auto; height:auto; }
+
+/* ---------- GALONES ---------- */
+.galones { display:flex; flex-wrap:wrap; gap:14px; justify-content:center; }
+.galones figure { width:110px; text-align:center; font-size:12.5px; font-weight:700; }
+.galones svg { width:100%; height:120px; }
+.brillo { animation:titila 2.4s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+@keyframes titila { 0%,100% { opacity:0; transform:scale(.3); } 50% { opacity:1; transform:scale(1); } }
+.maestro svg { animation:aura 3s ease-in-out infinite; }
+@keyframes aura { 0%,100% { filter:drop-shadow(0 0 4px #b57bff); } 50% { filter:drop-shadow(0 0 14px #d6b4ff); } }
+
+/* ---------- ICONOS ---------- */
+.iconos { display:grid; grid-template-columns:repeat(auto-fill, minmax(84px,1fr)); gap:10px; max-width:760px; margin:0 auto; }
+.iconos div { border:1px solid #1f1d29; border-radius:12px; padding:12px 4px; text-align:center; font-size:11px; color:#a9a6b6; }
+.iconos svg { width:28px; height:28px; color:var(--r); display:block; margin:0 auto 6px; }
+
+/* ---------- EXPEDIENTE ---------- */
+.exp { width:320px; background:#14130f; background-image:radial-gradient(#ffffff05 1px, transparent 1px); background-size:4px 4px;
+  border:1px solid #2b2920; padding:20px 20px 18px; position:relative; font-size:13px; color:#d9d4c3; }
+.exp .tipo { font-family:'Special Elite', monospace; }
+.exp h3 { font-family:'Special Elite', monospace; font-size:20px; font-weight:400; letter-spacing:.04em; border-bottom:1px solid #3a372b; padding-bottom:6px; margin:10px 0 8px; }
+.exp .meta { display:flex; justify-content:space-between; font-family:'JetBrains Mono'; font-size:10.5px; color:#a29d88; }
+.exp .simbolo { width:64px; height:64px; float:right; margin:0 0 6px 10px; color:#d9d4c3; }
+.exp p { margin:6px 0; }
+.exp .tachado { background:#000; color:transparent; user-select:none; border-radius:1px; }
+.sello { position:absolute; bottom:46px; right:14px; transform:rotate(-12deg); border:3px double #c0392b; color:#c0392b; padding:2px 10px;
+  font-family:'Special Elite', monospace; font-size:19px; letter-spacing:.12em; opacity:.85; mix-blend-mode:screen; }
+.sello.verde { color:#3fb37f; border-color:#3fb37f; }
+.exp .linea { display:flex; gap:8px; align-items:center; font-family:'JetBrains Mono'; font-size:11px; margin-top:10px; color:#a29d88; }
+
+/* ---------- TARJETA ---------- */
+.tarjeta { width:330px; padding:22px 20px 16px; position:relative; background:#0a0a0d;
+  background-image:radial-gradient(80% 40% at 50% 0%, color-mix(in srgb, var(--r) 20%, transparent), transparent 70%);
+  border:1px solid var(--r); box-shadow:0 0 30px -10px var(--r), inset 0 0 0 4px #0a0a0d, inset 0 0 0 5px color-mix(in srgb, var(--r) 35%, transparent); }
+.tarjeta .esq { position:absolute; width:18px; height:18px; border:2px solid var(--r); }
+.esq.a { top:-1px; left:-1px; border-right:0; border-bottom:0; } .esq.b { top:-1px; right:-1px; border-left:0; border-bottom:0; }
+.esq.c { bottom:-1px; left:-1px; border-right:0; border-top:0; } .esq.d { bottom:-1px; right:-1px; border-left:0; border-top:0; }
+.tarjeta .top { font-family:'Special Elite', monospace; font-size:11px; letter-spacing:.2em; text-align:center; opacity:.75; }
+.tarjeta .quien { display:flex; gap:12px; align-items:center; margin:12px 0 6px; }
+.tarjeta .quien .insignia { width:72px; height:84px; }
+.tarjeta .quien b { font-size:20px; display:block; }
+.tarjeta .quien span { font-size:12px; opacity:.75; }
+.tarjeta .radar { display:block; margin:4px auto; width:250px; }
+.tarjeta table { width:100%; font-size:12px; border-collapse:collapse; margin-top:4px; }
+.tarjeta td { padding:3px 0; border-bottom:1px solid #1d1c24; }
+.tarjeta td:last-child { text-align:right; color:var(--r); font-weight:700; }
+.tarjeta .pie { display:flex; justify-content:space-between; font-size:11.5px; margin-top:10px; }
+.tarjeta .firma { text-align:center; font-family:'JetBrains Mono'; font-size:10px; opacity:.5; margin-top:12px; letter-spacing:.15em; }
+
+/* ---------- ASCENSO ---------- */
+.lanzar { display:block; margin:0 auto; background:none; border:1px solid var(--r); color:var(--r); padding:12px 22px; border-radius:30px; font:800 14px Manrope; letter-spacing:.12em; cursor:pointer; }
+#ascenso { position:fixed; inset:0; z-index:50; background:#000; display:none; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; text-align:center; padding:20px; }
+#ascenso.ver { display:flex; }
+#ascenso .foco { position:absolute; top:-10%; left:50%; width:520px; height:95%; transform:translateX(-50%);
+  background:radial-gradient(50% 100% at 50% 0%, color-mix(in srgb, var(--r) 45%, transparent), transparent 75%);
+  clip-path:polygon(44% 0, 56% 0, 100% 100%, 0 100%); opacity:0; filter:blur(6px); transition:opacity 1.2s; }
+#ascenso.luz .foco { opacity:1; }
+#ascenso .suelo { position:absolute; bottom:8%; left:50%; width:340px; height:70px; transform:translateX(-50%); border-radius:50%;
+  background:radial-gradient(color-mix(in srgb, var(--r) 40%, transparent), transparent 70%); opacity:0; transition:opacity 1.2s; }
+#ascenso.luz .suelo { opacity:1; }
+#ascenso .sis { font-family:'JetBrains Mono'; color:var(--r); letter-spacing:.3em; font-size:13px; opacity:0; }
+#ascenso .sis.flash { animation:flash .9s steps(2) 3 forwards; }
+@keyframes flash { 0% { opacity:0 } 50% { opacity:1 } 100% { opacity:1 } }
+#ascenso .texto { font-weight:800; font-size:19px; letter-spacing:.06em; min-height:28px; margin-top:16px; position:relative; }
+#ascenso .frase { font-style:italic; opacity:.8; min-height:22px; margin-top:6px; position:relative; }
+#ascenso .medalla { width:150px; height:170px; margin-top:26px; position:relative; transition:transform .6s, filter .6s, opacity .4s; }
+#ascenso .medalla.sube { animation:sube 1.2s ease-out; filter:drop-shadow(0 0 18px var(--r)); }
+@keyframes sube { 0% { transform:scale(.6); opacity:0 } 60% { transform:scale(1.12); opacity:1 } 100% { transform:scale(1) } }
+#ascenso .nuevo { font-size:28px; font-weight:800; letter-spacing:.1em; margin-top:6px; position:relative; color:var(--r); min-height:40px; }
+#ascenso .cuenta { font-family:'JetBrains Mono'; font-size:16px; margin-top:4px; position:relative; }
+#ascenso .chispa { position:absolute; width:3px; height:3px; border-radius:50%; background:var(--r); box-shadow:0 0 6px var(--r); animation:chispa 2.4s ease-out forwards; }
+@keyframes chispa { from { transform:translate(0,0); opacity:1 } to { transform:translate(var(--dx), var(--dy)); opacity:0 } }
+#ascenso .cerrar { position:absolute; bottom:24px; background:none; border:1px solid #444; color:#aaa; padding:8px 18px; border-radius:20px; font:600 12px Manrope; }
+
+/* ---------- SONIDOS ---------- */
+.sonidos { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:8px; max-width:760px; margin:0 auto; }
+.sonidos button { background:#0f0e15; color:#e8e6f0; border:1px solid #26243300; outline:1px solid #262433; border-radius:12px; padding:11px 8px; font:600 12.5px Manrope; cursor:pointer; text-align:left; }
+.sonidos button small { display:block; color:#8f8ca0; font-weight:400; font-size:11px; }
+.sonidos button.nuevo { outline-color:var(--r); }
+</style>
+</head>
+<body>
+
+<h1>EL SISTEMA</h1>
+<p class="sub">Muestras de diseño · nada de esto está aún en la app</p>
+
+<div class="selector" id="selector"></div>
+
+<h2>1 · Tres estilos para la app del día a día</h2>
+<p class="nota">La misma pantalla «Hoy» en tres estilos. Toca un rango arriba: el marco, el brillo y el galón cambian de color en los tres. La barra de piezas es la idea del puzle: cada división es una pieza, y la que falta brilla hasta que la encajas.</p>
+<div class="fila" id="moviles"></div>
+
+<h2>2 · Galones por rango</h2>
+<p class="nota">Galones militares dorados como en tus fotos. Van ganando galones y la gema crece. Desde Platino la gema es grande y facetada, con destellos. Maestro lleva alas y estrella, y un brillo que respira.</p>
+<div class="galones" id="galones"></div>
+
+<h2>3 · Iconos propios</h2>
+<p class="nota">Iconos de línea fina dibujados para la app (no emojis). Toman el color del rango.</p>
+<div class="iconos" id="iconos"></div>
+
+<h2>4 · Expediente clasificado (Códice, guardianes)</h2>
+<p class="nota">Solo aquí entra la letra de máquina de escribir y el sello. Idea: el expediente del guardián está tachado hasta que le vences; entonces se desclasifica y puedes leerlo entero.</p>
+<div class="fila" id="expedientes"></div>
+
+<h2>5 · Pantalla de ascenso</h2>
+<p class="nota">Un foco de luz cae sobre el galón (tu foto del foco). Tiene sonido y vibración; elige abajo cuál de los tres sonidos de victoria te gusta.</p>
+<button class="lanzar" onclick="ascenso()">▶ VER ASCENSO (con sonido)</button>
+
+<h2>6 · Tarjeta del cazador</h2>
+<p class="nota">Un solo diseño; el marco cambia con el rango (prueba el selector de arriba).</p>
+<div class="fila" id="tarjeta"></div>
+
+<h2>7 · Sonidos (hechos con código)</h2>
+<p class="nota">Toca para oírlos (sube el volumen; en iPhone quita el modo silencio). Los tres con borde de color son las alternativas a la fanfarria para cuando vences a un guardián.</p>
+<div class="sonidos" id="sonidos"></div>
+
+<div id="ascenso">
+  <div class="foco"></div><div class="suelo"></div>
+  <div class="sis" id="aSis">[ SISTEMA ]</div>
+  <div class="texto" id="aTexto"></div>
+  <div class="frase" id="aFrase"></div>
+  <div class="medalla" id="aMedalla"></div>
+  <div class="nuevo" id="aNuevo"></div>
+  <div class="cuenta" id="aCuenta"></div>
+  <button class="cerrar" onclick="cerrarAscenso()">Cerrar</button>
+</div>
+
+<script>
+// ===================== RANGOS =====================
+const RANGOS = [
+  { n:"Hierro",    c:"#9aa0a8", metal:["#5d626a","#a4a9b0","#3f4248"], gema:null,      galones:1, mate:true },
+  { n:"Bronce",    c:"#d08a55", metal:["#6e4021","#e3a06a","#4f2d16"], gema:"#ff7a45", galones:2, tam:6 },
+  { n:"Plata",     c:"#cfd6e0", metal:["#7d8693","#f4f7fb","#5c6470"], gema:"#7fb2ff", galones:2, tam:9 },
+  { n:"Oro",       c:"#f2c14e", metal:["#9a6a14","#ffe599","#6e4b0c"], gema:"#ff4d5e", galones:3, tam:9 },
+  { n:"Platino",   c:"#5eead4", metal:["#8aa0a8","#ffffff","#5d727a"], gema:"#2dd4bf", galones:3, tam:17, chispas:2 },
+  { n:"Esmeralda", c:"#34d399", metal:["#8aa0a8","#ffffff","#5d727a"], gema:"#10b981", galones:3, tam:18, chispas:3 },
+  { n:"Diamante",  c:"#7aa7ff", metal:["#9fb0c8","#ffffff","#64748b"], gema:"#a5c8ff", galones:3, tam:19, chispas:5 },
+  { n:"Maestro",   c:"#b98cff", metal:["#a3741a","#fff1b8","#6e4b0c"], gema:"#b57bff", galones:3, tam:19, chispas:5, alas:true }
+];
+let actual = 3;
+let uid = 0;
+
+// ===================== GALÓN SVG =====================
+function galon(i) {
+  const r = RANGOS[i], id = "g" + (uid++);
+  const [m1, m2, m3] = r.metal;
+  const top = r.alas ? 30 : 12;
+  let s = `<defs>
+    <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${m2}"/><stop offset=".45" stop-color="${m1}"/>
+      <stop offset=".6" stop-color="${r.mate ? m1 : m2}"/><stop offset="1" stop-color="${m3}"/></linearGradient>`;
+  if (r.gema) s += `<linearGradient id="${id}g" x1="0" y1="0" x2=".6" y2="1">
+      <stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${r.gema}"/><stop offset="1" stop-color="#05050a"/></linearGradient>`;
+  s += `</defs>`;
+  // alas
+  if (r.alas) {
+    const ala = `<g fill="url(#${id}m)" stroke="${m3}" stroke-width=".6">
+      <path d="M84 62 Q118 34 160 22 Q132 46 88 72Z"/>
+      <path d="M86 72 Q122 52 158 46 Q128 64 88 82Z"/>
+      <path d="M86 82 Q118 70 150 70 Q122 82 86 92Z"/>
+      <path d="M85 92 Q110 88 138 92 Q112 100 84 101Z"/></g>`;
+    s += ala + `<g transform="translate(120 0) scale(-1 1)">${ala}</g>`;
+    s += `<path d="M60 4 L64.5 15 L76 15.5 L67 22.5 L70 34 L60 27.5 L50 34 L53 22.5 L44 15.5 L55.5 15Z" fill="url(#${id}m)" stroke="${m3}" stroke-width=".8"/>`;
+  }
+  // galones (chevrons hacia arriba)
+  for (let k = 0; k < r.galones; k++) {
+    const y = top + k * 19;
+    s += `<path d="M18 ${y+28} L60 ${y} L102 ${y+28} L102 ${y+41} L60 ${y+13} L18 ${y+41}Z" fill="url(#${id}m)" stroke="${m3}" stroke-width="1"/>`;
+    if (!r.mate) s += `<path d="M21 ${y+28.5} L60 ${y+2.5} L99 ${y+28.5}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>`;
+  }
+  // gema
+  if (r.gema) {
+    const cy = top + (r.galones - 1) * 19 + 48 + r.tam * .55, cx = 60, t = r.tam;
+    const P = (a, b) => `${(cx + a * t).toFixed(1)},${(cy + b * t).toFixed(1)}`;
+    s += `<polygon points="${P(-1,-.25)} ${P(-.55,-.8)} ${P(.55,-.8)} ${P(1,-.25)} ${P(0,1)}" fill="url(#${id}g)" stroke="${m2}" stroke-width="${t > 12 ? 1.2 : .8}"/>`;
+    if (t > 12) s += `<g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".7">
+        <polyline points="${P(-1,-.25)} ${P(1,-.25)}"/>
+        <polyline points="${P(-.55,-.8)} ${P(-.3,-.25)} ${P(0,1)} ${P(.3,-.25)} ${P(.55,-.8)}"/>
+        <polyline points="${P(-.3,-.25)} ${P(0,-.8)} ${P(.3,-.25)}"/>
+        <polyline points="${P(-1,-.25)} ${P(0,1)} ${P(1,-.25)}" stroke-opacity=".25"/></g>
+      <polygon points="${P(-.5,-.7)} ${P(-.15,-.7)} ${P(-.35,-.35)}" fill="#fff" opacity=".7"/>`;
+    // destellos
+    const sitios = [[-1.5,-.9],[1.45,-.4],[1.1,.9],[-1.2,.7],[0,-1.6]];
+    for (let k = 0; k < (r.chispas || 0); k++) {
+      const [a, b] = sitios[k], x = cx + a * t, y = cy + b * t, z = 4 + (k % 2) * 2;
+      s += `<path class="brillo" style="animation-delay:${k * .45}s" d="M${x} ${y-z} Q${x} ${y} ${x+z} ${y} Q${x} ${y} ${x} ${y+z} Q${x} ${y} ${x-z} ${y} Q${x} ${y} ${x} ${y-z}Z" fill="#fff"/>`;
+    }
+  }
+  const vb = r.alas ? "-42 0 204 150" : "0 0 120 150";
+  return `<svg class="insignia" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+}
+
+// ===================== PUZLE =====================
+function puzle(hechas, falta) {
+  const w = 66, h = 40, r = 7, n = 4;
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    const x = i * w + 2, izq = i > 0, der = i < n - 1;
+    let d = `M${x} 2 H${x + w}`;
+    d += der ? ` V${h/2 - r + 2} a${r} ${r} 0 1 1 0 ${2*r} V${h + 2}` : ` V${h + 2}`;
+    d += ` H${x}`;
+    d += izq ? ` V${h/2 + r + 2} a${r} ${r} 0 1 0 0 ${-2*r} V2Z` : ` V2Z`;
+    const llena = i < hechas, siguiente = i === hechas;
+    const div = ["IV","III","II","I"][i];
+    s += `<path d="${d}" fill="${llena ? "var(--r)" : "none"}" fill-opacity="${llena ? .85 : 0}"
+      stroke="var(--r)" stroke-width="${siguiente ? 1.6 : 1}" stroke-dasharray="${siguiente ? "4 3" : "none"}" opacity="${llena || siguiente ? 1 : .35}"
+      ${siguiente ? 'style="animation:titila2 1.6s ease-in-out infinite"' : ""}/>`;
+    s += `<text x="${x + w/2}" y="${h/2 + 6}" text-anchor="middle" font-size="12" font-weight="700" fill="${llena ? "#000" : "currentColor"}" opacity="${llena ? .8 : .7}">${div}</text>`;
+  }
+  return `<div class="puzle"><svg viewBox="0 0 ${n*w + 12} ${h + 6}">${s}</svg><p>Te falta <b>1 pieza</b> para ${RANGOS[actual].n} II · ${falta} PL</p></div>`;
+}
+
+// ===================== ICONOS =====================
+const ICONOS = {
+  "Hoy":       `<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>`,
+  "Stats":     `<path d="M12 2.5l9 6.5-3.4 10.5H6.4L3 9z"/><path d="M12 8l4 3-1.5 4.8h-5L8 11z"/>`,
+  "Pruebas":   `<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>`,
+  "Progreso":  `<path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/><path d="M15 6h5v5"/>`,
+  "Códice":    `<path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6z"/><path d="M12 6v14.5"/>`,
+  "Ajustes":   `<path d="M4 6h10M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="16" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>`,
+  "Llama":     `<path d="M12 22c4 0 7-2.8 7-6.8 0-3.5-2.4-5.6-3.6-8.2-.6 1.8-1.5 2.8-2.6 3.3.2-3.4-1.2-6.4-3.8-8.3.3 3.4-1.4 5.5-3 7.6C4.9 11.1 5 12.8 5 15.2 5 19.2 8 22 12 22z"/><path d="M12 22c-1.8 0-3-1.3-3-3 0-1.9 1.5-2.8 2.2-4.4.9 1 2.1 1.6 2.6 2.9.2.5.2 1 .2 1.5 0 1.7-1.2 3-2 3z"/>`,
+  "Entreno":   `<path d="M7 10V7a2 2 0 014 0v3M13 10V6a2 2 0 014 0v6"/><path d="M5 12a2 2 0 014 0v1M17 12c2 0 2 2 2 3 0 4-3 7-7 7s-7-3-7-7v-3"/>`,
+  "Cronómetro":`<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2h4M12 2v4M18.5 6.5l1.5-1.5"/>`,
+  "Récord":    `<path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4c0 3 1.5 4.5 3.5 4.5M17 6h3c0 3-1.5 4.5-3.5 4.5M12 14v4M8 21h8M9.5 18h5"/>`,
+  "Guardián":  `<path d="M12 2l8 3v6c0 5.2-3.4 9.3-8 11-4.6-1.7-8-5.8-8-11V5z"/><path d="M8 12.5l4-3 4 3"/>`,
+  "Castigo":   `<path d="M12 3a8 8 0 00-5 14.2V21h10v-3.8A8 8 0 0012 3z"/><circle cx="9" cy="11" r="1.6"/><circle cx="15" cy="11" r="1.6"/><path d="M10 21v-2.5M14 21v-2.5"/>`,
+  "Logro":     `<circle cx="12" cy="9" r="6"/><path d="M8.5 13.8L7 22l5-3 5 3-1.5-8.2"/><path d="M12 6.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>`,
+  "Pieza":     `<path d="M4 8h4a2 2 0 114 0h4v4a2 2 0 110 4v4H4v-4a2 2 0 100-4z"/>`
+};
+function icono(n) { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONOS[n]}</svg>`; }
+
+// ===================== MÓVILES =====================
+function nav() {
+  return `<div class="nav">${["Hoy","Stats","Pruebas","Progreso","Códice","Ajustes"].map((n, i) =>
+    `<div class="${i ? "" : "on"}">${icono(n)}${n}</div>`).join("")}</div>`;
+}
+function tareas() {
+  const t = [["20 flexiones", 1], ["40 sentadillas", 1], ["1 min de plancha", 1], ["15 zancadas por pierna", 0], ["5 min de movilidad", 0]];
+  return `<div class="tareas"><div class="tit"><span>MISIÓN DIARIA</span><span>3/5</span></div>${
+    t.map(([x, h]) => `<div class="tarea ${h ? "hecha" : ""}"><div class="caja"></div><span>${x}</span></div>`).join("")}</div>`;
+}
+function llama() { return `<div class="llama">${icono("Llama")}<span><b>Hoguera</b> · 23 días · ×1,5 PL</span></div>`; }
+function pintarMoviles() {
+  const r = RANGOS[actual];
+  const cab = (extra = "") => `<div class="cab">${galon(actual)}<div><div class="nombre">CAZADOR</div><div class="rango">${r.n} II</div><div class="pl">${actual * 100 + 63} PL</div>${extra}</div></div>`;
+  const anillo = `<div class="anillo"><svg class="aro" viewBox="0 0 84 84"><circle cx="42" cy="42" r="38" fill="none" stroke="#ffffff14" stroke-width="4"/>
+     <circle cx="42" cy="42" r="38" fill="none" stroke="var(--r)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${2*Math.PI*38*.63} 999" transform="rotate(-90 42 42)"/></svg>${galon(actual)}</div>`;
+  document.getElementById("moviles").innerHTML = `
+  <div><div class="etiqueta">A · Obsidiana<small>negro profundo, sobrio, frases potentes</small></div>
+    <div class="movil estiloA"><div class="contenido">${cab()}
+      <div class="frase">El dolor de hoy es la <b>fuerza</b> de mañana.</div>
+      ${puzle(2, 12)}${tareas()}${llama()}<div class="boton">APUNTAR ENTRENO</div></div>${nav()}</div></div>
+  <div><div class="etiqueta">B · Terminal táctico<small>líneas de HUD, esquinas cortadas, cifras técnicas</small></div>
+    <div class="movil estiloB"><div class="contenido"><div class="hud"><span>SIS://HOY</span><span>20.12 · 07:42</span></div>${cab()}
+      ${puzle(2, 12)}${tareas()}${llama()}<div class="boton">[ APUNTAR ENTRENO ]</div></div>${nav()}</div></div>
+  <div><div class="etiqueta">C · Cristal<small>suave y moderno, brillo del rango</small></div>
+    <div class="movil estiloC"><div class="contenido"><div class="cab">${anillo}<div><div class="nombre">Hola, cazador</div><div class="rango">${r.n} II</div><div class="pl">${actual * 100 + 63} PL</div></div></div>
+      ${puzle(2, 12)}${tareas()}${llama()}<div class="boton">Apuntar entreno</div></div>${nav()}</div></div>`;
+}
+
+// ===================== EXPEDIENTES =====================
+const SIMBOLO_WALKER = `<svg class="simbolo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M32 4l24 9v17c0 15-10 26-24 30C18 56 8 45 8 30V13z"/><path d="M18 30l14-9 14 9M18 39l14-9 14 9"/></svg>`;
+const SIMBOLO_GRAVES = `<svg class="simbolo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M32 3l25 14.5v29L32 61 7 46.5v-29z"/><path d="M32 16l3.6 9.5 10 .4-7.9 6.2 2.8 9.7L32 36.2l-8.5 5.6 2.8-9.7-7.9-6.2 10-.4z"/><path d="M20 48h24M23 53h18"/></svg>`;
+function pintarExpedientes() {
+  document.getElementById("expedientes").innerHTML = `
+  <div class="exp"><div class="sello verde">DESCLASIFICADO</div>
+    <div class="meta"><span>EXP. Nº 0347-W</span><span>GUARDIÁN 3/6</span></div>
+    <h3>SARGENTO WALKER</h3>${SIMBOLO_WALKER}
+    <p><span class="tipo">PELDAÑO:</span> Plata → Oro</p>
+    <p><span class="tipo">ARMADURA:</span> 10 %</p>
+    <p><span class="tipo">PERFIL:</span> Habla poco. Nunca repite una orden. Lleva veinte años en la puerta del Oro y no ha dejado pasar a nadie que no lo mereciera.</p>
+    <p><span class="tipo">ÚLTIMAS PALABRAS:</span> «Bien.»</p>
+    <div class="linea">${icono("Guardián").replace("<svg", '<svg width="16" height="16"')} VENCIDO EL 14.11.2026</div></div>
+  <div class="exp"><div class="sello">CLASIFICADO</div>
+    <div class="meta"><span>EXP. Nº 0612-G</span><span>GUARDIÁN 6/6</span></div>
+    <h3>CORONEL GRAVES</h3>${SIMBOLO_GRAVES}
+    <p><span class="tipo">PELDAÑO:</span> Diamante → Maestro</p>
+    <p><span class="tipo">ARMADURA:</span> 35 %</p>
+    <p><span class="tipo">PERFIL:</span> <span class="tachado">Treinta años en el último peldaño. Nadie</span> <span class="tachado">ha visto su marca de</span> sentadilla. <span class="tachado">Dicen que una vez fue cazador.</span></p>
+    <p><span class="tipo">ÚLTIMAS PALABRAS:</span> <span class="tachado">«Bienvenido a la cima.»</span></p>
+    <div class="linea">ACCESO: RANGO DIAMANTE</div></div>`;
+}
+
+// ===================== TARJETA =====================
+function radar(valores) {
+  const cx = 105, cy = 100, R = 72, nombres = ["Fuerza","Calistenia","Resistencia","Potencia","Movilidad"];
+  const pt = (k, f) => { const a = -Math.PI/2 + k * 2*Math.PI/5; return [cx + Math.cos(a)*R*f, cy + Math.sin(a)*R*f]; };
+  let s = "";
+  for (const f of [.25,.5,.75,1]) s += `<polygon points="${[0,1,2,3,4].map(k => pt(k,f).join(",")).join(" ")}" fill="none" stroke="#ffffff1c"/>`;
+  s += `<polygon points="${valores.map((v,k) => pt(k, v/700).join(",")).join(" ")}" fill="var(--r)" fill-opacity=".25" stroke="var(--r)" stroke-width="1.6"/>`;
+  nombres.forEach((n, k) => { const [x, y] = pt(k, 1.22); s += `<text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" fill="#cfcbe0">${n}</text>`; });
+  return `<svg class="radar" viewBox="-22 0 254 200">${s}</svg>`;
+}
+function pintarTarjeta() {
+  const r = RANGOS[actual];
+  document.getElementById("tarjeta").innerHTML = `
+  <div class="tarjeta"><i class="esq a"></i><i class="esq b"></i><i class="esq c"></i><i class="esq d"></i>
+    <div class="top">EL SISTEMA · EXPEDIENTE DE CAZADOR</div>
+    <div class="quien">${galon(actual)}<div><b>CAZADOR</b><span>31 años · Gimnasio</span><br>
+      <span style="color:var(--r);font-weight:800;font-size:15px;opacity:1">${r.n} II · ${actual*100+63} PL</span><br>
+      <span>Título: «Rompe-límites»</span></div></div>
+    ${radar([actual*100+80, actual*100+20, actual*100+60, actual*100+40, Math.max(60, actual*100-40)])}
+    <table>
+      <tr><td>Sentadilla · 120 kg × 5</td><td>${r.n} I</td></tr>
+      <tr><td>Dominadas · 14</td><td>${r.n} III</td></tr>
+      <tr><td>Cooper · 2 650 m</td><td>${r.n} II</td></tr>
+      <tr><td>Salto horizontal · 2,31 m</td><td>${r.n} III</td></tr>
+      <tr><td>Cajón · +6 cm</td><td>${RANGOS[Math.max(0, actual-1)].n} I</td></tr>
+    </table>
+    <div class="pie"><span>${icono("Llama").replace("<svg", '<svg width="15" height="15" style="vertical-align:-3px;color:#fb923c"')} Hoguera · 23 días</span>
+      <span>${icono("Guardián").replace("<svg", '<svg width="15" height="15" style="vertical-align:-3px"')} 3/6 guardianes</span></div>
+    <div class="firma">ELSISTEMA.GITHUB.IO</div></div>`;
+}
+
+// ===================== SONIDOS =====================
+let ctx;
+function ac() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); return ctx; }
+function tono(f, ini, dur, tipo = "sine", vol = .25, fFin = null, destino = null) {
+  const c = ac(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + ini;
+  o.type = tipo; o.frequency.setValueAtTime(f, t);
+  if (fFin) o.frequency.exponentialRampToValueAtTime(fFin, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(destino || c.destination); o.start(t); o.stop(t + dur + .05);
+}
+function ruido(ini, dur, vol = .3, filtro = 1200, q = 1, destino = null) {
+  const c = ac(), n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * dur, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  n.buffer = b; const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = filtro; f.Q.value = q;
+  const g = c.createGain(), t = c.currentTime + ini;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  n.connect(f).connect(g).connect(destino || c.destination); n.start(t);
+  return f;
+}
+function eco(tiempo = .18, fb = .45) {
+  const c = ac(), d = c.createDelay(), g = c.createGain(), entrada = c.createGain();
+  d.delayTime.value = tiempo; g.gain.value = fb;
+  entrada.connect(c.destination); entrada.connect(d); d.connect(g).connect(d); d.connect(c.destination);
+  return entrada;
+}
+const SONIDOS = {
+  aviso:   ["Aviso del Sistema", "bip-bip", () => { tono(1046, 0, .09, "square", .08); tono(1046, .14, .09, "square", .08); }],
+  click:   ["Marcar tarea", "clic", () => { tono(1800, 0, .03, "triangle", .2); ruido(0, .02, .15, 3000); }],
+  mision:  ["Misión completa", "acorde de 3 notas", () => { [523, 659, 784].forEach((f, i) => tono(f, i * .1, .6, "triangle", .18)); }],
+  record:  ["Récord", "ding metálico", () => { tono(1320, 0, 1.4, "sine", .2); tono(1320 * 2.76, 0, .8, "sine", .06); tono(1320 * 5.4, 0, .3, "sine", .03); }],
+  derrota: ["Derrota", "tono grave que cae", () => { tono(220, 0, 1.3, "sawtooth", .08, 70); tono(110, 0, 1.3, "sine", .25, 45); }],
+  castigo: ["Castigo / llama moribunda", "latido grave", () => { for (let k = 0; k < 3; k++) { tono(60, k * .9, .18, "sine", .5, 40); tono(55, k * .9 + .22, .25, "sine", .4, 38); } tono(330, 0, 2.4, "sine", .02); }],
+  crono:   ["Fin del cronómetro", "pitidos + vibración", () => { [0, .25, .5].forEach(t => tono(1000, t, .16, "square", .09)); tono(1300, .8, .45, "square", .09); navigator.vibrate && navigator.vibrate([200, 100, 200, 100, 400]); }],
+  prologo: ["Prólogo", "máquina de escribir", () => { let t = 0; for (let k = 0; k < 14; k++) { t += .06 + Math.random() * .1; ruido(t, .035, .35, 2500 + Math.random() * 1500, 3); } tono(1700, t + .25, .25, "sine", .08); }],
+  v1:      ["Victoria A · Impacto y cristal", "golpe grave y destellos que suben", () => {
+              tono(90, 0, 1.2, "sine", .55, 35); ruido(0, .25, .4, 300, .7);
+              const e = eco(.17, .4);
+              [1568, 2093, 2637, 3136, 4186].forEach((f, i) => tono(f, .35 + i * .07, 1.4, "sine", .06, null, e));
+              navigator.vibrate && navigator.vibrate([60, 60, 220]); }],
+  v2:      ["Victoria B · El sello", "golpe seco de sello y zumbido profundo", () => {
+              ruido(0, .12, .6, 180, .6); tono(70, 0, .3, "sine", .6, 40); ruido(.02, .08, .25, 2200, 2);
+              tono(110, .3, 2.6, "sine", .14); tono(165, .3, 2.6, "sine", .07); tono(220, .32, 2.4, "triangle", .03);
+              navigator.vibrate && navigator.vibrate([120]); }],
+  v3:      ["Victoria C · Despertar", "aire que sube y campana grave", () => {
+              const c = ac(), f = ruido(0, 1.1, .25, 300, 4); f.frequency.exponentialRampToValueAtTime(4000, c.currentTime + 1.05);
+              const e = eco(.22, .35);
+              tono(196, 1.05, 3, "sine", .3, null, e); tono(196 * 2.01, 1.05, 2, "sine", .08, null, e); tono(196 * 3.02, 1.05, 1.2, "sine", .04, null, e);
+              navigator.vibrate && navigator.vibrate([40, 40, 40, 40, 300]); }]
+};
+let victoria = "v1";
+function pintarSonidos() {
+  document.getElementById("sonidos").innerHTML = Object.entries(SONIDOS).map(([k, [n, d]]) =>
+    `<button class="${k[0] === "v" ? "nuevo" : ""}" onclick="SONIDOS.${k}[2](); ${k[0] === "v" ? `victoria='${k}'` : ""}">▶ ${n}<small>${d}</small></button>`).join("");
+}
+
+// ===================== ASCENSO =====================
+let tiempos = [];
+function escribir(el, txt, vel, cb) {
+  let i = 0; el.textContent = "";
+  const paso = () => { el.textContent = txt.slice(0, ++i); if (i % 2) ruido(0, .025, .18, 2800, 3); if (i < txt.length) tiempos.push(setTimeout(paso, vel)); else cb && cb(); };
+  paso();
+}
+function ascenso() {
+  ac(); cerrarAscenso(); const a = document.getElementById("ascenso"); a.classList.add("ver");
+  const de = 2, a_ = 3, viejoColor = RANGOS[de].c;
+  document.documentElement.style.setProperty("--r", viejoColor);
+  const sis = document.getElementById("aSis"), med = document.getElementById("aMedalla");
+  med.innerHTML = galon(de); med.style.opacity = .6;
+  tiempos.push(setTimeout(() => { sis.classList.add("flash"); SONIDOS.aviso[2](); }, 300));
+  tiempos.push(setTimeout(() => escribir(document.getElementById("aTexto"), "⚔ HAS VENCIDO AL SARGENTO WALKER", 45, () =>
+    escribir(document.getElementById("aFrase"), "«Bien.»", 90, () => {
+      document.documentElement.style.setProperty("--r", RANGOS[a_].c);
+      a.classList.add("luz"); SONIDOS[victoria][2]();
+      med.innerHTML = galon(a_); med.style.opacity = 1; med.classList.remove("sube"); void med.offsetWidth; med.classList.add("sube");
+      chispas(a);
+      tiempos.push(setTimeout(() => { document.getElementById("aNuevo").textContent = "ORO IV"; contar(); }, 900));
+    })), 1600));
+}
+function chispas(a) {
+  for (let k = 0; k < 40; k++) {
+    const s = document.createElement("i"); s.className = "chispa";
+    s.style.left = (45 + Math.random() * 10) + "%"; s.style.top = "52%";
+    s.style.setProperty("--dx", (Math.random() * 300 - 150) + "px"); s.style.setProperty("--dy", (-80 - Math.random() * 260) + "px");
+    s.style.animationDelay = Math.random() * .6 + "s"; a.appendChild(s);
+  }
+}
+function contar() {
+  const el = document.getElementById("aCuenta"); let n = 0;
+  const p = () => { el.textContent = "+" + n + " PL"; if (n++ < 30) tiempos.push(setTimeout(p, 35)); };
+  p();
+}
+function cerrarAscenso() {
+  tiempos.forEach(clearTimeout); tiempos = [];
+  const a = document.getElementById("ascenso"); a.className = "";
+  a.querySelectorAll(".chispa").forEach(x => x.remove());
+  ["aTexto","aFrase","aNuevo","aCuenta"].forEach(i => document.getElementById(i).textContent = "");
+  document.getElementById("aSis").classList.remove("flash");
+  ponerRango(actual);
+}
+
+// ===================== SELECTOR =====================
+function ponerRango(i) {
+  actual = i; const r = RANGOS[i];
+  document.documentElement.style.setProperty("--r", r.c);
+  document.querySelectorAll("#selector button").forEach((b, k) => b.classList.toggle("activo", k === i));
+  pintarMoviles(); pintarTarjeta();
+}
+document.getElementById("selector").innerHTML = RANGOS.map((r, i) => `<button onclick="ponerRango(${i})">${r.n}</button>`).join("");
+document.getElementById("galones").innerHTML = RANGOS.map((r, i) =>
+  `<figure class="${r.alas ? "maestro" : ""}">${galon(i)}<figcaption style="color:${r.c}">${r.n}</figcaption></figure>`).join("");
+document.getElementById("iconos").innerHTML = Object.keys(ICONOS).map(n => `<div>${icono(n)}${n}</div>`).join("");
+pintarExpedientes(); pintarSonidos(); ponerRango(3);
+</script>
+<style>@keyframes titila2 { 0%,100% { opacity:.45 } 50% { opacity:1 } }</style>
+</body>
+</html>
