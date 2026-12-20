@@ -1,8 +1,8 @@
 // =====================================================
 // 1. DATOS DEL JUEGO
 // =====================================================
-const VERSION = "10.3";
-const NOMBRE_APP = "ÉLITE";
+const VERSION = "10.4";
+const NOMBRE_APP = "Elite Fitness";
 // Cómo te llama el Mando según tu rango global (antes de las pruebas: Iniciado)
 const TRATAMIENTOS = ["Recluta", "Aspirante", "Luchador", "Guerrero", "Veterano", "Campeón", "Titán", "Leyenda"];
 

@@ -160,7 +160,7 @@ function tarjetaSVG(fuentes) {
   // Fondo negro y escudo del rango
   s += '<rect width="' + ancho + '" height="' + alto + '" fill="#050506"/>';
   s += '<ellipse cx="' + cx + '" cy="128" rx="120" ry="100" fill="url(#tjSuelo)" opacity=".5"/>';
-  s += '<text x="' + cx + '" y="30" text-anchor="middle" ' + plantilla + ' font-size="13" letter-spacing="5" fill="#8f9467">' + NOMBRE_APP + '</text>';
+  s += '<text x="' + cx + '" y="30" text-anchor="middle" ' + plantilla + ' font-size="13" letter-spacing="5" fill="#8f9467">' + NOMBRE_APP.toUpperCase() + '</text>';
   s += escudoRango(indice, c);
   s += '<text x="' + cx + '" y="236" text-anchor="middle" ' + plantilla + ' font-size="40" letter-spacing="2" fill="' + c + '">' + esc(nombreRango(puntos).toUpperCase()) + "</text>";
 
@@ -318,7 +318,7 @@ document.getElementById("botonCompartirTarjeta").addEventListener("click", async
     const blob = await new Promise(r => lienzo.toBlob(r, "image/png"));
     const archivo = new File([blob], "placa-elite.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-      await navigator.share({ files: [archivo], title: NOMBRE_APP, text: "Mi placa de ÉLITE · elsistema.github.io" });
+      await navigator.share({ files: [archivo], title: NOMBRE_APP, text: "Mi placa de Elite Fitness · elsistema.github.io" });
     } else {
       const enlace = document.createElement("a");
       enlace.href = URL.createObjectURL(blob);

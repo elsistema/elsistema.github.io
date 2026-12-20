@@ -974,7 +974,7 @@ document.getElementById("archivoCopia").addEventListener("change", function (eve
         location.reload();
       }
     } catch (error) {
-      alert("Ese archivo no es una copia válida de ÉLITE.");
+      alert("Ese archivo no es una copia válida de Elite Fitness.");
     }
   };
   lector.readAsText(archivo);
