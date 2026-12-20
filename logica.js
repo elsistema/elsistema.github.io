@@ -449,19 +449,55 @@ function registroDeHoy() {
 
 // ¿Está la misión de un día cumplida? (todas las casillas, o el entreno si no estás en castigo)
 function misionCumplida(registro) {
-  if (registro === undefined) return false;
-  const casillas = registro.tareas.length > 0 && registro.tareas.every(hecha => hecha);
-  return casillas || (registro.entreno && !datos.castigo);
+  return nivelMision(registro) === "completa";
+}
+
+// Cuánto de la misión has hecho:
+// "completa" (5 de 5, o el entreno fuera de castigo) · "suficiente" (3 o 4) · "parcial" (1 o 2) · "nada"
+function nivelMision(registro) {
+  if (registro === undefined) return "nada";
+  const hechas = registro.tareas.filter(hecha => hecha).length;
+  if (registro.tareas.length > 0 && hechas === registro.tareas.length) return "completa";
+  if (registro.entreno && !datos.castigo) return "completa";
+  if (hechas >= TAREAS_SUFICIENTES) return "suficiente";
+  if (hechas >= 1) return "parcial";
+  return "nada";
+}
+
+// ¿Este nivel de misión suma un día de racha?
+function sumaRacha(nivel) {
+  return nivel === "completa" || (nivel === "suficiente" && !datos.castigo);
 }
 
 // PL que se sumarán a medianoche por lo marcado hoy
 function plPendientes() {
   const registro = registroDeHoy();
+  const nivel = nivelMision(registro);
   let total = 0;
-  const casillas = registro.tareas.every(hecha => hecha);
-  if (casillas && !registro.pagadoMision) total += plConRacha(PL_MISION);
+  const casillas = registro.tareas.length > 0 && registro.tareas.every(hecha => hecha);
+  if (!registro.pagadoMision) {
+    if (casillas) total += plConRacha(PL_MISION);
+    else if (nivel === "suficiente") total += PL_SUFICIENTE;
+    else if (nivel === "parcial") total += PL_PARCIAL;
+  }
   if (registro.entreno && !registro.pagadoEntreno) total += plConRacha(PL_ENTRENO);
   return total;
+}
+
+// Misión a medias: 3 o 4 tareas suman racha (fuera de castigo); 1 o 2 te salvan del castigo
+function puntuarParcial(dia, nivel) {
+  if (nivel === "suficiente") {
+    sumarPL(PL_SUFICIENTE, dia);
+    if (!datos.castigo) {
+      datos.racha++;
+      avisos.push("🔸 " + fechaBonita(dia) + ": misión casi completa, +" + PL_SUFICIENTE + " PL y +1 día de racha.");
+    } else {
+      avisos.push("🔸 " + fechaBonita(dia) + ": misión doble a medias, +" + PL_SUFICIENTE + " PL. Sin castigo extra, pero sigues en Zona de Castigo.");
+    }
+  } else {
+    sumarPL(PL_PARCIAL, dia);
+    avisos.push("🟠 " + fechaBonita(dia) + ": misión parcial, +" + PL_PARCIAL + " PL. Sin castigo, tu llama aguanta, pero no suma.");
+  }
 }
 
 // Cuando la misión se completa (con las casillas o entrenando)
@@ -499,7 +535,9 @@ function revisarDias() {
       }
 
       const registro = datos.dias[dia];
-      const cumplido = misionCumplida(registro);
+      const nivel = nivelMision(registro);
+      const cumplido = nivel === "completa";
+      const suma = sumaRacha(nivel); // antes de que cambie la Zona de Castigo
 
       if (registro !== undefined) {
         // El entreno se paga a medianoche
@@ -519,12 +557,17 @@ function revisarDias() {
             sumarPL(ganados, dia);
             avisos.push("✔ " + fechaBonita(dia) + ": misión completada, +" + ganados + " PL.");
           }
+        } else if (!cumplido && nivel !== "nada" && !registro.pagadoMision) {
+          puntuarParcial(dia, nivel);
+          registro.pagadoMision = true;
         }
       }
 
       // El día del registro no se castiga
-      if (cumplido) {
+      if (suma) {
         resultadoDia(dia, "cumplido");
+      } else if (nivel !== "nada") {
+        resultadoDia(dia, "parcial");
       } else if (esDescanso(dia) || dia === datos.inicio) {
         resultadoDia(dia, "descanso");
       } else if (fallos >= MAX_FALLOS_AUSENCIA) {

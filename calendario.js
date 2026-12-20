@@ -1,7 +1,7 @@
 // =====================================================
 // CALENDARIO DE LA RACHA (pestaña Progreso)
 // =====================================================
-const ICONOS_DIA = { cumplido: "🔥", fallado: "💀", descanso: "😴", pausa: "⏸", ausente: "⚫" };
+const ICONOS_DIA = { cumplido: "🔥", parcial: "🟠", fallado: "💀", descanso: "😴", pausa: "⏸", ausente: "⚫" };
 const NOMBRES_MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio",
   "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 let mesCalendario = null; // "2026-12"
@@ -9,7 +9,11 @@ let mesCalendario = null; // "2026-12"
 // Cómo acabó un día (o null si no hay datos)
 function estadoDia(fecha) {
   const registro = datos.dias[fecha];
-  if (fecha === hoy()) return misionCumplida(registro) ? "hoyCumplido" : "hoy";
+  if (fecha === hoy()) {
+    const nivel = nivelMision(registro);
+    if (sumaRacha(nivel)) return "hoyCumplido";
+    return nivel === "nada" ? "hoy" : "hoyParcial";
+  }
   if (registro === undefined) return null;
   if (registro.resultado) return registro.resultado;
   return registro.completada ? "cumplido" : null; // días de antes de la versión 9.8
@@ -29,7 +33,7 @@ function mostrarCalendario() {
   for (let i = 0; i < (primero + 6) % 7; i++) html += "<div></div>";
 
   const diasMes = new Date(anio, mes, 0).getDate();
-  const cuenta = { cumplido: 0, fallado: 0 };
+  const cuenta = { cumplido: 0, parcial: 0, fallado: 0 };
   for (let d = 1; d <= diasMes; d++) {
     const fecha = mesCalendario + "-" + String(d).padStart(2, "0");
     const estado = estadoDia(fecha);
@@ -37,6 +41,7 @@ function mostrarCalendario() {
     let clase = "cal-dia";
     if (estado === "hoy") { icono = "⏳"; clase += " cal-hoy"; }
     else if (estado === "hoyCumplido") { icono = "🔥"; clase += " cal-hoy cal-pendiente"; }
+    else if (estado === "hoyParcial") { icono = "🟠"; clase += " cal-hoy cal-pendiente"; }
     else if (estado !== null) icono = ICONOS_DIA[estado];
     if (fecha > hoy()) clase += " cal-futuro";
     if (cuenta[estado] !== undefined) cuenta[estado]++;
@@ -44,7 +49,7 @@ function mostrarCalendario() {
   }
   document.getElementById("calendario").innerHTML = html;
   document.getElementById("calendarioResumen").textContent =
-    "Este mes: " + cuenta.cumplido + " 🔥 cumplidos · " + cuenta.fallado + " 💀 fallados";
+    "Este mes: " + cuenta.cumplido + " 🔥 · " + cuenta.parcial + " 🟠 · " + cuenta.fallado + " 💀";
 }
 
 function cambiarMes(salto) {

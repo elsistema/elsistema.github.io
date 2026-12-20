@@ -1,7 +1,7 @@
 // =====================================================
 // 1. DATOS DEL JUEGO
 // =====================================================
-const VERSION = "9.8.1";
+const VERSION = "9.8.2";
 
 // Enlace al formulario de sugerencias (Google Forms). Vacío = no se enseña el botón.
 const URL_SUGERENCIAS = "";
@@ -256,6 +256,9 @@ const JEFES = [
 const PL_MISION = 5;
 const PL_ENTRENO = 20;
 const PL_RECORD = 10;
+const PL_SUFICIENTE = 2;      // misión con 3 o 4 tareas (sin multiplicador)
+const PL_PARCIAL = 1;         // misión con 1 o 2 tareas (sin multiplicador)
+const TAREAS_SUFICIENTES = 3; // tareas mínimas para sumar racha
 const PL_VICTORIA = 30;
 const PL_REEVALUACION = 30;
 const PL_PENALIZACION = 10;

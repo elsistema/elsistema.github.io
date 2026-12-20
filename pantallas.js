@@ -666,9 +666,21 @@ function mostrarMision() {
       botonTecnica(tareas[i].tec) + "</div>";
   }
 
-  if (misionCumplida(registro)) {
+  // Cómo va la misión de hoy
+  const nivel = nivelMision(registro);
+  const hechas = registro.tareas.filter(hecha => hecha).length;
+  if (nivel === "completa") {
     html += '<p class="hecho">✔ Misión de hoy cumplida</p>';
+  } else if (nivel === "suficiente") {
+    html += '<p class="hecho parcial">🔸 ' + hechas + " de " + tareas.length + (datos.castigo
+      ? ": te libras del castigo extra, pero para salir de la Zona de Castigo tienes que hacerlas todas.</p>"
+      : ": cuenta para la racha (+" + PL_SUFICIENTE + " PL). Completa todas para ganar los PL enteros.</p>");
+  } else if (nivel === "parcial") {
+    html += '<p class="hecho parcial">🟠 ' + hechas + " de " + tareas.length +
+      ": te libras del castigo y tu llama aguanta (+" + PL_PARCIAL + " PL), pero no suma racha. Con 3 ya suma.</p>";
   }
+  html += '<p class="texto-suave regla-mision">📜 5 de 5: PL completos × llama y +1 día de racha · 3-4: +' + PL_SUFICIENTE +
+    " PL y +1 día · 1-2: sin castigo, pero no suma · 0: misión fallada.</p>";
   const pendientes = plPendientes();
   if (pendientes > 0) {
     html += '<p class="texto-suave">⏳ +' + pendientes + " PL pendientes: se suman a las 00:00. Hasta entonces puedes desmarcar lo que quieras.</p>";

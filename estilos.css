@@ -826,3 +826,12 @@ textarea {
   flex: 0 0 56px;
   margin-bottom: 0;
 }
+
+.hecho.parcial {
+  color: #fb923c;
+}
+
+.regla-mision {
+  margin-top: 8px;
+  font-size: 12px;
+}
