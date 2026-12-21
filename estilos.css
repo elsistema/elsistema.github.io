@@ -1541,3 +1541,18 @@ button.cabecera:hover { background: none; }
 .tarjeta-nivel .puntos-nivel { margin: 10px 0; }
 .tarjeta-nivel button { margin-top: 10px; }
 .semana-pasada { margin: 4px 0 8px; font-size: 14px; }
+
+/* ----- 10.21: tareas hechas en su propio plegable ----- */
+.tareas-hechas { margin: 6px 0 4px; border-top: 1px solid var(--borde); }
+.tareas-hechas > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 10px 0 6px;
+  color: var(--acento);
+  font-weight: 600;
+  font-size: 14px;
+}
+.tareas-hechas > summary::-webkit-details-marker { display: none; }
+.tareas-hechas > summary::after { content: " ▾"; color: var(--suave); }
+.tareas-hechas[open] > summary::after { content: " ▴"; }
+.tareas-hechas .tarea label { opacity: 0.6; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--texto) 40%, transparent); }

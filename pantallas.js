@@ -833,11 +833,15 @@ function mostrarMision() {
     html += '<p class="aviso-mision">🌙 SEMANA DE DESCARGA · día ' + diaDescarga() + " de " + DESCARGA_DIAS + ": 40 % menos de volumen.</p>";
   }
 
+  // Pendientes a la vista; las hechas pasan a su propio apartado plegable
   const cuentan = tareasQueCuentan(registro, hoy());
-  for (const i of cuentan) {
-    const marcada = registro.tareas[i] ? "checked" : "";
-    html += '<div class="tarea"><label><input type="checkbox" data-tarea="' + i + '" ' + marcada + "> " + tareas[i].texto + "</label>" +
-      botonTecnica(tareas[i].tec) + "</div>";
+  const htmlTarea = i => '<div class="tarea"><label><input type="checkbox" data-tarea="' + i + '"' + (registro.tareas[i] ? " checked" : "") + "> " +
+    tareas[i].texto + "</label>" + botonTecnica(tareas[i].tec) + "</div>";
+  const marcadas = cuentan.filter(i => registro.tareas[i]);
+  for (const i of cuentan) if (!registro.tareas[i]) html += htmlTarea(i);
+  if (marcadas.length > 0) {
+    html += '<details class="tareas-hechas"' + (hechasAbiertas ? " open" : "") + "><summary>✔ Hechas (" + marcadas.length + ")</summary>" +
+      marcadas.map(htmlTarea).join("") + "</details>";
   }
 
   // Cómo va la misión de hoy
@@ -854,10 +858,10 @@ function mostrarMision() {
   } else if (nivel === "suficiente") {
     html += '<p class="hecho parcial">🔸 ' + hechas + " de " + total + (datos.castigo
       ? ": te libras del castigo extra, pero para salir de la Zona de Castigo tienes que hacerlas todas.</p>"
-      : ": cuenta para la racha (+" + PL_SUFICIENTE + " PL). Completa todas para ganar los PL enteros.</p>");
+      : ": +" + PL_SUFICIENTE + " PL y +1 día 🔥. Todas: PL enteros.</p>");
   } else if (nivel === "parcial") {
     html += '<p class="hecho parcial">🟠 ' + hechas + " de " + total +
-      ": te libras del castigo y tu llama aguanta, pero no suma PL ni racha. Con " + (ligera ? 2 : 3) + " ya suma.</p>";
+      ": sin castigo, pero aún no suma. Con " + (ligera ? 2 : 3) + ", +1 día 🔥.</p>";
   }
   if (descansoHoy && nivel !== "completa") html += '<p class="texto-suave">Haz una tarea (o entrena) y hoy cuenta 🔥 +1 día.</p>';
   if (descansoHoy) {
@@ -880,7 +884,8 @@ function mostrarMision() {
   }
   caja.innerHTML = html;
   actualizarReloj();
-  plegarMision(nivel === "completa" && (todas || descansoHoy || !ligera), nivel === "completa", descansoHoy, hechas, total);
+  // La misión entera solo se pliega cuando ya no queda ninguna tarea
+  plegarMision(cuentan.every(i => registro.tareas[i]), nivel === "completa", descansoHoy, hechas, total);
 
   if (registro.entreno) {
     botonEntreno.textContent = "✔ ENTRENO MARCADO (pulsa para quitarlo)";
@@ -894,6 +899,7 @@ function mostrarMision() {
 // La misión está abierta mientras queda algo por hacer y se pliega sola al cumplirla.
 // Si la abres o la cierras tú, se respeta hasta que cambie su estado.
 let misionCumplidaAntes = null;
+let hechasAbiertas = false; // el apartado «✔ Hechas» de la misión
 function plegarMision(plegar, cumplida, descanso, hechas, total) {
   const plegable = document.getElementById("plegableMision");
   if (misionCumplidaAntes !== plegar) {
@@ -1065,6 +1071,10 @@ document.getElementById("estadoMision").addEventListener("change", function (eve
   else if (casilla.checked) sonar("click");
   mostrarEstado();
 });
+
+document.getElementById("estadoMision").addEventListener("toggle", function (evento) {
+  if (evento.target.classList && evento.target.classList.contains("tareas-hechas")) hechasAbiertas = evento.target.open;
+}, true);
 
 // Mover el descanso de hoy a otro día de esta semana
 document.getElementById("estadoMision").addEventListener("click", function (evento) {
