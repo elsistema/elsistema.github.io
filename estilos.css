@@ -1556,3 +1556,38 @@ button.cabecera:hover { background: none; }
 .tareas-hechas > summary::after { content: " ▾"; color: var(--suave); }
 .tareas-hechas[open] > summary::after { content: " ▴"; }
 .tareas-hechas .tarea label { opacity: 0.6; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--texto) 40%, transparent); }
+
+/* ----- 10.22: cabecera con la frase arriba, misión más limpia ----- */
+.frase-arriba { text-align: center; font-size: 20px; margin: 2px 4px 14px; }
+button.tarjeta-cabecera {
+  background: var(--vidrio);
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  padding: 12px 16px 12px 12px;
+  margin: 0 0 12px;
+}
+button.tarjeta-cabecera:hover { background: var(--vidrio); }
+.tarjeta-cabecera .anillo { width: 80px; height: 80px; }
+.tarjeta-cabecera .anillo .galon { inset: 12px 14px; }
+.tarjeta-cabecera .cab-rango { font-size: 28px; }
+.tarjeta-cabecera .cab-nombre { margin-top: 2px; }
+.tarjeta-cabecera .cab-pl { margin-top: 4px; }
+.cab-flecha {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid var(--suave);
+  border-bottom: 2px solid var(--suave);
+  transform: rotate(45deg);
+  margin: -6px 4px 0 0;
+}
+.cab-flecha.abierta { transform: rotate(225deg); margin-top: 6px; }
+.nota-descanso { font-size: 13.5px; color: #7dd3fc; margin: 10px 0 4px; line-height: 1.4; }
+details.mover-descanso { margin-top: 8px; }
+details.mover-descanso > summary { cursor: pointer; font-size: 13px; color: var(--suave); text-decoration: underline; text-underline-offset: 3px; list-style: none; padding: 4px 0; }
+details.mover-descanso > summary::-webkit-details-marker { display: none; }
+details.mover-descanso .fila-mover { margin-top: 8px; }
+.opciones-descanso { display: grid; gap: 8px; margin: 12px 0; }
+.opciones-descanso button { margin: 0; }
+.tarjeta-cabecera .cab-nombre { letter-spacing: 0.16em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plegable-mision > summary .prueba { white-space: nowrap; }

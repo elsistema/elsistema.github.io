@@ -810,10 +810,6 @@ function mostrarMision() {
   const tareas = misionDeHoy();
   let html = "";
 
-  // Fecha de hoy y cuenta atrás hasta medianoche
-  const fecha = fechaBonita(hoy());
-  html += '<p class="texto-suave">📅 ' + fecha.charAt(0).toUpperCase() + fecha.slice(1) +
-    '<br>⏳ Nueva misión en <span id="cuentaAtras"></span></p>';
 
   const descansoHoy = esDescanso(hoy());
   if (datos.castigo) {
@@ -823,7 +819,7 @@ function mostrarMision() {
   }
   caja.classList.toggle("mision-descanso", descansoHoy);
   if (descansoHoy) {
-    html += '<p class="aviso-descanso">😴 Descanso · opcional</p>';
+
   }
   const ligera = !descansoHoy && esLigera(registro, hoy());
   if (ligera) {
@@ -863,21 +859,19 @@ function mostrarMision() {
     html += '<p class="hecho parcial">🟠 ' + hechas + " de " + total +
       ": sin castigo, pero aún no suma. Con " + (ligera ? 2 : 3) + ", +1 día 🔥.</p>";
   }
-  if (descansoHoy && nivel !== "completa") html += '<p class="texto-suave">Haz una tarea (o entrena) y hoy cuenta 🔥 +1 día.</p>';
+  if (descansoHoy && nivel !== "completa") html += '<p class="nota-descanso">😴 Hoy descansas: las tareas son opcionales. Haz una (o entrena) y suma 🔥 +1 día.</p>';
   if (descansoHoy) {
     // Mover el descanso: solo hoy, y a un día que quede de esta semana
     const destinos = diasParaMoverDescanso();
     if (destinos.length > 0) {
-      html += '<div class="mover-descanso"><p class="texto-suave">¿Hoy te viene mejor entrenar? Mueve el descanso a otro día de esta semana:</p>' +
+      html += '<details class="mover-descanso"><summary>¿Mover el descanso a otro día?</summary>' +
         '<div class="fila-mover"><select id="destinoDescanso">' +
         destinos.map(d => '<option value="' + d + '">' + fechaBonita(d) + "</option>").join("") +
-        '</select><button type="button" id="botonMoverDescanso" class="secundario">MOVER</button></div></div>';
+        '</select><button type="button" id="botonMoverDescanso" class="secundario">MOVER</button></div></details>';
     } else {
-      html += '<p class="texto-suave">🔒 Esta semana ya no quedan días para mover el descanso.</p>';
+      html += "";
     }
-  } else html += ligera
-    ? ""
-    : '<p class="texto-suave regla-mision">📜 5/5: todos los PL · 3-4: +' + PL_SUFICIENTE + " PL · 1-2: sin castigo · 0: fallada</p>";
+  }
   const pendientes = plPendientes();
   if (pendientes > 0) {
     html += '<p class="texto-suave">⏳ +' + pendientes + " PL a las 00:00.</p>";
@@ -1091,10 +1085,42 @@ document.getElementById("estadoMision").addEventListener("click", function (even
 document.getElementById("botonEntreno").addEventListener("click", function () {
   const registro = registroDeHoy();
   if (registro.pagadoEntreno) return; // ya se pagó con la versión antigua
+  // ¿Entrenas en tu día de descanso? Te ofrecemos pasarlo a otro día para no perderlo
+  if (!registro.entreno && esDescanso(hoy()) && diasParaMoverDescanso().length > 0) {
+    preguntarDescanso();
+    return;
+  }
   registro.entreno = !registro.entreno;
   guardar();
   mostrarEstado();
 });
+
+const NOMBRES_DIAS_LARGOS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+function preguntarDescanso() {
+  document.getElementById("opcionesDescanso").innerHTML = diasParaMoverDescanso().map(function (d) {
+    const fecha = leerFecha(d);
+    const texto = NOMBRES_DIAS_LARGOS[fecha.getDay()] + " " + fecha.getDate();
+    return '<button type="button" data-descanso-a="' + d + '">' + texto + "</button>";
+  }).join("");
+  document.getElementById("ventanaDescanso").classList.remove("oculto");
+}
+
+function marcarEntrenoHoy() {
+  registroDeHoy().entreno = true;
+  guardar();
+  document.getElementById("ventanaDescanso").classList.add("oculto");
+  mostrarEstado();
+}
+
+document.getElementById("opcionesDescanso").addEventListener("click", function (evento) {
+  const boton = evento.target.closest("[data-descanso-a]");
+  if (boton === null) return;
+  if (moverDescanso(boton.dataset.descansoA)) avisos.push("😴 Tu descanso pasa al " + fechaBonita(boton.dataset.descansoA) + ".");
+  marcarEntrenoHoy();
+});
+
+document.getElementById("botonDescansoHoy").addEventListener("click", marcarEntrenoHoy);
 
 // =====================================================
 // TÉCNICA: ventana con la explicación (botón ⓘ)
@@ -1427,15 +1453,17 @@ function mostrarCabecera() {
   // Cabecera: escudo, nombre, rango y PL. Al tocarla se abre tu ficha.
   const dentro = puntos >= 700 ? 1 : (puntos % 100) / 100;
   const radio = 38, vuelta = 2 * Math.PI * radio;
+  const frase = FRASES[diasEntre("2026-01-01", hoy()) % FRASES.length];
   document.getElementById("cabeceraHoy").innerHTML =
-    '<button type="button" class="cabecera" id="botonFicha" aria-expanded="' + fichaAbierta + '"><div class="anillo">' +
+    '<p class="frase-dia frase-arriba">' + frase.replace(/\*(.+?)\*/, "<b>$1</b>") + "</p>" +
+    '<button type="button" class="cabecera tarjeta-cabecera" id="botonFicha" aria-expanded="' + fichaAbierta + '" aria-label="Ver mi ficha"><div class="anillo">' +
     '<svg class="aro" viewBox="0 0 84 84"><circle cx="42" cy="42" r="' + radio + '" class="aro-fondo"/>' +
     (dentro > 0 ? '<circle cx="42" cy="42" r="' + radio + '" class="aro-avance" stroke-dasharray="' + (vuelta * dentro).toFixed(1) + ' 999" transform="rotate(-90 42 42)"/>' : "") + "</svg>" +
     galon(despertado ? indice : 0, despertado ? "" : "apagado") + "</div><div class=\"cab-textos\">" +
-    '<p class="cab-nombre">' + tratamiento() + " " + esc(datos.perfil.nombre) + "</p>" +
     '<p class="cab-rango">' + (despertado ? nombreRango(puntos) : "Iniciado") + "</p>" +
+    '<p class="cab-nombre">' + tratamiento() + " " + esc(datos.perfil.nombre) + "</p>" +
     '<p class="cab-pl">' + datos.pl + " PL · 🔥 " + (datos.moribunda ? datos.rachaGuardada : datos.racha) + "</p>" +
-    '<p class="cab-ver">' + (fichaAbierta ? "Ocultar mi ficha ▴" : "Ver mi ficha ▾") + "</p></div></button>";
+    '</div><span class="cab-flecha' + (fichaAbierta ? " abierta" : "") + '"></span></button>';
 
   // La ficha (oculta hasta que tocas el escudo)
   document.getElementById("fichaHoy").classList.toggle("oculto", !fichaAbierta);
@@ -1468,8 +1496,6 @@ function mostrarCabecera() {
   // Si ya puedes desafiar al guardián, el aviso se ve fuera de la ficha
   document.getElementById("combateListo").innerHTML = despertado && puedeDesafiar().si ? htmlProximoCombate() : "";
 
-  const frase = FRASES[diasEntre("2026-01-01", hoy()) % FRASES.length];
-  document.getElementById("fraseDia").innerHTML = frase.replace(/\*(.+?)\*/, "<b>$1</b>");
 
   const titulo = document.getElementById("tituloMision");
   titulo.lastChild.textContent = "Misión diaria";

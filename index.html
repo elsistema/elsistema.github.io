@@ -120,7 +120,6 @@
       <div id="entrenoHoy"></div>
       <button type="button" id="botonApuntarEntreno" class="secundario">APUNTAR ENTRENO</button>
       <div id="estadoRacha"></div>
-      <p id="fraseDia" class="frase-dia"></p>
     </section>
 
     <!-- PANTALLA: APUNTAR ENTRENO -->
@@ -397,6 +396,17 @@
     </section>
   </main>
   <div id="fichaAmigo" class="oculto"></div>
+
+  <!-- VENTANA: has entrenado en tu día de descanso -->
+  <div id="ventanaDescanso" class="fondo-ventana oculto">
+    <div class="ventana-tecnica">
+      <p class="modo">😴 HOY ERA TU DESCANSO</p>
+      <h2>¿Lo pasas a otro día?</h2>
+      <p class="texto-suave">Así no lo pierdes. Elige qué día de esta semana quieres descansar:</p>
+      <div id="opcionesDescanso" class="opciones-descanso"></div>
+      <button type="button" id="botonDescansoHoy" class="secundario">NO, DÉJALO HOY</button>
+    </div>
+  </div>
 
   <!-- VENTANA DE TÉCNICA (botón ⓘ) -->
   <div id="ventanaTecnica" class="fondo-ventana oculto">
