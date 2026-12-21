@@ -800,7 +800,7 @@ function mostrarMision() {
   if (datos.pausa) {
     caja.innerHTML = '<p class="texto-suave">⏸ Modo pausa activo. No hay misiones ni penalizaciones.</p>';
     botonEntreno.classList.add("oculto");
-    plegarMision(false, false, 0, 0);
+    plegarMision(false, false, false, 0, 0);
     document.getElementById("resumenMision").textContent = "⏸ en pausa";
     return;
   }
@@ -823,13 +823,11 @@ function mostrarMision() {
   }
   caja.classList.toggle("mision-descanso", descansoHoy);
   if (descansoHoy) {
-    html += '<p class="aviso-descanso">😴 DÍA DE DESCANSO · Recuperación opcional</p>' +
-      '<p class="texto-suave">Si haces algo (una de estas tareas, un entreno o un deporte), el día cuenta 🔥: +1 día de racha y +' +
-      PL_DESCANSO + " PL (si entrenas, además los PL del entreno). Si no, descansa tranquilo: no hay castigo.</p>";
+    html += '<p class="aviso-descanso">😴 Descanso · opcional</p>';
   }
   const ligera = !descansoHoy && esLigera(registro, hoy());
   if (ligera) {
-    html += '<p class="aviso-mision">💪 MISIÓN LIGERA: hoy ya has entrenado. Solo core, movilidad y tu punto débil.</p>';
+    html += '<p class="aviso-mision">💪 Has entrenado: el día ya cuenta 🔥. Estas 3 tareas son un extra (+' + plConRacha(PL_MISION) + " PL si las haces todas).</p>";
   }
   if (descargaActiva() && !datos.castigo) {
     html += '<p class="aviso-mision">🌙 SEMANA DE DESCARGA · día ' + diaDescarga() + " de " + DESCARGA_DIAS + ": 40 % menos de volumen.</p>";
@@ -846,8 +844,11 @@ function mostrarMision() {
   const nivel = nivelMision(registro);
   const hechas = cuentan.filter(i => registro.tareas[i]).length;
   const total = cuentan.length;
+  const todas = casillasCompletas(registro, hoy());
   if (nivel === "completa" && descansoHoy) {
     html += '<p class="hecho descanso-hecho">✔ Descanso activo: hoy cuenta 🔥</p>';
+  } else if (nivel === "completa" && ligera && !todas) {
+    html += '<p class="hecho">✔ Día cumplido con tu entreno</p>';
   } else if (nivel === "completa") {
     html += '<p class="hecho">✔ Misión de hoy cumplida</p>';
   } else if (nivel === "suficiente") {
@@ -858,28 +859,28 @@ function mostrarMision() {
     html += '<p class="hecho parcial">🟠 ' + hechas + " de " + total +
       ": te libras del castigo y tu llama aguanta, pero no suma PL ni racha. Con " + (ligera ? 2 : 3) + " ya suma.</p>";
   }
+  if (descansoHoy && nivel !== "completa") html += '<p class="texto-suave">Haz una tarea (o entrena) y hoy cuenta 🔥 +1 día.</p>';
   if (descansoHoy) {
     // Mover el descanso: solo hoy, y a un día que quede de esta semana
     const destinos = diasParaMoverDescanso();
     if (destinos.length > 0) {
-      html += '<div class="mover-descanso"><p class="texto-suave">¿Te ha surgido un partido o te apetece entrenar? Mueve el descanso a otro día de esta semana. ' +
-        "Solo se puede hoy, y entonces hoy tendrás la misión normal.</p>" +
+      html += '<div class="mover-descanso"><p class="texto-suave">¿Hoy te viene mejor entrenar? Mueve el descanso a otro día de esta semana:</p>' +
         '<div class="fila-mover"><select id="destinoDescanso">' +
         destinos.map(d => '<option value="' + d + '">' + fechaBonita(d) + "</option>").join("") +
         '</select><button type="button" id="botonMoverDescanso" class="secundario">MOVER</button></div></div>';
     } else {
-      html += '<p class="texto-suave">🔒 No quedan días libres esta semana: el descanso de hoy ya no se puede mover.</p>';
+      html += '<p class="texto-suave">🔒 Esta semana ya no quedan días para mover el descanso.</p>';
     }
   } else html += ligera
-    ? '<p class="texto-suave regla-mision">📜 3/3: todos los PL · 2: +' + PL_SUFICIENTE + " PL · 1: sin castigo · 0: fallada</p>"
+    ? ""
     : '<p class="texto-suave regla-mision">📜 5/5: todos los PL · 3-4: +' + PL_SUFICIENTE + " PL · 1-2: sin castigo · 0: fallada</p>";
   const pendientes = plPendientes();
   if (pendientes > 0) {
-    html += '<p class="texto-suave">⏳ +' + pendientes + " PL pendientes: se suman a las 00:00. Hasta entonces puedes desmarcar lo que quieras.</p>";
+    html += '<p class="texto-suave">⏳ +' + pendientes + " PL a las 00:00.</p>";
   }
   caja.innerHTML = html;
   actualizarReloj();
-  plegarMision(nivel === "completa", descansoHoy, hechas, total);
+  plegarMision(nivel === "completa" && (todas || descansoHoy || !ligera), nivel === "completa", descansoHoy, hechas, total);
 
   if (registro.entreno) {
     botonEntreno.textContent = "✔ ENTRENO MARCADO (pulsa para quitarlo)";
@@ -893,14 +894,14 @@ function mostrarMision() {
 // La misión está abierta mientras queda algo por hacer y se pliega sola al cumplirla.
 // Si la abres o la cierras tú, se respeta hasta que cambie su estado.
 let misionCumplidaAntes = null;
-function plegarMision(cumplida, descanso, hechas, total) {
+function plegarMision(plegar, cumplida, descanso, hechas, total) {
   const plegable = document.getElementById("plegableMision");
-  if (misionCumplidaAntes !== cumplida) {
-    plegable.open = !cumplida;
-    misionCumplidaAntes = cumplida;
+  if (misionCumplidaAntes !== plegar) {
+    plegable.open = !plegar;
+    misionCumplidaAntes = plegar;
   }
-  document.getElementById("resumenMision").textContent = cumplida ? (descanso ? "✔ descanso activo" : "✔ cumplida")
-    : total > 0 ? (descanso ? "😴 descanso · " : "") + hechas + " / " + total : "";
+  document.getElementById("resumenMision").textContent = cumplida ? (descanso ? "😴 ✔" : "✔ cumplida")
+    : total > 0 ? (descanso ? "😴 " : "") + hechas + " / " + total : "";
 }
 
 // La llama de la racha (dibujada con SVG)
@@ -1460,9 +1461,8 @@ function mostrarCabecera() {
   const frase = FRASES[diasEntre("2026-01-01", hoy()) % FRASES.length];
   document.getElementById("fraseDia").innerHTML = frase.replace(/\*(.+?)\*/, "<b>$1</b>");
 
-  const orden = String(diasEntre(datos.inicio, hoy()) + 1).padStart(4, "0");
   const titulo = document.getElementById("tituloMision");
-  titulo.lastChild.textContent = "Misión diaria · Orden Nº " + orden;
+  titulo.lastChild.textContent = "Misión diaria";
 }
 
 document.getElementById("cabeceraHoy").addEventListener("click", function (evento) {

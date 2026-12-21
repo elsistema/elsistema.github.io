@@ -754,6 +754,8 @@ function nivelMision(registro, fecha) {
   if (esDescanso(fecha)) {
     return registro.entreno || [3, 4].some(i => registro.tareas[i]) ? "completa" : "nada";
   }
+  // 10.20: entrenar ya cuenta el día (racha y PL del entreno). Las 3 tareas ligeras son un extra.
+  if (registro.entreno) return "completa";
   const cuentan = tareasQueCuentan(registro, fecha).filter(i => i < registro.tareas.length);
   const hechas = cuentan.filter(i => registro.tareas[i]).length;
   if (cuentan.length > 0 && hechas === cuentan.length) return "completa";
