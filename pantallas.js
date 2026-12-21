@@ -119,6 +119,7 @@ document.getElementById("botonVerPrologo").addEventListener("click", empezarProl
 // ----- Pantalla 1: Registro -----
 document.getElementById("formRegistro").addEventListener("submit", function (evento) {
   evento.preventDefault();
+  datos.novedadesVistas = NOVEDADES; // quien llega nuevo no necesita el aviso de novedades
   datos.perfil = {
     nombre: document.getElementById("nombre").value.trim(),
     edad: Number(document.getElementById("edad").value),
@@ -1646,6 +1647,23 @@ function comprobarSubida(stat, antes) {
 }
 
 // =====================================================
+// NOVEDADES: se enseñan UNA sola vez a quien ya usaba la app
+// =====================================================
+const NOVEDADES = "diseno-10.23";
+
+function mostrarNovedades() {
+  if (datos.novedadesVistas === NOVEDADES) return;
+  document.getElementById("ventanaNovedades").classList.remove("oculto");
+}
+
+document.getElementById("botonNovedades").addEventListener("click", function () {
+  datos.novedadesVistas = NOVEDADES;
+  guardar();
+  document.getElementById("ventanaNovedades").classList.add("oculto");
+  sonar("click");
+});
+
+// =====================================================
 // 5. AL ABRIR LA APP
 // =====================================================
 ponerIconos();
@@ -1656,6 +1674,7 @@ if (datos.perfil === null) {
   revisarDias();
   sonidosDelDia(avisos.length > 0, false);
   mostrarEstado();
+  mostrarNovedades();
 }
 document.getElementById("entrarRegistro").innerHTML = formularioCuenta(true);
 if (sesion && sesion.usuario.id) comprobarNube();

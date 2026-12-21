@@ -1591,3 +1591,5 @@ details.mover-descanso .fila-mover { margin-top: 8px; }
 .opciones-descanso button { margin: 0; }
 .tarjeta-cabecera .cab-nombre { letter-spacing: 0.16em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plegable-mision > summary .prueba { white-space: nowrap; }
+.ventana-novedades { text-align: center; }
+.ventana-novedades ul { text-align: left; margin: 14px 0 18px; padding-left: 22px; line-height: 1.7; }
