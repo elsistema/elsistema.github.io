@@ -350,7 +350,7 @@ function marcaGuardian(prueba, techo) {
 
 function textoMarcaGuardian(prueba, techo) {
   const necesario = marcaGuardian(prueba, techo);
-  if (prueba.tipo === "peso") return "máx. ≈ " + Math.ceil(necesario) + " kg: " + combinaciones(necesario, REPS_COMBATE);
+  if (prueba.tipo === "peso") return combinaciones(necesario, REPS_COMBATE); // solo opciones de 5 a 10 repeticiones
   return textoNecesario(prueba, necesario);
 }
 

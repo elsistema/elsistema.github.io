@@ -521,7 +521,8 @@ function resolverCombate() {
     const supera = superaGuardian(prueba, marca, techo, datos.perfil.peso);
     if (supera) acertados++;
     filas += fila((supera ? "✔ " : "✘ ") + prueba.nombre,
-      (marca === undefined ? "—" : textoDe(prueba, marca)) + '<br><span class="falta">pedía ' + textoMarcaGuardian(prueba, techo) + "</span>");
+      (marca === undefined ? "—" : prueba.tipo === "peso" ? marca.kg.toLocaleString("es-ES") + " kg × " + marca.reps : textoDe(prueba, marca)) +
+      '<br><span class="falta">pedía ' + textoMarcaGuardian(prueba, techo) + "</span>");
   }
   const porcentaje = Math.max(0, Math.round((1 - acertados / golpes) * 100));
 
