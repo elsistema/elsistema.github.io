@@ -714,7 +714,7 @@ function plPendientes() {
   let total = 0;
   const casillas = casillasCompletas(registro, hoy());
   if (!registro.pagadoMision) {
-    if (casillas) total += plConRacha(PL_MISION);
+    if (casillas) total += esDescanso(hoy()) ? PL_DESCANSO : plConRacha(PL_MISION);
     else if (nivel === "suficiente") total += PL_SUFICIENTE;
     else if (nivel === "parcial") total += PL_PARCIAL;
   }
@@ -795,7 +795,7 @@ function revisarDias() {
           completarMision(registro, descanso);
           registro.pagadoMision = true;
           if (casillas) {
-            const ganados = plConRacha(PL_MISION);
+            const ganados = descanso ? PL_DESCANSO : plConRacha(PL_MISION);
             sumarPL(ganados, dia);
             avisos.push((descanso ? "😴🔥 " + fechaBonita(dia) + ": descanso activo, +" : "✔ " + fechaBonita(dia) + ": misión completada, +") + ganados + " PL.");
           } else if (descanso) {

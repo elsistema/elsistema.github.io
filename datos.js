@@ -282,6 +282,7 @@ const JEFES = [
 // PUNTOS DE LIGA (PL) Y REGLAS
 // =====================================================
 const PL_MISION = 5;
+const PL_DESCANSO = 1;          // recuperación en tu día de descanso: 1 PL fijo (y +1 día de racha)
 const PL_ENTRENO = 20;
 const PL_RECORD = 10;
 const DESCARGA_DIAS = 7;        // la semana de descarga dura 7 días

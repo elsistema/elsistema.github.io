@@ -769,7 +769,7 @@ function mostrarMision() {
   if (descansoHoy) {
     html += '<p class="aviso-descanso">😴 DÍA DE DESCANSO · Recuperación opcional</p>' +
       '<p class="texto-suave">Si haces algo (una de estas tareas, un entreno o un deporte), el día cuenta 🔥: +1 día de racha y +' +
-      plConRacha(PL_MISION) + " PL (con entreno, los PL del entreno). Si no, descansa tranquilo: no hay castigo.</p>";
+      PL_DESCANSO + " PL (si entrenas, además los PL del entreno). Si no, descansa tranquilo: no hay castigo.</p>";
   }
   const ligera = !descansoHoy && esLigera(registro, hoy());
   if (ligera) {
@@ -830,7 +830,7 @@ function mostrarMision() {
     botonEntreno.textContent = "✔ ENTRENO MARCADO (pulsa para quitarlo)";
     botonEntreno.classList.add("activo");
   } else {
-    botonEntreno.textContent = "HE ENTRENADO O HECHO DEPORTE (+" + plConRacha(PL_ENTRENO) + " PL a las 00:00)";
+    botonEntreno.textContent = "HE ENTRENADO HOY (+" + plConRacha(PL_ENTRENO) + " PL a las 00:00)";
     botonEntreno.classList.remove("activo");
   }
 }
