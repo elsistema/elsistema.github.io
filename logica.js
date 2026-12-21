@@ -294,10 +294,10 @@ function kilosPara(maximo, reps) {
 }
 
 // Combinaciones de peso × repeticiones que dan ese máximo (ej.: "100 kg × 4 · 95 kg × 6")
-function combinaciones(maximo, repsMin) {
+// opciones: repeticiones que se enseñan (por defecto 3, 5 y 8)
+function combinaciones(maximo, repsMin, opciones) {
   const lista = [];
-  const opciones = (repsMin || REPS_MINIMAS) >= REPS_COMBATE ? [5, 8, 10] : [3, 5, 8];
-  for (const reps of opciones) {
+  for (const reps of opciones || [3, 5, 8]) {
     if (reps >= (repsMin || REPS_MINIMAS)) lista.push(kilosPara(maximo, reps).toLocaleString("es-ES") + " kg × " + reps);
   }
   return lista.join(" · ");
@@ -350,7 +350,7 @@ function marcaGuardian(prueba, techo) {
 
 function textoMarcaGuardian(prueba, techo) {
   const necesario = marcaGuardian(prueba, techo);
-  if (prueba.tipo === "peso") return combinaciones(necesario, REPS_COMBATE); // solo opciones de 5 a 10 repeticiones
+  if (prueba.tipo === "peso") return combinaciones(necesario, REPS_COMBATE, [3, 5, 8, 10]); // opciones de 3 a 10 repeticiones, sin «máximo»
   return textoNecesario(prueba, necesario);
 }
 

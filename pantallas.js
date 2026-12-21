@@ -179,7 +179,7 @@ function abrirPaso(p) {
 
   const campos = document.getElementById("pruebaCampos");
   if (prueba.tipo === "peso") {
-    // En combate, de 5 a 10 repeticiones; en el resto, de 3 a 10
+    // De 3 a 10 repeticiones, también en combate
     const minimo = modo === "examen" ? REPS_COMBATE : REPS_MINIMAS;
     campos.innerHTML =
       '<input id="campoKg" type="number" min="1" step="0.5" inputmode="decimal" placeholder="Peso de la barra y discos (kg), NO tu peso" required>' +
@@ -476,7 +476,7 @@ function abrirCombate(stat) {
     ? "Supera <b>" + golpes + " de las " + pruebasStat.length + "</b> pruebas"
     : pruebasStat.length === 2 ? "Supera <b>las 2</b> pruebas" : "Supera la prueba") +
     " y " + JEFES[techo].nombre + " cae: " + nombreStat(stat) + " sube a " + RANGOS[techo + 1] + "." +
-    (pruebasStat.some(p => p.tipo === "peso") ? " En las de peso vale cualquier opción (de 5 a 10 repeticiones)." : "") + "</p>";
+    (pruebasStat.some(p => p.tipo === "peso") ? " En las de peso vale cualquier opción (de 3 a 10 repeticiones)." : "") + "</p>";
   if (!permiso.si) {
     html += '<p class="castigo">🔒 ' + permiso.motivo + "</p>";
   } else {
