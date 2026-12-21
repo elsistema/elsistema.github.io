@@ -111,6 +111,9 @@
       <p class="prueba">¿Qué has entrenado?</p>
       <div id="entrenoTipos" class="chips"></div>
       <input id="entrenoTipoOtro" type="text" class="oculto" placeholder="Escribe el tipo de entreno">
+      <p class="prueba">¿Has hecho deporte?</p>
+      <div id="entrenoDeportes" class="chips"></div>
+      <div id="entrenoDeporteMin"></div>
       <div id="entrenoWod" class="oculto">
         <p class="prueba">⏱ WOD</p>
         <input id="wodNombre" type="text" placeholder="Nombre del WOD (ej.: Fran, AMRAP 20 min)">
@@ -180,7 +183,7 @@
       </div>
       <div id="calendario" class="calendario"></div>
       <p id="calendarioResumen" class="texto-suave"></p>
-      <p class="texto-suave cal-leyenda">🔥 cumplido · 🟠 parcial · 💀 fallado · 😴 descanso · ⏸ pausa · ⚫ sin abrir la app · ⏳ hoy</p>
+      <p class="texto-suave cal-leyenda">🔥 cumplido · 🟠 parcial · 💀 fallado · <span class="cal-descanso-ley">azul</span> descanso (😴 descansado, 🔥 descanso activo) · ⏸ pausa · ⚫ sin abrir la app · ⏳ hoy</p>
       <div id="expedienteContenido">
         <p id="expedienteFechas" class="texto-suave"></p>
         <p class="prueba">Rango global en el tiempo</p>
@@ -261,8 +264,8 @@
           <p class="punto">• <b>¿Cómo se hace?</b> Pulsa ⓘ al lado de cada ejercicio para ver la explicación paso a paso.</p>
           <p class="punto">• <b>Semana de descarga</b> 🌙: si notas el cuerpo cargado, en Ajustes puedes pedir 7 días con un 40 % menos de volumen. Racha y PL igual. Una cada 4 semanas, y no en Zona de Castigo.</p>
           <p class="claro">📖 <b>Todo se cuenta a las 00:00.</b> Durante el día puedes marcar y desmarcar las casillas y el botón de entreno las veces que quieras. A medianoche el Mando mira lo que está marcado y suma los PL, la racha o la penalización.</p>
-          <p class="claro">📖 <b>Registro de entrenos:</b> con "📝 Apuntar entreno" anotas qué has hecho (tipo de entreno, ejercicios con series × repeticiones × kg, cardio en minutos y km, tu WOD y una nota). Al guardarlo, "He entrenado hoy" se marca solo. En Progreso verás tu historial y tu mejor marca de cada ejercicio. Los ejercicios que escribas tú se recuerdan para la próxima vez. Arriba tienes un <b>cronómetro de descanso</b> entre series (1, 1:30, 2 o 3 minutos, o el tiempo que tú quieras con "✏ Libre"): pita y vibra al acabar.</p>
-          <p class="claro">📖 <b>Calendario de la racha:</b> en Progreso ves cada día del mes: 🔥 cumplido, 💀 fallado, 😴 descanso, ⏸ pausa y ⚫ días sin abrir la app.</p>
+          <p class="claro">📖 <b>Registro de entrenos:</b> con "📝 Apuntar entreno" anotas qué has hecho (tipo de entreno, ejercicios con series × repeticiones × kg, cardio en minutos y km, tu WOD, una nota y los <b>deportes</b> que hayas hecho: pádel, fútbol, natación… con sus minutos). Un deporte cuenta como entreno (+PL y misión ligera) desde 30 min en total, también en tu día de descanso. Al guardarlo, "He entrenado hoy" se marca solo. En Progreso verás tu historial y tu mejor marca de cada ejercicio. Los ejercicios que escribas tú se recuerdan para la próxima vez. Arriba tienes un <b>cronómetro de descanso</b> entre series (1, 1:30, 2 o 3 minutos, o el tiempo que tú quieras con "✏ Libre"): pita y vibra al acabar.</p>
+          <p class="claro">📖 <b>Calendario de la racha:</b> en Progreso ves cada día del mes: 🔥 cumplido, 💀 fallado, ⏸ pausa y ⚫ días sin abrir la app. Los días de descanso salen en <b>azul</b> (también los próximos, para que te organices).</p>
         </details>
         <details><summary>VI. La Llama</summary>
           <p class="relato">Dentro de cada guerrero arde una llama. Crece cada día que cumples.</p>
@@ -291,11 +294,11 @@
           <p class="relato">Antiguos guerreros que no llegaron a la cima y ahora custodian cada peldaño.</p>
           <p class="relato">No te odian. Solo se niegan a que alguien suba sin merecerlo.</p>
           <p class="guardian"><b>Soldado Ryan</b> · Hierro → Bronce<br><i>El primero que todos encuentran. Nunca ha dejado pasar a nadie que no lo mereciera.</i></p><p class="guardian"><b>Cabo Miller</b> · Bronce → Plata<br><i>Cuenta cada repetición en voz alta. Si fallas una, vuelve a empezar.</i></p><p class="guardian"><b>Sargento Walker</b> · Plata → Oro<br><i>Habla poco. No le hace falta.</i></p><p class="guardian"><b>Teniente Jackson</b> · Oro → Platino<br><i>Llegó a Platino con 40 años. Dice que la edad es una excusa con buena prensa.</i></p><p class="guardian"><b>Capitán Hayes</b> · Platino → Esmeralda<br><i>Lee tu técnica como un libro abierto.</i></p><p class="guardian"><b>Comandante Brooks</b> · Esmeralda → Diamante<br><i>Nadie recuerda haberle visto cansado.</i></p><p class="guardian"><b>Coronel Graves</b> · Diamante → Maestro<br><i>El último guardián. Perdió su combate contra la Escala por un solo punto y lleva treinta años esperando a alguien que lo consiga.</i></p>
-          <p class="claro">📖 <b>En claro:</b> cada atributo tiene su propio combate. Repites ese mismo día las pruebas de ese atributo, y tu <b>ataque</b> (la media de tus marcas en puntos) debe superar la <b>vida</b> del guardián, que tiene más armadura cuanto más alto está. Si pierdes, puedes volver a intentarlo a los 14 días.</p>
+          <p class="claro">📖 <b>En claro:</b> cada atributo tiene su propio combate. Antes de luchar ves el <b>número exacto</b> que tienes que superar en cada prueba (en las de peso, varias opciones de kilos × repeticiones). Ese mismo día haces las pruebas de ese atributo y, si superas <b>2 de 3</b> (con 2 pruebas, las 2; con 1, esa), el guardián cae. Cuanto más alto está, más armadura tiene: sus números piden algo más que el rango siguiente. Si pierdes, puedes volver a intentarlo a los 14 días.</p>
           <p class="claro">📖 <b>Ejemplo:</b> tienes 💪 Fuerza en <b>Oro I</b> y un 🔒, porque tus récords ya dan para más.</p>
-          <p class="punto">• Para pasar de <b>Oro a Platino</b> te enfrentas al <b>Teniente Jackson</b> (vida 415).</p>
+          <p class="punto">• Para pasar de <b>Oro a Platino</b> te enfrentas al <b>Teniente Jackson</b>. Antes de empezar te dice qué tienes que levantar en cada prueba, por ejemplo «sentadilla: 100 kg × 5 · 92,5 kg × 8 · 90 kg × 10».</p>
           <p class="punto">• El combate es <b>en Fuerza, no en una prueba suelta</b>. Ese mismo día haces <b>las 3 pruebas de Fuerza</b>: sentadilla, press banca y peso muerto.</p>
-          <p class="punto">• Tu ataque es <b>la media de las tres</b>. Si supera 415, ganas: <b>Fuerza pasa a Platino IV</b> (+30 PL).</p>
+          <p class="punto">• Si superas <b>2 de las 3</b>, ganas: <b>Fuerza pasa a Platino IV</b> (+30 PL). Un día flojo en una prueba no te hunde.</p>
           <p class="punto">• <b>Solo sube Fuerza.</b> Cada atributo sube por separado, así que puedes ser Platino en Fuerza y seguir en Oro en Calistenia.</p>
           <p class="punto">• En el combate, las pruebas de peso se hacen con <b>5 a 10 repeticiones</b>. Calienta 10-15 min antes. Si tienes dolor o has dormido mal, huye: no cuenta como derrota.</p>
           <p class="punto">• Por encima de Maestro se siguen sumando puntos (hasta 800): el Coronel Graves solo cae ante marcas excepcionales.</p>
@@ -323,7 +326,9 @@
         </details>
         <details><summary>XIV. El descanso</summary>
           <p class="relato">Un guerrero que no descansa no es valiente: es imprudente.</p>
-          <p class="claro">📖 <b>En claro:</b> eliges 2 días de descanso por semana, que no penalizan. Para lesiones, enfermedad o viajes existe la <b>pausa</b>: sin misiones, sin castigos y sin PL. El Mando no premia lesionarse.</p>
+          <p class="claro">📖 <b>En claro:</b> eliges 2 días de descanso por semana, que no penalizan. Ese día la misión es solo <b>recuperación opcional</b> (movilidad y un estiramiento). Si haces algo (una tarea, un entreno o un deporte), el día cuenta 🔥: +1 día de racha y PL. Si no, no pasa nada.</p>
+          <p class="claro">📖 ¿Te surge un partido o te apetece entrenar en tu día de descanso? Ese mismo día puedes <b>moverlo</b> a otro día de la semana desde la misión. Un día que ya ha pasado no se puede cambiar, y los cambios en Ajustes cuentan desde mañana.</p>
+          <p class="claro">📖 Para lesiones, enfermedad o viajes existe la <b>pausa</b>: sin misiones, sin castigos y sin PL. El Mando no premia lesionarse.</p>
           <p class="claro">📖 Si no estás lesionado pero notas el cuerpo cargado, pide la <b>semana de descarga</b> en Ajustes: 7 días de misión más suave sin perder la racha (capítulo V).</p>
         </details>
         <details><summary>XV. Logros y títulos</summary>
@@ -355,6 +360,7 @@
       <button type="button" class="boton-codice" data-ir="pantallaCodice"><span data-icono="codice"></span> CÓDICE: CÓMO FUNCIONA TODO</button>
       <p class="prueba">😴 Días de descanso (máx. 2)</p>
       <div id="estadoDescanso" class="dias"></div>
+      <p class="texto-suave">Los cambios cuentan desde mañana. Si en tu día de descanso te surge un partido, muévelo ese mismo día desde la misión.</p>
       <p class="prueba">⏸ Pausa</p>
       <button type="button" id="botonPausa" class="secundario"></button>
       <p class="prueba">🌙 Semana de descarga</p>

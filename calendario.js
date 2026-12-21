@@ -19,6 +19,16 @@ function estadoDia(fecha) {
   return registro.completada ? "cumplido" : null; // días de antes de la versión 9.8
 }
 
+// ¿Se pinta en azul de descanso? (los días viejos, de antes de la 10.15, por cómo acabaron)
+function pintaDescanso(fecha) {
+  const registro = datos.dias[fecha];
+  if (fecha < hoy()) {
+    if (registro === undefined) return false;
+    if (registro.eraDescanso === undefined) return registro.resultado === "descanso";
+  }
+  return esDescanso(fecha);
+}
+
 function mostrarCalendario() {
   if (mesCalendario === null) mesCalendario = hoy().slice(0, 7);
   const [anio, mes] = mesCalendario.split("-").map(Number);
@@ -33,23 +43,28 @@ function mostrarCalendario() {
   for (let i = 0; i < (primero + 6) % 7; i++) html += "<div></div>";
 
   const diasMes = new Date(anio, mes, 0).getDate();
-  const cuenta = { cumplido: 0, parcial: 0, fallado: 0 };
+  const cuenta = { cumplido: 0, parcial: 0, fallado: 0, descanso: 0 };
   for (let d = 1; d <= diasMes; d++) {
     const fecha = mesCalendario + "-" + String(d).padStart(2, "0");
     const estado = estadoDia(fecha);
     let icono = "";
     let clase = "cal-dia";
-    if (estado === "hoy") { icono = "⏳"; clase += " cal-hoy"; }
+    const descanso = pintaDescanso(fecha);
+    if (estado === "hoy") { icono = descanso ? "😴" : "⏳"; clase += " cal-hoy"; }
     else if (estado === "hoyCumplido") { icono = "🔥"; clase += " cal-hoy cal-pendiente"; }
     else if (estado === "hoyParcial") { icono = "🟠"; clase += " cal-hoy cal-pendiente"; }
     else if (estado !== null) icono = ICONOS_DIA[estado];
     if (fecha > hoy()) clase += " cal-futuro";
+    if (descanso) {
+      clase += " cal-descanso";
+      if (fecha > hoy()) icono = "😴"; // tus próximos descansos, para organizarte
+    }
     if (cuenta[estado] !== undefined) cuenta[estado]++;
     html += '<div class="' + clase + '"><span>' + d + "</span>" + icono + "</div>";
   }
   document.getElementById("calendario").innerHTML = html;
   document.getElementById("calendarioResumen").textContent =
-    "Este mes: " + cuenta.cumplido + " 🔥 · " + cuenta.parcial + " 🟠 · " + cuenta.fallado + " 💀";
+    "Este mes: " + cuenta.cumplido + " 🔥 · " + cuenta.parcial + " 🟠 · " + cuenta.fallado + " 💀 · " + cuenta.descanso + " 😴";
 }
 
 function cambiarMes(salto) {

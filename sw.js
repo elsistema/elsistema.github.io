@@ -1,7 +1,7 @@
 // "Service worker": hace que la app funcione sin internet.
 // Estrategia: primero intenta descargar la versión nueva de internet;
 // si no hay conexión, usa la copia guardada en el móvil.
-const CACHE = "el-sistema-v26";
+const CACHE = "el-sistema-v28";
 const ARCHIVOS = ["./", "./index.html", "./estilos.css", "./datos.js", "./logica.js", "./entrenos.js", "./calendario.js", "./cronometro.js", "./insignias.js", "./sonidos.js", "./logros.js", "./nube.js", "./pantallas.js", "./privacidad.html", "./manifest.json", "./icono-192.png", "./icono-512.png", "./fuentes/sora.woff2", "./fuentes/saira-stencil-one.woff2", "./fuentes/special-elite.woff2"];
 
 self.addEventListener("install", function (evento) {

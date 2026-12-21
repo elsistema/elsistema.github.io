@@ -1,7 +1,7 @@
 // =====================================================
 // 1. DATOS DEL JUEGO
 // =====================================================
-const VERSION = "10.13";
+const VERSION = "10.15";
 const NOMBRE_APP = "Vencex";
 // Cómo te llama el Mando según tu rango global (antes de las pruebas: Iniciado)
 const TRATAMIENTOS = ["Recluta", "Aspirante", "Luchador", "Guerrero", "Veterano", "Campeón", "Titán", "Leyenda"];
@@ -398,6 +398,21 @@ const TIPOS_ENTRENO = [
   { id: "completo", nombre: "💥 Cuerpo completo", grupos: ["piernas", "empuje", "tiron", "core"] },
   { id: "otro", nombre: "✏ Otro", grupos: [] }
 ];
+
+// Deportes (10.15): cuentan como entreno si duran al menos MIN_DEPORTE minutos en total
+const DEPORTES = [
+  { id: "padel", nombre: "🎾 Pádel" },
+  { id: "futbol", nombre: "⚽ Fútbol" },
+  { id: "tenis", nombre: "🎾 Tenis" },
+  { id: "baloncesto", nombre: "🏀 Baloncesto" },
+  { id: "natacion", nombre: "🏊 Natación" },
+  { id: "ciclismo", nombre: "🚴 Ciclismo" },
+  { id: "escalada", nombre: "🧗 Escalada" },
+  { id: "combate", nombre: "🥊 Artes marciales" },
+  { id: "voley", nombre: "🏐 Vóley" },
+  { id: "otrodeporte", nombre: "✏ Otro deporte" }
+];
+const MIN_DEPORTE = 30;
 
 // Ejercicios típicos. Los de cardio se apuntan en minutos y km.
 const CATALOGO = {

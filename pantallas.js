@@ -167,6 +167,7 @@ function abrirPaso(p) {
   };
   document.getElementById("pruebaModo").textContent = titulos[modo];
   let contador = "Prueba " + (p + 1) + " de " + lista.length;
+  if (modo === "examen") contador += " · Para golpear: " + textoMarcaGuardian(prueba, datos.techo[statExamen]);
   if (modo === "record") contador = "Marca actual: " + textoMarca(prueba);
   if (modo === "corregir") contador = "Solo para errores al escribir. No da ni quita PL.";
   document.getElementById("pruebaContador").textContent = contador;
@@ -459,22 +460,23 @@ function puedeExaminarse(stat) {
   return { si: true, motivo: "" };
 }
 
-function vidaJefe(stat) {
-  const techo = datos.techo[stat];
-  return (techo + 1) * 100 + JEFES[techo].armadura;
-}
-
 function abrirCombate(stat) {
   statExamen = stat;
   const techo = datos.techo[stat];
   const jefe = JEFES[techo];
   const permiso = puedeExaminarse(stat);
-  const pruebasStat = PRUEBAS.filter(p => p.stat === stat).map(p => p.nombre).join(", ");
+  const pruebasStat = PRUEBAS.filter(p => p.stat === stat);
+  const golpes = golpesNecesarios(pruebasStat.length);
 
   let html = '<p class="modo">EXAMEN DE ASCENSO · ' + nombreStat(stat).toUpperCase() + "</p>";
   html += expedienteJefe(techo, stat);
-  html += '<p class="texto-suave" style="margin-top:12px">Pruebas del combate: ' + pruebasStat +
-    ".<br>Tu ataque será la media de lo que hagas HOY. Si supera su vida, ganas y " + nombreStat(stat) + " sube a " + RANGOS[techo + 1] + ".</p>";
+  html += '<p class="prueba" style="margin-top:12px">🎯 Lo que tienes que superar HOY</p>';
+  for (const prueba of pruebasStat) html += fila(prueba.nombre, textoMarcaGuardian(prueba, techo));
+  html += '<p class="texto-suave">' + (pruebasStat.length >= 3
+    ? "Supera <b>" + golpes + " de las " + pruebasStat.length + "</b> pruebas"
+    : pruebasStat.length === 2 ? "Supera <b>las 2</b> pruebas" : "Supera la prueba") +
+    " y " + JEFES[techo].nombre + " cae: " + nombreStat(stat) + " sube a " + RANGOS[techo + 1] + "." +
+    (pruebasStat.some(p => p.tipo === "peso") ? " En las de peso vale cualquier opción (de 5 a 10 repeticiones)." : "") + "</p>";
   if (!permiso.si) {
     html += '<p class="castigo">🔒 ' + permiso.motivo + "</p>";
   } else {
@@ -510,16 +512,25 @@ function resolverCombate() {
       apuntarMarca(prueba, marcasExamen[prueba.id], "examen");
     }
   }
-  const ataque = puntosStatReales(stat, marcasExamen, datos.perfil.peso);
-  const vida = vidaJefe(stat);
-  const porcentaje = Math.max(0, Math.round((1 - ataque / vida) * 100));
+  const pruebasStat = PRUEBAS.filter(p => p.stat === stat);
+  const golpes = golpesNecesarios(pruebasStat.length);
+  let acertados = 0;
+  let filas = "";
+  for (const prueba of pruebasStat) {
+    const marca = marcasExamen[prueba.id];
+    const supera = superaGuardian(prueba, marca, techo, datos.perfil.peso);
+    if (supera) acertados++;
+    filas += fila((supera ? "✔ " : "✘ ") + prueba.nombre,
+      (marca === undefined ? "—" : textoDe(prueba, marca)) + '<br><span class="falta">pedía ' + textoMarcaGuardian(prueba, techo) + "</span>");
+  }
+  const porcentaje = Math.max(0, Math.round((1 - acertados / golpes) * 100));
 
   let html = '<p class="modo">EXAMEN DE ASCENSO · ' + STATS[stat].toUpperCase() + "</p>";
   html += '<p class="jefe">' + jefe.nombre + "</p>";
-  html += fila("Vida del jefe", vida);
-  html += fila("Tu ataque", Math.round(ataque));
+  html += fila("Golpes", acertados + " de " + golpes + " necesarios");
+  html += filas;
 
-  if (ataque >= vida) {
+  if (acertados >= golpes) {
     datos.techo[stat] = techo + 1;
     datos.victorias = (datos.victorias || 0) + 1;
     anunciar("victoria", "ha vencido a " + jefe.nombre + ": " + STATS[stat].replace(/^\S+\s/, "") + " asciende a " + RANGOS[techo + 1] + ".");
@@ -683,13 +694,19 @@ function mostrarMision() {
   html += '<p class="texto-suave">📅 ' + fecha.charAt(0).toUpperCase() + fecha.slice(1) +
     '<br>⏳ Nueva misión en <span id="cuentaAtras"></span></p>';
 
+  const descansoHoy = esDescanso(hoy());
   if (datos.castigo) {
-    html += '<p class="castigo">🔴 ZONA DE CASTIGO: misión doble</p>';
+    html += descansoHoy
+      ? '<p class="castigo">🔴 ZONA DE CASTIGO: sigue activa. Hoy descansas; para salir, completa la misión doble en tu próximo día normal.</p>'
+      : '<p class="castigo">🔴 ZONA DE CASTIGO: misión doble</p>';
   }
-  if (esDescanso(hoy())) {
-    html += '<p class="texto-suave">😴 Hoy es tu día de descanso. La misión es opcional.</p>';
+  caja.classList.toggle("mision-descanso", descansoHoy);
+  if (descansoHoy) {
+    html += '<p class="aviso-descanso">😴 DÍA DE DESCANSO · Recuperación opcional</p>' +
+      '<p class="texto-suave">Si haces algo (una de estas tareas, un entreno o un deporte), el día cuenta 🔥: +1 día de racha y +' +
+      plConRacha(PL_MISION) + " PL (con entreno, los PL del entreno). Si no, descansa tranquilo: no hay castigo.</p>";
   }
-  const ligera = esLigera(registro, hoy());
+  const ligera = !descansoHoy && esLigera(registro, hoy());
   if (ligera) {
     html += '<p class="aviso-mision">💪 MISIÓN LIGERA: hoy ya has entrenado. Solo core, movilidad y tu punto débil.</p>';
   }
@@ -708,7 +725,9 @@ function mostrarMision() {
   const nivel = nivelMision(registro);
   const hechas = cuentan.filter(i => registro.tareas[i]).length;
   const total = cuentan.length;
-  if (nivel === "completa") {
+  if (nivel === "completa" && descansoHoy) {
+    html += '<p class="hecho descanso-hecho">✔ Descanso activo: hoy cuenta 🔥</p>';
+  } else if (nivel === "completa") {
     html += '<p class="hecho">✔ Misión de hoy cumplida</p>';
   } else if (nivel === "suficiente") {
     html += '<p class="hecho parcial">🔸 ' + hechas + " de " + total + (datos.castigo
@@ -718,7 +737,19 @@ function mostrarMision() {
     html += '<p class="hecho parcial">🟠 ' + hechas + " de " + total +
       ": te libras del castigo y tu llama aguanta, pero no suma PL ni racha. Con " + (ligera ? 2 : 3) + " ya suma.</p>";
   }
-  html += ligera
+  if (descansoHoy) {
+    // Mover el descanso: solo hoy, y a un día que quede de esta semana
+    const destinos = diasParaMoverDescanso();
+    if (destinos.length > 0) {
+      html += '<div class="mover-descanso"><p class="texto-suave">¿Te ha surgido un partido o te apetece entrenar? Mueve el descanso a otro día de esta semana. ' +
+        "Solo se puede hoy, y entonces hoy tendrás la misión normal.</p>" +
+        '<div class="fila-mover"><select id="destinoDescanso">' +
+        destinos.map(d => '<option value="' + d + '">' + fechaBonita(d) + "</option>").join("") +
+        '</select><button type="button" id="botonMoverDescanso" class="secundario">MOVER</button></div></div>';
+    } else {
+      html += '<p class="texto-suave">🔒 No quedan días libres esta semana: el descanso de hoy ya no se puede mover.</p>';
+    }
+  } else html += ligera
     ? '<p class="texto-suave regla-mision">📜 3 de 3: PL completos × llama y +1 día de racha · 2: +' + PL_SUFICIENTE +
       " PL y +1 día · 1: sin castigo, pero no suma nada · 0: misión fallada.</p>"
     : '<p class="texto-suave regla-mision">📜 5 de 5: PL completos × llama y +1 día de racha · 3-4: +' + PL_SUFICIENTE +
@@ -734,7 +765,7 @@ function mostrarMision() {
     botonEntreno.textContent = "✔ ENTRENO MARCADO (pulsa para quitarlo)";
     botonEntreno.classList.add("activo");
   } else {
-    botonEntreno.textContent = "HE ENTRENADO HOY (+" + plConRacha(PL_ENTRENO) + " PL a las 00:00)";
+    botonEntreno.textContent = "HE ENTRENADO O HECHO DEPORTE (+" + plConRacha(PL_ENTRENO) + " PL a las 00:00)";
     botonEntreno.classList.remove("activo");
   }
 }
@@ -850,6 +881,17 @@ document.getElementById("estadoMision").addEventListener("change", function (eve
   mostrarEstado();
 });
 
+// Mover el descanso de hoy a otro día de esta semana
+document.getElementById("estadoMision").addEventListener("click", function (evento) {
+  if (evento.target.id !== "botonMoverDescanso") return;
+  const destino = document.getElementById("destinoDescanso").value;
+  if (!confirm("¿Mover tu descanso a " + fechaBonita(destino) + "? Hoy pasará a tener la misión normal y no podrás deshacerlo.")) return;
+  if (moverDescanso(destino)) {
+    avisos.push("😴 Descanso movido a " + fechaBonita(destino) + ". Hoy toca misión normal.");
+    mostrarEstado();
+  }
+});
+
 // HE ENTRENADO HOY: se marca y se desmarca; cuenta a medianoche
 document.getElementById("botonEntreno").addEventListener("click", function () {
   const registro = registroDeHoy();
@@ -888,14 +930,13 @@ document.getElementById("estadoDescanso").addEventListener("click", function (ev
   const numero = Number(dia);
 
   if (datos.descanso.includes(numero)) {
-    datos.descanso = datos.descanso.filter(d => d !== numero);
+    cambiarDiasDescanso(datos.descanso.filter(d => d !== numero));
   } else if (datos.descanso.length >= 2) {
     alert("Máximo 2 días de descanso por semana. Quita uno primero.");
     return;
   } else {
-    datos.descanso.push(numero);
+    cambiarDiasDescanso(datos.descanso.concat(numero));
   }
-  guardar();
   mostrarEstado();
 });
 
@@ -1223,6 +1264,13 @@ function jefeDesclasificado(indice) {
   return Object.keys(STATS).some(st => datos.techo[st] !== undefined && datos.techo[st] > indice);
 }
 
+// Cuántos golpes darías hoy con tus récords actuales
+function golpesConRecords(indice, stat) {
+  const pruebas = PRUEBAS.filter(p => p.stat === stat);
+  const golpes = pruebas.filter(p => superaGuardian(p, datos.marcas[p.id], indice, datos.perfil.peso)).length;
+  return "superarías " + golpes + " de " + pruebas.length + " (necesitas " + golpesNecesarios(pruebas.length) + ")";
+}
+
 function expedienteJefe(indice, stat) {
   const jefe = JEFES[indice];
   const exp = EXPEDIENTES[indice];
@@ -1234,8 +1282,8 @@ function expedienteJefe(indice, stat) {
     '<div class="sello' + (abierto ? " verde" : "") + '">' + (abierto ? "DESCLASIFICADO" : "CLASIFICADO") + "</div>" +
     '<p><span class="maquina">PELDAÑO:</span> ' + RANGOS[indice] + " → " + RANGOS[indice + 1] + "</p>" +
     '<p><span class="maquina">ATRIBUTO:</span> ' + nombreStat(stat) + "</p>" +
-    '<p><span class="maquina">VIDA:</span> ' + vidaJefe(stat) + " (armadura +" + jefe.armadura + ")</p>" +
-    '<p><span class="maquina">TU ATAQUE:</span> ' + Math.round(puntosStatReales(stat, datos.marcas, datos.perfil.peso)) + " con tus récords</p>" +
+    '<p><span class="maquina">ARMADURA:</span> +' + jefe.armadura + " % sobre " + RANGOS[indice + 1] + "</p>" +
+    '<p><span class="maquina">CON TUS RÉCORDS:</span> ' + golpesConRecords(indice, stat) + "</p>" +
     '<p><span class="maquina">PERFIL:</span> ' + perfil + "</p>" +
     '<p class="maquina exp-reto">ÚLTIMAS PALABRAS ANTES DEL COMBATE:</p>' +
     '<p class="frase-jefe">' + jefe.reto + "</p></div>";

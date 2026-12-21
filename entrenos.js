@@ -1,11 +1,22 @@
 // =====================================================
 // REGISTRO DE ENTRENOS (Paso 9.7)
-// datos.entrenos["2026-12-20"] = { tipos, tipoOtro, ejercicios, wod, nota }
+// datos.entrenos["2026-12-20"] = { tipos, tipoOtro, ejercicios, wod, nota, deportes: { padel: "90" }, deporteOtro }
 // =====================================================
 let borrador = null; // el entreno que se está escribiendo
 
 function entrenoVacio() {
-  return { tipos: [], tipoOtro: "", ejercicios: [], wod: { nombre: "", resultado: "", rx: "rx" }, nota: "" };
+  return { tipos: [], tipoOtro: "", ejercicios: [], wod: { nombre: "", resultado: "", rx: "rx" }, nota: "", deportes: {}, deporteOtro: "" };
+}
+
+// Minutos de deporte apuntados en un entreno
+function minutosDeporte(entreno) {
+  return Object.values(entreno.deportes || {}).reduce((total, min) => total + (Number(min) || 0), 0);
+}
+
+function nombreDeporte(entreno, id) {
+  if (id === "otrodeporte") return "✏ " + ((entreno.deporteOtro || "").trim() || "Otro deporte");
+  const deporte = DEPORTES.find(d => d.id === id);
+  return deporte ? deporte.nombre : id;
 }
 
 // Máquinas de cardio con nivel de resistencia
@@ -19,6 +30,8 @@ function esCardio(nombre) {
 function abrirEntreno() {
   const guardado = datos.entrenos[hoy()];
   borrador = guardado ? JSON.parse(JSON.stringify(guardado)) : entrenoVacio();
+  if (borrador.deportes === undefined) borrador.deportes = {};
+  if (borrador.deporteOtro === undefined) borrador.deporteOtro = "";
   if (borrador.ejercicios.length === 0) borrador.ejercicios.push(nuevoEjercicio(""));
   document.getElementById("botonBorrarEntreno").classList.toggle("oculto", !guardado);
   pintarEntreno();
@@ -69,6 +82,26 @@ function pintarEntreno() {
     html += '<button type="button" class="chip' + activo + '" data-tipo="' + tipo.id + '">' + tipo.nombre + "</button>";
   }
   document.getElementById("entrenoTipos").innerHTML = html;
+
+  // Deportes: chip y, si está elegido, sus minutos
+  html = "";
+  for (const deporte of DEPORTES) {
+    const activo = borrador.deportes[deporte.id] !== undefined ? " activo" : "";
+    html += '<button type="button" class="chip' + activo + '" data-deporte="' + deporte.id + '">' + deporte.nombre + "</button>";
+  }
+  document.getElementById("entrenoDeportes").innerHTML = html;
+  html = "";
+  for (const deporte of DEPORTES) {
+    if (borrador.deportes[deporte.id] === undefined) continue;
+    html += '<div class="fila-deporte"><span>' + deporte.nombre + "</span>";
+    if (deporte.id === "otrodeporte") {
+      html += '<input type="text" data-deporte-nombre placeholder="¿Cuál?" value="' + esc(borrador.deporteOtro) + '">';
+    }
+    html += '<label class="mini">Minutos<input type="number" min="0" step="5" inputmode="numeric" data-deporte-min="' + deporte.id +
+      '" value="' + esc(borrador.deportes[deporte.id]) + '"></label></div>';
+  }
+  if (html) html += '<p class="texto-suave">El deporte cuenta como entreno desde ' + MIN_DEPORTE + " min en total.</p>";
+  document.getElementById("entrenoDeporteMin").innerHTML = html;
   const otroTipo = document.getElementById("entrenoTipoOtro");
   otroTipo.classList.toggle("oculto", !borrador.tipos.includes("otro"));
   otroTipo.value = borrador.tipoOtro;
@@ -114,6 +147,21 @@ document.getElementById("entrenoTipos").addEventListener("click", function (even
     borrador.tipos.push(id);
   }
   pintarEntreno();
+});
+
+// Elegir deporte y escribir sus minutos
+document.getElementById("entrenoDeportes").addEventListener("click", function (evento) {
+  const id = evento.target.dataset.deporte;
+  if (id === undefined) return;
+  if (borrador.deportes[id] !== undefined) delete borrador.deportes[id];
+  else borrador.deportes[id] = "";
+  pintarEntreno();
+});
+
+document.getElementById("entrenoDeporteMin").addEventListener("input", function (evento) {
+  const objetivo = evento.target;
+  if (objetivo.dataset.deporteMin !== undefined) borrador.deportes[objetivo.dataset.deporteMin] = objetivo.value;
+  if (objetivo.dataset.deporteNombre !== undefined) borrador.deporteOtro = objetivo.value;
 });
 
 document.getElementById("entrenoTipoOtro").addEventListener("input", function (evento) {
@@ -169,8 +217,14 @@ document.getElementById("botonGuardarEntreno").addEventListener("click", functio
     .map(ej => Object.assign(ej, { nombre: ej.nombre.trim() }))
     .filter(ej => ej.nombre !== "");
   const hayWod = borrador.tipos.includes("wod") && borrador.wod.nombre.trim() !== "";
-  if (borrador.ejercicios.length === 0 && !hayWod) {
-    alert("Apunta al menos un ejercicio (o el WOD) antes de guardar.");
+  const sinMinutos = Object.keys(borrador.deportes).filter(id => !(Number(borrador.deportes[id]) > 0));
+  if (sinMinutos.length > 0) {
+    alert("Escribe los minutos de: " + sinMinutos.map(id => nombreDeporte(borrador, id)).join(", ") + ". Si no lo has hecho, quítalo.");
+    return;
+  }
+  const minutos = minutosDeporte(borrador);
+  if (borrador.ejercicios.length === 0 && !hayWod && minutos === 0) {
+    alert("Apunta al menos un ejercicio, el WOD o un deporte antes de guardar.");
     if (borrador.ejercicios.length === 0) borrador.ejercicios.push(nuevoEjercicio(""));
     pintarEntreno();
     return;
@@ -186,9 +240,16 @@ document.getElementById("botonGuardarEntreno").addEventListener("click", functio
     ej.otro = false;
   }
 
+  if (!borrador.deportes.otrodeporte) borrador.deporteOtro = "";
+
   datos.entrenos[hoy()] = borrador;
-  registroDeHoy().entreno = true; // "He entrenado hoy" se marca solo
-  avisos.push("📝 Entreno apuntado. Los PL se suman a las 00:00.");
+  const cuenta = borrador.ejercicios.length > 0 || hayWod || minutos >= MIN_DEPORTE;
+  if (cuenta) {
+    registroDeHoy().entreno = true; // "He entrenado hoy" se marca solo
+    avisos.push("📝 Entreno apuntado. Los PL se suman a las 00:00.");
+  } else {
+    avisos.push("📝 Apuntado. Para contar como entreno, el deporte tiene que sumar al menos " + MIN_DEPORTE + " min (llevas " + minutos + ").");
+  }
   guardar();
   mostrarEstado();
 });
@@ -210,10 +271,14 @@ document.getElementById("botonBorrarEntreno").addEventListener("click", function
 // TEXTOS PARA "HOY" Y "PROGRESO"
 // =====================================================
 function nombresTipos(entreno) {
-  return entreno.tipos.map(function (id) {
+  const tipos = entreno.tipos.map(function (id) {
     if (id === "otro") return entreno.tipoOtro || "Otro";
     return TIPOS_ENTRENO.find(t => t.id === id).nombre;
-  }).join(" · ");
+  });
+  for (const id of Object.keys(entreno.deportes || {})) {
+    tipos.push(nombreDeporte(entreno, id) + " " + entreno.deportes[id] + " min");
+  }
+  return tipos.join(" · ");
 }
 
 function textoEjercicio(ej) {
@@ -241,8 +306,9 @@ function mostrarEntrenoHoy() {
     return;
   }
   const cuantos = entreno.ejercicios.length;
-  caja.innerHTML = '<p class="texto-suave">📝 Entreno apuntado' + (entreno.tipos.length ? ": " + nombresTipos(entreno) : "") +
-    " · " + cuantos + (cuantos === 1 ? " ejercicio" : " ejercicios") + "</p>";
+  const tipos = nombresTipos(entreno);
+  caja.innerHTML = '<p class="texto-suave">📝 Entreno apuntado' + (tipos ? ": " + esc(tipos) : "") +
+    (cuantos > 0 ? " · " + cuantos + (cuantos === 1 ? " ejercicio" : " ejercicios") : "") + "</p>";
   boton.textContent = "📝 EDITAR ENTRENO DE HOY";
 }
 
@@ -256,7 +322,7 @@ function mostrarHistorialEntrenos() {
   for (const fecha of fechas.slice(0, 30)) {
     const entreno = datos.entrenos[fecha];
     html += '<div class="dia-entreno"><p class="dia-entreno-fecha">' + fechaCorta(fecha) +
-      (entreno.tipos.length ? " · " + nombresTipos(entreno) : "") + "</p>";
+      (nombresTipos(entreno) ? " · " + esc(nombresTipos(entreno)) : "") + "</p>";
     for (const ej of entreno.ejercicios) html += "<p>• " + textoEjercicio(ej) + "</p>";
     if (entreno.wod.nombre) {
       html += "<p>⏱ WOD " + entreno.wod.nombre + (entreno.wod.resultado ? ": " + entreno.wod.resultado : "") +

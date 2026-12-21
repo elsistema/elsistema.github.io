@@ -17,6 +17,7 @@ function completarDatos() {
   if (datos.reserva === undefined) datos.reserva = 0;
   if (datos.racha === undefined) datos.racha = 0;
   if (datos.descanso === undefined) datos.descanso = [];
+  if (datos.descansoCambios === undefined) datos.descansoCambios = {}; // 10.15: descansos movidos o fijados, por fecha
   if (datos.pausa === undefined) datos.pausa = false;
   if (datos.castigo === undefined) datos.castigo = false;
   if (datos.titulo === undefined) datos.titulo = "";
@@ -129,8 +130,53 @@ function fechaCorta(texto) {
   return leerFecha(texto).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
 }
 
+// ¿Ese día es de descanso?
+// 1.º un día ya cerrado no cambia nunca · 2.º un descanso movido o fijado · 3.º tus días de la semana (Ajustes)
 function esDescanso(texto) {
-  return datos.descanso.includes(leerFecha(texto).getDay());
+  const registro = datos.dias ? datos.dias[texto] : undefined;
+  if (registro && registro.eraDescanso !== undefined) return registro.eraDescanso;
+  if (datos.descansoCambios && datos.descansoCambios[texto] !== undefined) return datos.descansoCambios[texto];
+  return (datos.descanso || []).includes(leerFecha(texto).getDay());
+}
+
+// Lunes de la semana de esa fecha (la semana va de lunes a domingo)
+function lunesDe(texto) {
+  return sumarDias(texto, -((leerFecha(texto).getDay() + 6) % 7));
+}
+
+// Días que quedan de esta semana (después de hoy) a los que puedes mover el descanso de hoy
+function diasParaMoverDescanso() {
+  const lista = [];
+  const lunes = lunesDe(hoy());
+  for (let d = sumarDias(hoy(), 1); lunesDe(d) === lunes; d = sumarDias(d, 1)) {
+    if (!esDescanso(d)) lista.push(d);
+  }
+  return lista;
+}
+
+// Mueve el descanso de HOY a otro día de esta semana (solo se puede el mismo día)
+function moverDescanso(destino) {
+  if (!esDescanso(hoy()) || !diasParaMoverDescanso().includes(destino)) return false;
+  datos.descansoCambios[hoy()] = false;
+  datos.descansoCambios[destino] = true;
+  const registro = registroDeHoy();
+  registro.tareas[4] = false; // la 5.ª tarea cambia (estiramiento → punto débil)
+  guardar();
+  return true;
+}
+
+// Cambiar tus días de descanso en Ajustes cuenta desde mañana, y nunca más de 2 en una semana
+function cambiarDiasDescanso(nuevos) {
+  const fechaHoy = hoy();
+  if (datos.descansoCambios[fechaHoy] === undefined) datos.descansoCambios[fechaHoy] = esDescanso(fechaHoy);
+  datos.descanso = nuevos;
+  const lunes = lunesDe(fechaHoy);
+  let cuenta = 0;
+  for (let i = 0; i < 7; i++) if (esDescanso(sumarDias(lunes, i))) cuenta++;
+  for (let d = sumarDias(lunes, 6); cuenta > 2 && d > fechaHoy; d = sumarDias(d, -1)) {
+    if (esDescanso(d)) { datos.descansoCambios[d] = false; cuenta--; }
+  }
+  guardar();
 }
 
 // =====================================================
@@ -250,14 +296,15 @@ function kilosPara(maximo, reps) {
 // Combinaciones de peso × repeticiones que dan ese máximo (ej.: "100 kg × 4 · 95 kg × 6")
 function combinaciones(maximo, repsMin) {
   const lista = [];
-  for (const reps of [3, 5, 8]) {
+  const opciones = (repsMin || REPS_MINIMAS) >= REPS_COMBATE ? [5, 8, 10] : [3, 5, 8];
+  for (const reps of opciones) {
     if (reps >= (repsMin || REPS_MINIMAS)) lista.push(kilosPara(maximo, reps).toLocaleString("es-ES") + " kg × " + reps);
   }
   return lista.join(" · ");
 }
 
-function textoNecesario(prueba, necesario) {
-  if (prueba.tipo === "peso") return combinaciones(necesario);
+function textoNecesario(prueba, necesario, repsMin) {
+  if (prueba.tipo === "peso") return combinaciones(necesario, repsMin);
   if (prueba.tipo === "menos") return Math.floor(necesario) + " " + prueba.unidad;
   return Math.ceil(necesario) + " " + prueba.unidad;
 }
@@ -272,6 +319,51 @@ function textoObjetivo(prueba) {
     texto += textoNecesario(prueba, meta.necesario);
   }
   return texto;
+}
+
+// =====================================================
+// GUARDIANES (10.15): un número a batir en cada prueba
+// Ganas si superas la mayoría: 2 de 3 · con 2 pruebas, las 2 · con 1, esa
+// =====================================================
+function valorDeMarca(prueba, marca, peso) {
+  let valor = marca;
+  if (prueba.tipo === "peso") valor = maximoEstimado(marca.kg, marca.reps) / (marca.peso || peso);
+  if (prueba.edad) valor = valor * factorEdad(datos.perfil.edad);
+  return valor;
+}
+
+// La marca (en la escala de la tabla) que pide el guardián: el siguiente rango + su armadura (en % del tramo)
+function umbralGuardian(prueba, techo) {
+  const m = baremo(prueba);
+  const r = techo + 1;
+  const fin = r >= 7 ? m[7] + (m[7] - m[6]) : m[r + 1];
+  return m[r] + (fin - m[r]) * JEFES[techo].armadura / 100;
+}
+
+// Lo que tienes que hacer tú, en la unidad de la prueba (en las de peso, el máximo en kg)
+function marcaGuardian(prueba, techo) {
+  let necesario = umbralGuardian(prueba, techo);
+  if (prueba.edad) necesario = necesario / factorEdad(datos.perfil.edad);
+  if (prueba.tipo === "peso") necesario = necesario * datos.perfil.peso;
+  return necesario;
+}
+
+function textoMarcaGuardian(prueba, techo) {
+  const necesario = marcaGuardian(prueba, techo);
+  if (prueba.tipo === "peso") return "máx. ≈ " + Math.ceil(necesario) + " kg: " + combinaciones(necesario, REPS_COMBATE);
+  return textoNecesario(prueba, necesario);
+}
+
+function superaGuardian(prueba, marca, techo, peso) {
+  if (marca === undefined || marca === null) return false;
+  const valor = valorDeMarca(prueba, marca, peso);
+  const umbral = umbralGuardian(prueba, techo);
+  return prueba.tipo === "menos" ? valor <= umbral + 1e-9 : valor >= umbral - 1e-9;
+}
+
+// Golpes que necesitas según cuántas pruebas tiene el atributo
+function golpesNecesarios(cuantas) {
+  return cuantas >= 3 ? cuantas - 1 : cuantas;
 }
 
 // Puntos "con decimales" de una prueba: cuánto te falta de verdad para la siguiente división
@@ -497,6 +589,7 @@ function esLigera(registro, fecha) {
 
 // Qué casillas cuentan: en misión ligera solo core, movilidad y punto débil (las 3 últimas)
 function tareasQueCuentan(registro, fecha) {
+  if (esDescanso(fecha)) return [3, 4]; // día de descanso: solo la recuperación (movilidad y estiramiento)
   return esLigera(registro, fecha) ? [2, 3, 4] : [0, 1, 2, 3, 4];
 }
 
@@ -507,10 +600,11 @@ function misionDeHoy() {
   if (descargaActiva() && !datos.castigo) multiplicador *= DESCARGA_FACTOR;
   const numeroDia = diasEntre("2026-01-01", hoy()); // cambia cada día
   const version = versionEjercicio;
+  const descansoHoy = esDescanso(hoy()); // en descanso, la 5.ª tarea es un estiramiento suave
 
   // Punto débil (si aún no tienes rango, va rotando)
   const nombresStats = Object.keys(STATS);
-  const debil = estaDespertado() ? puntoDebil() : nombresStats[numeroDia % nombresStats.length];
+  const debil = descansoHoy ? "movilidad" : estaDespertado() ? puntoDebil() : nombresStats[numeroDia % nombresStats.length];
 
   const elegidos = [
     EJERCICIOS.empuje[numeroDia % EJERCICIOS.empuje.length],
@@ -535,7 +629,7 @@ function misionDeHoy() {
     // Las chicas: 60 % en los ejercicios de brazos (base 0)
     const sexo = (ejercicio.base === 0 && datos.perfil && datos.perfil.sexo === "m") ? FACTOR_EMPUJE_MUJER : 1;
     const cantidad = ejercicio.base === 3
-      ? base[3] * ejercicio.f * (datos.castigo ? 2 : 1)
+      ? base[3] * ejercicio.f * (datos.castigo && !descansoHoy ? 2 : 1)
       : base[ejercicio.base] * ejercicio.f * multiplicador * sexo;
     let texto;
     if (ejercicio.base === 2) {
@@ -545,7 +639,7 @@ function misionDeHoy() {
     } else {
       texto = Math.max(1, Math.round(cantidad)) + " " + ejercicio.nombre;
     }
-    if (i === 4) {
+    if (i === 4 && !descansoHoy) {
       texto = "⭐ " + texto + " (punto débil: " + STATS[debil] + ")";
     }
     tareas.push({ texto: texto, tec: ejercicio.tec });
@@ -579,6 +673,7 @@ function registroDeHoy() {
 
 // ¿Están marcadas todas las casillas que cuentan ese día?
 function casillasCompletas(registro, fecha) {
+  if (esDescanso(fecha)) return [3, 4].some(i => registro.tareas[i]); // en descanso basta con una
   const cuentan = tareasQueCuentan(registro, fecha).filter(i => i < registro.tareas.length);
   return cuentan.length > 0 && cuentan.every(i => registro.tareas[i]);
 }
@@ -593,6 +688,10 @@ function misionCumplida(registro, fecha) {
 function nivelMision(registro, fecha) {
   if (registro === undefined) return "nada";
   if (fecha === undefined) fecha = hoy();
+  // Día de descanso: si haces algo (una tarea de recuperación o un entreno), el día cuenta entero
+  if (esDescanso(fecha)) {
+    return registro.entreno || [3, 4].some(i => registro.tareas[i]) ? "completa" : "nada";
+  }
   const cuentan = tareasQueCuentan(registro, fecha).filter(i => i < registro.tareas.length);
   const hechas = cuentan.filter(i => registro.tareas[i]).length;
   if (cuentan.length > 0 && hechas === cuentan.length) return "completa";
@@ -639,9 +738,10 @@ function puntuarParcial(dia, nivel) {
 }
 
 // Cuando la misión se completa (con las casillas o entrenando)
-function completarMision(registro) {
+// En un día de descanso suma racha, pero no te saca de la Zona de Castigo (eso solo lo hace la misión doble)
+function completarMision(registro, enDescanso) {
   registro.completada = true;
-  if (datos.moribunda) {
+  if (datos.moribunda && !enDescanso) {
     // Has superado la Zona de Castigo: la llama se reaviva
     datos.racha = datos.rachaGuardada;
     datos.reavivadas = (datos.reavivadas || 0) + 1;
@@ -650,7 +750,7 @@ function completarMision(registro) {
     avisos.push("🔥 ¡LLAMA REAVIVADA! Has superado la Zona de Castigo y conservas tu racha.");
   }
   datos.racha++;
-  datos.castigo = false;
+  if (!enDescanso) datos.castigo = false;
   const llama = LLAMAS.find(l => l.desde === datos.racha && l.desde >= 7);
   if (llama) anunciar("llama", "ha alcanzado la llama «" + llama.nombre + "»: " + datos.racha + " días de racha.");
   if (datos.titulo !== "" && datos.racha >= RACHA_PERDON) {
@@ -676,6 +776,7 @@ function revisarDias() {
       }
 
       const registro = datos.dias[dia];
+      const descanso = esDescanso(dia);
       const nivel = nivelMision(registro, dia);
       const cumplido = nivel === "completa";
       const suma = sumaRacha(nivel); // antes de que cambie la Zona de Castigo
@@ -691,12 +792,14 @@ function revisarDias() {
         }
         if (cumplido && !registro.pagadoMision) {
           const casillas = casillasCompletas(registro, dia);
-          completarMision(registro);
+          completarMision(registro, descanso);
           registro.pagadoMision = true;
           if (casillas) {
             const ganados = plConRacha(PL_MISION);
             sumarPL(ganados, dia);
-            avisos.push("✔ " + fechaBonita(dia) + ": misión completada, +" + ganados + " PL.");
+            avisos.push((descanso ? "😴🔥 " + fechaBonita(dia) + ": descanso activo, +" : "✔ " + fechaBonita(dia) + ": misión completada, +") + ganados + " PL.");
+          } else if (descanso) {
+            avisos.push("😴🔥 " + fechaBonita(dia) + ": descanso activo, +1 día de racha.");
           }
         } else if (!cumplido && nivel !== "nada" && !registro.pagadoMision) {
           puntuarParcial(dia, nivel);
@@ -709,7 +812,7 @@ function revisarDias() {
         resultadoDia(dia, "cumplido");
       } else if (nivel !== "nada") {
         resultadoDia(dia, "parcial");
-      } else if (esDescanso(dia) || dia === datos.inicio) {
+      } else if (descanso || dia === datos.inicio) {
         resultadoDia(dia, "descanso");
       } else if (fallos >= MAX_FALLOS_AUSENCIA) {
         // Llevas días sin abrir la app: a partir del 3.º fallo ya no se castiga más
@@ -723,8 +826,14 @@ function revisarDias() {
     } else {
       resultadoDia(dia, "pausa");
     }
+    // El día queda cerrado: ya no se puede cambiar si fue de descanso o no
+    datos.dias[dia].eraDescanso = esDescanso(dia);
     datos.ultimoDiaRevisado = dia;
     dia = sumarDias(dia, 1);
+  }
+
+  for (const fecha of Object.keys(datos.descansoCambios)) {
+    if (fecha < sumarDias(fechaHoy, -60)) delete datos.descansoCambios[fecha];
   }
 
   if (perdonados > 0) {

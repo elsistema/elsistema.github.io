@@ -1241,3 +1241,42 @@ button:disabled { opacity: 0.5; cursor: default; }
 a:not(.boton-enlace) { color: var(--acento); text-decoration: underline; text-underline-offset: 3px; }
 a:not(.boton-enlace):visited { color: var(--acento); }
 a:not(.boton-enlace):hover { color: var(--texto); }
+
+/* ----- 10.15: día de descanso en azul ----- */
+.cal-descanso {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.6);
+}
+.cal-descanso span { color: #7dd3fc; }
+#estadoMision.mision-descanso {
+  background: linear-gradient(160deg, rgba(56, 189, 248, 0.2), rgba(56, 189, 248, 0.05));
+  border-color: rgba(56, 189, 248, 0.6);
+  box-shadow: 0 0 26px -14px #38bdf8;
+}
+.aviso-descanso {
+  color: #7dd3fc;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin: 8px 0 4px;
+}
+.descanso-hecho { color: #7dd3fc; }
+.mover-descanso {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(56, 189, 248, 0.25);
+}
+.fila-mover { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.fila-mover select { flex: 1; margin: 0; }
+.fila-mover button { flex: 0 0 auto; width: auto; margin: 0; padding-left: 14px; padding-right: 14px; }
+.dias button.activo {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #04121b;
+}
+.cal-descanso-ley { background: rgba(56, 189, 248, 0.25); color: #7dd3fc; padding: 0 5px; border-radius: 4px; }
+
+/* ----- 10.15: deportes en el registro ----- */
+.fila-deporte { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 8px; }
+.fila-deporte > span { flex: 1; padding-bottom: 12px; }
+.fila-deporte input[type="text"] { flex: 1; margin-bottom: 0; }
+.fila-deporte .mini { flex: 0 0 90px; }
