@@ -105,6 +105,8 @@ function mostrarLogros() {
     }
   }
   caja.innerHTML = html;
+  const resumen = document.getElementById("resumenLogros");
+  if (resumen) resumen.textContent = LOGROS.filter(l => datos.logros && datos.logros[l.id]).length + " / " + LOGROS.length;
 }
 
 document.getElementById("listaLogros").addEventListener("click", function (evento) {

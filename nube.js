@@ -348,7 +348,9 @@ async function mostrarEscuadra() {
     document.getElementById("irACuenta").addEventListener("click", function () {
       pestanaActual = "pantallaAjustes";
       mostrarEstado();
-      document.getElementById("cuentaNube").scrollIntoView({ behavior: "smooth" });
+      const cuenta = document.getElementById("cuentaNube");
+      if (cuenta.closest("details")) cuenta.closest("details").open = true;
+      cuenta.scrollIntoView({ behavior: "smooth" });
     });
     return;
   }

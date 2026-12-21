@@ -97,8 +97,10 @@
       <p id="estadoRango" class="grande oculto"></p>
       <div id="estadoReevaluacion"></div>
       <div id="estadoRacha"></div>
-      <p class="prueba orden" id="tituloMision" data-icono="mision">Misión diaria</p>
-      <div id="estadoMision"></div>
+      <details id="plegableMision" class="plegable plegable-mision" open>
+        <summary><span class="prueba orden" id="tituloMision" data-icono="mision">Misión diaria</span><span id="resumenMision" class="plegable-resumen"></span></summary>
+        <div id="estadoMision"></div>
+      </details>
       <button type="button" id="botonEntreno">HE ENTRENADO HOY</button>
       <div id="entrenoHoy"></div>
       <button type="button" id="botonApuntarEntreno" class="secundario">APUNTAR ENTRENO</button>
@@ -160,7 +162,7 @@
     <section id="pantallaPruebas" class="oculto">
       <p class="aviso-reciente"></p>
       <h1 data-icono="pruebas">Pruebas</h1>
-      <p class="texto-suave">Pulsa 🏆 para registrar un nuevo récord, ⓘ para ver la técnica y ✏ para corregir una marca mal escrita (solo durante 24 horas).</p>
+      <p class="texto-suave">Toca una prueba para ver la técnica o apuntar un récord.</p>
       <div id="estadoPruebas"></div>
       <button type="button" id="botonContinuar">CONTINUAR PRUEBAS</button>
     </section>
@@ -168,13 +170,6 @@
     <!-- PESTAÑA: EXPEDIENTE (día 1 frente a ahora) -->
     <section id="pantallaExpediente" class="oculto">
       <h1 data-icono="progreso">Progreso</h1>
-      <div id="seccionTarjeta" class="oculto">
-        <p class="prueba" data-icono="guardian">La Placa</p>
-        <div id="tarjetaCazador" class="tarjeta"></div>
-        <button type="button" id="botonCompartirTarjeta">COMPARTIR MI PLACA</button>
-      </div>
-      <p class="prueba" data-icono="logro">Logros y títulos</p>
-      <div id="listaLogros" class="logros"></div>
       <p class="prueba">📅 Calendario de la racha</p>
       <div class="cal-cabeza">
         <button type="button" id="calendarioAnterior" class="boton-mini">‹</button>
@@ -183,7 +178,20 @@
       </div>
       <div id="calendario" class="calendario"></div>
       <p id="calendarioResumen" class="texto-suave"></p>
-      <p class="texto-suave cal-leyenda">🔥 cumplido · 🟠 parcial · 💀 fallado · <span class="cal-descanso-ley">azul</span> descanso (😴 descansado, 🔥 descanso activo) · ⏸ pausa · ⚫ sin abrir la app · ⏳ hoy</p>
+      <p class="texto-suave cal-leyenda">🔥 cumplido · 🟠 parcial · 💀 fallado · <span class="cal-descanso-ley">azul</span> descanso · ⏸ pausa · ⚫ sin abrir</p>
+      <div id="seccionTarjeta" class="oculto">
+        <details class="plegable">
+          <summary><span class="plegable-titulo" data-icono="guardian">La Placa</span><span class="plegable-resumen"></span></summary>
+          <div id="tarjetaCazador" class="tarjeta"></div>
+          <button type="button" id="botonCompartirTarjeta">COMPARTIR MI PLACA</button>
+        </details>
+      </div>
+      <details class="plegable">
+        <summary><span class="plegable-titulo" data-icono="logro">Logros y títulos</span><span id="resumenLogros" class="plegable-resumen"></span></summary>
+        <div id="listaLogros" class="logros"></div>
+      </details>
+      <details class="plegable">
+        <summary><span class="plegable-titulo">📊 Tu evolución</span><span class="plegable-resumen">día 1 → ahora</span></summary>
       <div id="expedienteContenido">
         <p id="expedienteFechas" class="texto-suave"></p>
         <p class="prueba">Rango global en el tiempo</p>
@@ -196,8 +204,11 @@
       <p id="expedienteVacio" class="texto-suave">Completa la Prueba de Despertar para abrir tu expediente.</p>
       <p class="prueba">🏅 Mejores marcas de tus entrenos</p>
       <div id="mejoresMarcas"></div>
-      <p class="prueba">📝 Historial de entrenos</p>
-      <div id="historialEntrenos"></div>
+      </details>
+      <details class="plegable">
+        <summary><span class="plegable-titulo">📝 Historial de entrenos</span></summary>
+        <div id="historialEntrenos"></div>
+      </details>
     </section>
 
     <!-- PESTAÑA: CÓDICE -->
@@ -359,43 +370,61 @@
     <section id="pantallaAjustes" class="oculto">
       <h1 data-icono="ajustes">Ajustes</h1>
       <button type="button" class="boton-codice" data-ir="pantallaCodice"><span data-icono="codice"></span> CÓDICE: CÓMO FUNCIONA TODO</button>
-      <p class="prueba">😴 Días de descanso (máx. 2)</p>
-      <div id="estadoDescanso" class="dias"></div>
-      <p class="texto-suave">Los cambios cuentan desde mañana. Si en tu día de descanso te surge un partido, muévelo ese mismo día desde la misión.</p>
-      <p class="prueba">⏸ Pausa</p>
-      <button type="button" id="botonPausa" class="secundario"></button>
-      <p class="prueba">🌙 Semana de descarga</p>
-      <button type="button" id="botonDescarga" class="secundario"></button>
-      <p class="texto-suave">Cuando notes el cuerpo cargado: 7 días con un 40 % menos de volumen en la misión. Racha y PL igual. Una cada 4 semanas.</p>
-      <p class="prueba">🔊 Sonidos</p>
-      <button type="button" id="botonSonidos" class="secundario"></button>
-      <p class="texto-suave">Avisos, tareas, récords, combates y cronómetro. La vibración sigue funcionando aunque los quites.</p>
-      <p class="prueba">⚧ Baremos</p>
-      <select id="ajusteSexo">
-        <option value="h">Hombre</option>
-        <option value="m">Mujer</option>
-      </select>
-      <p class="prueba">📍 Modalidad</p>
-      <p id="textoMaterial" class="texto-suave"></p>
-      <p class="prueba">⚖ Peso corporal</p>
-      <form id="formPeso">
-        <input id="nuevoPeso" type="number" min="30" max="250" step="0.1" placeholder="Nuevo peso (kg)" required>
-        <button type="submit" class="secundario">ACTUALIZAR PESO</button>
-      </form>
-      <p class="prueba">☁ Cuenta</p>
-      <div id="cuentaNube"></div>
-      <p class="prueba">💾 Copia de seguridad</p>
-      <p id="textoCopia" class="texto-suave"></p>
-      <button type="button" id="botonDescargarCopia" class="secundario">DESCARGAR COPIA</button>
-      <button type="button" id="botonRestaurarCopia" class="secundario">RESTAURAR COPIA</button>
-      <input type="file" id="archivoCopia" accept=".json,application/json" class="oculto">
-      <p class="prueba">💬 Sugerencias</p>
-      <p class="texto-suave">¿Algo falla o se te ocurre una mejora? Es anónimo: no pongas datos personales.</p>
-      <a id="botonSugerencia" class="boton-enlace oculto" target="_blank" rel="noopener">💬 ENVIAR SUGERENCIA</a>
-      <p class="prueba">📜 Privacidad</p>
-      <p class="texto-suave"><a href="privacidad.html" target="_blank" rel="noopener">Leer la política de privacidad</a></p>
-      <p class="prueba">☠ Zona peligrosa</p>
-      <button type="button" id="botonReiniciar" class="enlace">Reiniciar todo (borra tus datos)</button>
+      <details class="plegable grupo-ajustes">
+        <summary><span class="plegable-titulo">🏋 Mi entreno</span><span class="plegable-resumen">descanso · pausa</span></summary>
+        <p class="prueba">😴 Días de descanso (máx. 2)</p>
+        <div id="estadoDescanso" class="dias"></div>
+        <p class="texto-suave">Los cambios cuentan desde mañana. Si en tu día de descanso te surge un partido, muévelo ese mismo día desde la misión.</p>
+        <p class="prueba">⏸ Pausa</p>
+        <button type="button" id="botonPausa" class="secundario"></button>
+        <p class="prueba">🌙 Semana de descarga</p>
+        <button type="button" id="botonDescarga" class="secundario"></button>
+        <p class="texto-suave">Cuando notes el cuerpo cargado: 7 días con un 40 % menos de volumen en la misión. Racha y PL igual. Una cada 4 semanas.</p>
+      </details>
+      <details class="plegable grupo-ajustes">
+        <summary><span class="plegable-titulo">👤 Mi perfil</span><span class="plegable-resumen">peso · baremos</span></summary>
+        <p class="prueba">⚧ Baremos</p>
+        <select id="ajusteSexo">
+          <option value="h">Hombre</option>
+          <option value="m">Mujer</option>
+        </select>
+        <p class="prueba">📍 Modalidad</p>
+        <p id="textoMaterial" class="texto-suave"></p>
+        <p class="prueba">⚖ Peso corporal</p>
+        <form id="formPeso">
+          <input id="nuevoPeso" type="number" min="30" max="250" step="0.1" placeholder="Nuevo peso (kg)" required>
+          <button type="submit" class="secundario">ACTUALIZAR PESO</button>
+        </form>
+      </details>
+      <details class="plegable grupo-ajustes">
+        <summary><span class="plegable-titulo">☁ Cuenta</span><span class="plegable-resumen"></span></summary>
+        <p class="prueba">☁ Cuenta</p>
+        <div id="cuentaNube"></div>
+        <p class="prueba">💾 Copia de seguridad</p>
+        <p id="textoCopia" class="texto-suave"></p>
+        <button type="button" id="botonDescargarCopia" class="secundario">DESCARGAR COPIA</button>
+        <button type="button" id="botonRestaurarCopia" class="secundario">RESTAURAR COPIA</button>
+        <input type="file" id="archivoCopia" accept=".json,application/json" class="oculto">
+      </details>
+      <details class="plegable grupo-ajustes">
+        <summary><span class="plegable-titulo">🔊 Sonidos</span><span class="plegable-resumen"></span></summary>
+        <p class="prueba">🔊 Sonidos</p>
+        <button type="button" id="botonSonidos" class="secundario"></button>
+        <p class="texto-suave">Avisos, tareas, récords, combates y cronómetro. La vibración sigue funcionando aunque los quites.</p>
+      </details>
+      <details class="plegable grupo-ajustes">
+        <summary><span class="plegable-titulo">💬 Ayuda</span><span class="plegable-resumen"></span></summary>
+        <p class="prueba">💬 Sugerencias</p>
+        <p class="texto-suave">¿Algo falla o se te ocurre una mejora? Es anónimo: no pongas datos personales.</p>
+        <a id="botonSugerencia" class="boton-enlace oculto" target="_blank" rel="noopener">💬 ENVIAR SUGERENCIA</a>
+        <p class="prueba">📜 Privacidad</p>
+        <p class="texto-suave"><a href="privacidad.html" target="_blank" rel="noopener">Leer la política de privacidad</a></p>
+      </details>
+      <details class="plegable grupo-ajustes">
+        <summary><span class="plegable-titulo">☠ Zona peligrosa</span><span class="plegable-resumen"></span></summary>
+        <p class="prueba">☠ Zona peligrosa</p>
+        <button type="button" id="botonReiniciar" class="enlace">Reiniciar todo (borra tus datos)</button>
+      </details>
       <p id="textoVersion" class="texto-suave version"></p>
     </section>
   </main>

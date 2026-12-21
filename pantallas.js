@@ -671,11 +671,7 @@ function mostrarEstado() {
 
   document.getElementById("estadoNombre").textContent = tratamiento() + " " + perfil.nombre;
   document.getElementById("estadoTitulo").textContent = datos.titulo ? "☠ " + datos.titulo : (tituloVisible() ? "«" + tituloVisible() + "»" : "");
-  let textoDatos = perfil.edad + " años · " + perfil.peso + " kg";
-  if (factorEdad(perfil.edad) > 1) {
-    textoDatos += " · Coeficiente de edad ×" + factorEdad(perfil.edad);
-  }
-  document.getElementById("estadoDatos").textContent = textoDatos;
+  document.getElementById("estadoDatos").textContent = perfil.edad + " años · " + perfil.peso + " kg";
 
   // Rango y stats
   const rango = document.getElementById("estadoRango");
@@ -716,23 +712,7 @@ function mostrarEstado() {
   mostrarCabecera();
   mostrarMision();
 
-  // Lista de pruebas (con récord y "lo que te falta")
-  let htmlPruebas = "";
-  for (const prueba of PRUEBAS) {
-    let resultado = "Pendiente";
-    if (datos.marcas[prueba.id] !== undefined) {
-      resultado = textoMarca(prueba) + " · " + nombreRango(puntosPrueba(prueba));
-      if (sePuedeCorregir(prueba)) {
-        resultado += '<button type="button" class="boton-mini" data-corregir="' + prueba.id + '">✏</button>';
-      }
-      if (despertado) {
-        resultado += '<button type="button" class="boton-mini" data-record="' + prueba.id + '">🏆</button>';
-        resultado += '<span class="falta">' + textoObjetivo(prueba) + "</span>";
-      }
-    }
-    htmlPruebas += fila(prueba.nombre + botonTecnica(prueba.id), resultado);
-  }
-  document.getElementById("estadoPruebas").innerHTML = htmlPruebas;
+  document.getElementById("estadoPruebas").innerHTML = htmlListaPruebas(despertado);
   document.getElementById("botonContinuar").classList.toggle("oculto", despertado);
 
   // Días de descanso
@@ -770,6 +750,8 @@ function mostrarMision() {
   if (datos.pausa) {
     caja.innerHTML = '<p class="texto-suave">⏸ Modo pausa activo. No hay misiones ni penalizaciones.</p>';
     botonEntreno.classList.add("oculto");
+    plegarMision(false, false, 0, 0);
+    document.getElementById("resumenMision").textContent = "⏸ en pausa";
     return;
   }
   botonEntreno.classList.remove("oculto");
@@ -849,6 +831,7 @@ function mostrarMision() {
   }
   caja.innerHTML = html;
   actualizarReloj();
+  plegarMision(nivel === "completa", descansoHoy, hechas, total);
 
   if (registro.entreno) {
     botonEntreno.textContent = "✔ ENTRENO MARCADO (pulsa para quitarlo)";
@@ -857,6 +840,19 @@ function mostrarMision() {
     botonEntreno.textContent = "HE ENTRENADO HOY (+" + plConRacha(PL_ENTRENO) + " PL a las 00:00)";
     botonEntreno.classList.remove("activo");
   }
+}
+
+// La misión está abierta mientras queda algo por hacer y se pliega sola al cumplirla.
+// Si la abres o la cierras tú, se respeta hasta que cambie su estado.
+let misionCumplidaAntes = null;
+function plegarMision(cumplida, descanso, hechas, total) {
+  const plegable = document.getElementById("plegableMision");
+  if (misionCumplidaAntes !== cumplida) {
+    plegable.open = !cumplida;
+    misionCumplidaAntes = cumplida;
+  }
+  document.getElementById("resumenMision").textContent = cumplida ? (descanso ? "✔ descanso activo" : "✔ cumplida")
+    : total > 0 ? (descanso ? "😴 descanso · " : "") + hechas + " / " + total : "";
 }
 
 // La llama de la racha (dibujada con SVG)
@@ -901,7 +897,67 @@ function mostrarRacha() {
 
 
 
-// Botones de récord (🏆) en las pruebas
+// Pestaña Pruebas: las 5 especialidades se despliegan; cada prueba se abre al tocarla
+const especialidadesAbiertas = new Set();
+let pruebaAbierta = null;
+
+function marcaCorta(prueba, marca) {
+  if (marca === undefined) return "—";
+  return prueba.tipo === "peso" ? marca.kg.toLocaleString("es-ES") + " kg × " + marca.reps : textoDe(prueba, marca);
+}
+
+function htmlListaPruebas(despertado) {
+  let html = "";
+  for (const stat of Object.keys(STATS)) {
+    const pruebas = PRUEBAS.filter(p => p.stat === stat);
+    if (pruebas.length === 0) continue;
+    const hechas = pruebas.filter(p => datos.marcas[p.id] !== undefined).length;
+    const resumen = despertado ? galon(Math.floor(puntosStat(stat) / 100), "galon-mini") : hechas + " / " + pruebas.length;
+    html += '<details class="plegable especialidad" data-especialidad="' + stat + '"' + (especialidadesAbiertas.has(stat) ? " open" : "") + ">" +
+      '<summary><span class="plegable-titulo">' + STATS[stat] + '</span><span class="plegable-resumen">' + resumen + "</span></summary>";
+    for (const prueba of pruebas) {
+      const marca = datos.marcas[prueba.id];
+      const abierta = pruebaAbierta === prueba.id;
+      const color = marca !== undefined && despertado ? ASPECTO_RANGOS[Math.min(7, Math.floor(puntosPrueba(prueba) / 100))].c : "transparent";
+      html += '<button type="button" class="prueba-fila' + (abierta ? " abierta" : "") + '" data-abrir-prueba="' + prueba.id + '">' +
+        "<span>" + prueba.nombre + "</span>" +
+        '<span class="prueba-marca">' + (marca === undefined ? '<i class="texto-suave">Pendiente</i>' : marcaCorta(prueba, marca)) +
+        '<i class="punto-rango" style="background:' + color + '"></i></span></button>';
+      if (abierta) {
+        html += '<div class="prueba-detalle">';
+        if (marca !== undefined && despertado) {
+          const meta = marcaNecesaria(prueba);
+          html += '<p class="texto-suave">' + (meta === null ? "👑 Has llegado al máximo." : "Para subir de nivel: <b>" +
+            (prueba.tipo === "peso" ? combinaciones(meta.necesario, 3, [3, 5, 8, 10]) : textoNecesario(prueba, meta.necesario)) + "</b>") + "</p>";
+        }
+        html += '<div class="prueba-botones">';
+        if (TECNICA[prueba.id] !== undefined) html += '<button type="button" class="secundario" data-tecnica="' + prueba.id + '">ⓘ TÉCNICA</button>';
+        if (marca !== undefined && despertado) html += '<button type="button" data-record="' + prueba.id + '">🏆 NUEVO RÉCORD</button>';
+        if (marca !== undefined && sePuedeCorregir(prueba)) html += '<button type="button" class="secundario" data-corregir="' + prueba.id + '">✏ CORREGIR</button>';
+        html += "</div></div>";
+      }
+    }
+    html += "</details>";
+  }
+  return html;
+}
+
+document.getElementById("estadoPruebas").addEventListener("toggle", function (evento) {
+  const caja = evento.target;
+  if (!caja.dataset || !caja.dataset.especialidad) return;
+  if (caja.open) especialidadesAbiertas.add(caja.dataset.especialidad);
+  else especialidadesAbiertas.delete(caja.dataset.especialidad);
+}, true);
+
+// Tocar una prueba la abre (técnica, récord, corregir)
+document.getElementById("estadoPruebas").addEventListener("click", function (evento) {
+  const fila = evento.target.closest("[data-abrir-prueba]");
+  if (fila === null) return;
+  pruebaAbierta = pruebaAbierta === fila.dataset.abrirPrueba ? null : fila.dataset.abrirPrueba;
+  document.getElementById("estadoPruebas").innerHTML = htmlListaPruebas(estaDespertado());
+});
+
+// Botones de récord (🏆) y corregir (✏) en las pruebas
 document.getElementById("estadoPruebas").addEventListener("click", function (evento) {
   const boton = evento.target;
   const id = boton.dataset.record || boton.dataset.corregir;

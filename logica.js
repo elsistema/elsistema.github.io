@@ -314,7 +314,7 @@ function textoObjetivo(prueba) {
   if (meta === null) return "Has llegado a Maestro";
   let texto = "Siguiente → " + nombreRango(meta.objetivo) + ": ";
   if (prueba.tipo === "peso") {
-    texto += "máx. ≈ " + Math.ceil(meta.necesario) + " kg (" + combinaciones(meta.necesario) + ")";
+    texto += combinaciones(meta.necesario, 3, [3, 5, 8, 10]);
   } else {
     texto += textoNecesario(prueba, meta.necesario);
   }
