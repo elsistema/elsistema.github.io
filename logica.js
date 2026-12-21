@@ -337,6 +337,28 @@ function esCombateDeRango(escalon) {
   return escalon % 4 === 3;
 }
 
+// Parte de la armadura del guardián que lleva cada rival: sube en cada división y el guardián lleva la máxima
+const ARMADURA_COMBATE = [0.15, 0.25, 0.35, 0.6];
+
+// A quién te enfrentas en ese escalón: 3 rivales de división y, al final, el guardián del rango
+function rivalDeEscalon(escalon) {
+  const indice = jefeDeEscalon(escalon);
+  const jefe = JEFES[indice];
+  const base = esCombateDeRango(escalon) ? jefe : RIVALES[indice][escalon % 4];
+  const exp = esCombateDeRango(escalon) ? EXPEDIENTES[indice] : base;
+  return { nombre: base.nombre, la: !!base.la, reto: base.reto, victoria: base.victoria, derrota: base.derrota,
+    num: exp.num, perfil: exp.perfil, guardian: esCombateDeRango(escalon), indice: indice,
+    armadura: Math.round(jefe.armadura * ARMADURA_COMBATE[escalon % 4]) };
+}
+
+// «al Teniente Sato» / «a la Teniente Laurent»; «el …» / «la …»
+function alRival(rival) {
+  return (rival.la ? "a la " : "al ") + rival.nombre;
+}
+function elRival(rival) {
+  return (rival.la ? "la " : "el ") + rival.nombre;
+}
+
 function valorDeMarca(prueba, marca, peso) {
   let valor = marca;
   if (prueba.tipo === "peso") valor = maximoEstimado(marca.kg, marca.reps) / (marca.peso || peso);
@@ -346,8 +368,7 @@ function valorDeMarca(prueba, marca, peso) {
 
 // La marca (en la escala de la tabla) que pide el guardián para subir del escalón al siguiente, con su armadura
 function umbralGuardian(prueba, escalon) {
-  const jefe = JEFES[jefeDeEscalon(escalon)];
-  const puntos = (escalon + 1) * 25 + jefe.armadura * (esCombateDeRango(escalon) ? 0.5 : 0.25);
+  const puntos = (escalon + 1) * 25 + rivalDeEscalon(escalon).armadura;
   const m = baremo(prueba);
   const r = Math.min(7, Math.floor(puntos / 100));
   const fin = r >= 7 ? m[7] + (m[7] - m[6]) : m[r + 1];
@@ -400,7 +421,7 @@ function combateActual() {
     datos.desafio = desafio;
     guardar();
   }
-  return { escalon: escalon, jefe: jefeDeEscalon(escalon), deRango: esCombateDeRango(escalon),
+  return { escalon: escalon, jefe: jefeDeEscalon(escalon), rival: rivalDeEscalon(escalon), deRango: esCombateDeRango(escalon),
     pruebas: desafio.pruebas.map(id => PRUEBAS.find(p => p.id === id)) };
 }
 

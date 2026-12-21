@@ -235,7 +235,7 @@ const EXTRAS = {
 // =====================================================
 const JEFES = [
   { // Hierro → Bronce
-    nombre: "Soldado Ryan", armadura: 0,
+    nombre: "Soldado Ryan", armadura: 4,
     reto: "«Todos empiezan conmigo. Enséñame que no eres uno más.»",
     victoria: "«Pasa. Te lo has ganado.»",
     derrota: "«Todavía no. Vuelve cuando seas otro.»"
@@ -276,6 +276,70 @@ const JEFES = [
     victoria: "«Treinta años esperando… Lo has conseguido. Bienvenido a la cima, Leyenda.»",
     derrota: "«Por un punto o por cien, la Escala no perdona. Lo sé mejor que nadie.»"
   }
+];
+
+// =====================================================
+// RIVALES DE DIVISIÓN (10.17): 3 por rango, del mismo grado que su guardián.
+// Se enfrentan en IV → III, III → II y II → I. El paso al rango siguiente es contra el guardián (JEFES).
+// la: true → se dice «la» (la Sargento Ibarra)
+// =====================================================
+const RIVALES = [
+  [ // Hierro (antes de Soldado Ryan)
+    { nombre: "Soldado Novak", num: "0101-N", perfil: "El que te recibe el primer día. Grita mucho, [[pero en el fondo quiere que pases.]]",
+      reto: "«¿Primer día? Se nota. Vamos a ver de qué estás hecho.»", victoria: "«Vale. No eres de los que se van a la primera.»", derrota: "«Tranquilo. Aquí todos caen la primera vez.»" },
+    { nombre: "Soldado Ortega", la: true, num: "0104-O", perfil: "Nunca ha faltado a un entrenamiento. [[Ni con fiebre ni con nieve.]]",
+      reto: "«Yo no soy más fuerte que tú. Solo vengo todos los días.»", victoria: "«Sigue viniendo. Así se gana.»", derrota: "«Vuelve mañana. Y pasado. Y al otro.»" },
+    { nombre: "Soldado Kane", num: "0109-K", perfil: "Le llaman «el Muro». [[Nadie le ha movido de su sitio en dos años.]]",
+      reto: "«Para llegar a Ryan tienes que pasar por mí. Y yo no me muevo.»", victoria: "«Me has movido. Ryan te espera.»", derrota: "«El Muro sigue en pie.»" }
+  ],
+  [ // Bronce (antes de Cabo Miller)
+    { nombre: "Cabo Duarte", num: "0201-D", perfil: "Siempre con el cronómetro en la mano. [[Mide hasta los descansos entre series.]]",
+      reto: "«Tienes los segundos contados. Literalmente.»", victoria: "«Buen tiempo. Apuntado.»", derrota: "«Te has dormido entre series. Se nota.»" },
+    { nombre: "Cabo Fischer", la: true, num: "0206-F", perfil: "Fue gimnasta. [[Se fija en cada rodilla que se mete hacia dentro.]]",
+      reto: "«Rango completo o no cuenta. Aquí no se hacen medias repeticiones.»", victoria: "«Limpio. Así sí.»", derrota: "«Medias repeticiones, medios resultados.»" },
+    { nombre: "Cabo Grant", num: "0211-G", perfil: "El más callado de Bronce. [[Dicen que fue Miller quien le enseñó a contar.]]",
+      reto: "«Miller cuenta. Yo solo miro. Y lo veo todo.»", victoria: "«Miller va a estar contento contigo.»", derrota: "«Lo he visto. Todavía no.»" }
+  ],
+  [ // Plata (antes de Sargento Walker)
+    { nombre: "Sargento Ibarra", la: true, num: "0302-I", perfil: "Dirige el calentamiento de toda la Plata. [[No se ha lesionado nunca.]]",
+      reto: "«¿Has calentado? Porque yo sí. Y llevo una hora.»", victoria: "«Bien preparado. Eso es medio combate.»", derrota: "«Nadie gana con el cuerpo frío.»" },
+    { nombre: "Sargento Petrov", num: "0318-P", perfil: "Levanta piedras en su pueblo desde niño. [[No sabe lo que es una máquina de gimnasio.]]",
+      reto: "«Nada de máquinas. Hierro, suelo y tú.»", victoria: "«Tienes fuerza de verdad.»", derrota: "«Fuerza de máquina. Aquí no sirve.»" },
+    { nombre: "Sargento Doyle", num: "0331-D", perfil: "La mano derecha de Walker. [[Habla todavía menos que él.]]",
+      reto: "«…»", victoria: "«Pasa.»", derrota: "«Otra vez.»" }
+  ],
+  [ // Oro (antes de Teniente Jackson)
+    { nombre: "Teniente Laurent", la: true, num: "0401-L", perfil: "Planifica cada entreno en una libreta. [[Lleva doce libretas llenas.]]",
+      reto: "«Sin plan, solo te estás moviendo. ¿Cuál es el tuyo?»", victoria: "«Se nota que tienes un plan.»", derrota: "«Apúntalo todo y vuelve.»" },
+    { nombre: "Teniente Okafor", num: "0403-O", perfil: "Corre cada mañana antes de entrar de guardia. [[Nunca ha dicho cuántos kilómetros.]]",
+      reto: "«Aguantar es fácil los primeros cinco minutos. Veamos el resto.»", victoria: "«Aguantas. Bien.»", derrota: "«Te ha faltado fondo.»" },
+    { nombre: "Teniente Sato", num: "0406-S", perfil: "Volvió de una lesión de espalda más fuerte que antes. [[Tardó un año entero.]]",
+      reto: "«La paciencia también se entrena. Yo tuve un año para aprenderlo.»", victoria: "«Paciencia y constancia. Lo tienes.»", derrota: "«Paciencia. Yo también tardé.»" }
+  ],
+  [ // Platino (antes de Capitán Hayes)
+    { nombre: "Capitana Lowe", la: true, num: "0507-L", perfil: "Graba cada serie y la ve a cámara lenta. [[Tiene más vídeos de sentadillas que fotos de vacaciones.]]",
+      reto: "«Te estoy grabando. Que quede bonito.»", victoria: "«Esto lo guardo para enseñarlo.»", derrota: "«Míralo a cámara lenta. Ahí está el fallo.»" },
+    { nombre: "Capitán Brandt", num: "0513-B", perfil: "Entrenó a la unidad de montaña. [[Sube corriendo lo que otros suben andando.]]",
+      reto: "«Aquí arriba el aire pesa. ¿Lo notas?»", victoria: "«Te has hecho a la altura.»", derrota: "«Te falta aire. Baja y vuelve.»" },
+    { nombre: "Capitán Silva", num: "0520-S", perfil: "Fue el rival de Hayes durante diez años. [[Nunca le ganó, pero nunca dejó de intentarlo.]]",
+      reto: "«Si me ganas a mí, Hayes va a querer verte.»", victoria: "«Ve. Hayes te está esperando.»", derrota: "«Todavía no estás para Hayes.»" }
+  ],
+  [ // Esmeralda (antes de Comandante Brooks)
+    { nombre: "Comandante Reed", la: true, num: "0551-R", perfil: "No usa reloj. [[Sabe la hora por cómo le late el corazón.]]",
+      reto: "«Escucha tu respiración. Te va a decir que te rindas. Ignórala.»", victoria: "«La has ignorado. Bien hecho.»", derrota: "«Le has hecho caso a tu respiración.»" },
+    { nombre: "Comandante Kerr", num: "0558-K", perfil: "Hace cada entreno dos veces: una por él y otra por quien no pudo. [[Nunca dice por quién.]]",
+      reto: "«Yo entreno por dos. ¿Tú por cuántos?»", victoria: "«Hoy has entrenado por dos.»", derrota: "«Hoy no llegabas ni por uno.»" },
+    { nombre: "Comandante Hale", num: "0566-H", perfil: "Lleva años a la sombra de Brooks. [[Dicen que una vez casi consiguió cansarle.]]",
+      reto: "«Brooks no se cansa. Yo casi tampoco. ¿Y tú?»", victoria: "«Ni yo he podido cansarte. Brooks lo va a intentar.»", derrota: "«Cansado. Como todos.»" }
+  ],
+  [ // Diamante (antes de Coronel Graves)
+    { nombre: "Coronela Wren", la: true, num: "0601-W", perfil: "La más joven en llegar a Diamante. [[Desde entonces nadie le ha batido un récord.]]",
+      reto: "«Llegué aquí con 25 años. No me impresiona tu edad. Me impresionan las marcas.»", victoria: "«Me has impresionado.»", derrota: "«Todavía no me impresionas.»" },
+    { nombre: "Coronel Rourke", num: "0605-R", perfil: "Dejó la Escala una vez y volvió. [[Tardó cinco años en recuperar lo perdido.]]",
+      reto: "«Yo lo perdí todo una vez. No dejes que te pase.»", victoria: "«Esto ya no te lo quita nadie.»", derrota: "«Caer no es perderlo todo. Vuelve.»" },
+    { nombre: "Coronel Thorne", num: "0609-T", perfil: "El escolta de Graves. [[Nadie llega a la cima sin pasar por él.]]",
+      reto: "«Graves lleva treinta años esperando. Yo decido si le haces perder el tiempo.»", victoria: "«Pasa. Graves lleva mucho esperando a alguien como tú.»", derrota: "«Graves seguirá esperando.»" }
+  ]
 ];
 
 // =====================================================

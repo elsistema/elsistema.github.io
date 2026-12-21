@@ -161,7 +161,7 @@ function abrirPaso(p) {
   const titulos = {
     despertar: "PRUEBA DE DESPERTAR",
     record: "🏆 NUEVO RÉCORD",
-    examen: "⚔ COMBATE: " + (combate ? JEFES[combate.jefe].nombre.toUpperCase() : ""),
+    examen: "⚔ COMBATE: " + (combate ? combate.rival.nombre.toUpperCase() : ""),
     reevaluacion: "🔄 REEVALUACIÓN",
     corregir: "✏ CORREGIR MARCA"
   };
@@ -459,16 +459,16 @@ function abrirCombate() {
   const permiso = puedeDesafiar();
   if (datos.escalon === undefined || datos.escalon >= ESCALON_MAXIMO) return;
   combate = combateActual();
-  const jefe = JEFES[combate.jefe];
+  const jefe = combate.rival;
   const golpes = golpesNecesarios(combate.pruebas.length);
 
   let html = '<p class="modo">' + (combate.deRango ? "⚔ COMBATE DE RANGO" : "⚔ COMBATE DE DIVISIÓN") + "</p>";
-  html += expedienteJefe(combate.jefe, combate.escalon);
+  html += expedienteJefe(combate.escalon);
   html += '<p class="prueba" style="margin-top:12px">🎲 Tus pruebas de hoy</p>';
   for (const prueba of combate.pruebas) {
     html += fila(STATS[prueba.stat].split(" ")[0] + " " + prueba.nombre, textoMarcaGuardian(prueba, combate.escalon));
   }
-  html += '<p class="texto-suave">Supera <b>' + golpes + " de las " + combate.pruebas.length + "</b> y " + jefe.nombre + " cae: subes a <b>" +
+  html += '<p class="texto-suave">Supera <b>' + golpes + " de las " + combate.pruebas.length + "</b> y " + elRival(jefe) + " cae: subes a <b>" +
     textoEscalon(combate.escalon + 1) + "</b> (+" + (combate.deRango ? PL_VICTORIA : PL_VICTORIA_DIVISION) + " PL)." +
     " En las de peso vale cualquier opción (de 3 a 10 repeticiones). El combate cuenta como tu entreno de hoy.</p>";
   if (!permiso.si) {
@@ -487,11 +487,11 @@ function abrirCombate() {
 function htmlProximoCombate() {
   if (!estaDespertado() || datos.escalon === undefined) return "";
   if (datos.escalon >= ESCALON_MAXIMO) return '<p class="pieza-falta">👑 Has vencido a todos los guardianes. Eres Maestro.</p>';
-  const jefe = JEFES[jefeDeEscalon(datos.escalon)];
+  const jefe = rivalDeEscalon(datos.escalon);
   const permiso = puedeDesafiar();
   const llevas = Math.min(PL_PARA_COMBATE, datos.plCombate || 0);
   let html = '<div class="proximo-combate' + (permiso.si ? " listo" : "") + '">' +
-    '<p class="pc-titulo">⚔ ' + (esCombateDeRango(datos.escalon) ? "Combate de rango" : "Próximo combate") + ": <b>" + jefe.nombre + "</b></p>" +
+    '<p class="pc-titulo">⚔ ' + (jefe.guardian ? "Combate final contra el guardián" : "Próximo rival") + ": <b>" + jefe.nombre + "</b></p>" +
     '<p class="texto-suave">' + textoEscalon(datos.escalon) + " → " + textoEscalon(datos.escalon + 1) + "</p>";
   if (permiso.si) {
     html += '<button type="button" data-desafio="1">⚔ DESAFIAR AL GUARDIÁN</button>';
@@ -578,7 +578,7 @@ document.getElementById("golpe").addEventListener("click", function () {
 
 // Al terminar las pruebas del combate
 function resolverCombate() {
-  const jefe = JEFES[combate.jefe];
+  const jefe = combate.rival;
   const escalon = combate.escalon;
 
   // Las marcas del combate van a tu historial; si alguna es mejor que tu récord, pasa a ser tu marca
@@ -623,12 +623,12 @@ function resolverCombate() {
     if (datos.escalon >= ESCALON_MAXIMO) datos.leyenda = true;
     sumarPL(premio);
     datos.plCombate = 0; // la recompensa no cuenta para el siguiente combate
-    anunciar("victoria", "ha vencido a " + jefe.nombre + " y sube a " + textoEscalon(datos.escalon) + ".");
+    anunciar("victoria", "ha vencido " + alRival(jefe) + " y sube a " + textoEscalon(datos.escalon) + ".");
     html += '<div class="barra vida"><div style="width: 0%"></div></div>';
     html += '<p class="victoria">🏆 ¡VICTORIA!</p>';
     html += '<p class="frase-jefe">' + jefe.victoria + "</p>";
-    html += '<p class="texto-suave">' + jefe.nombre + " ha caído. Subes a " + textoEscalon(datos.escalon).toUpperCase() + ". +" + premio + " PL.</p>";
-    avisos.push("⚔ ¡VICTORIA! Has vencido al " + jefe.nombre + ". Rango: " + textoEscalon(datos.escalon) + ".");
+    html += '<p class="texto-suave">' + elRival(jefe).replace(/^./, c => c.toUpperCase()) + " ha caído. Subes a " + textoEscalon(datos.escalon).toUpperCase() + ". +" + premio + " PL.</p>";
+    avisos.push("⚔ ¡VICTORIA! Has vencido " + alRival(jefe) + ". Rango: " + textoEscalon(datos.escalon) + ".");
     if (combate.deRango) {
       pantallaAscenso(jefe, combate.jefe, null);
     } else {
@@ -639,11 +639,11 @@ function resolverCombate() {
     html += '<div class="barra vida"><div style="width: ' + porcentaje + '%"></div></div>';
     html += '<p class="derrota">💀 DERROTA</p>';
     html += '<p class="frase-jefe">' + jefe.derrota + "</p>";
-    html += '<p class="texto-suave">Al ' + jefe.nombre + " le queda un " + porcentaje + " % de vida. Junta otros " + PL_PARA_COMBATE +
+    html += '<p class="texto-suave">' + alRival(jefe).replace(/^a/, "A") + " le queda un " + porcentaje + " % de vida. Junta otros " + PL_PARA_COMBATE +
       " PL y vuelve a desafiarle (con pruebas nuevas). El combate cuenta como tu entreno de hoy.</p>";
     sonar("derrota");
     vibrar([300]);
-    avisos.push("💀 Derrota contra el " + jefe.nombre + ". Junta " + PL_PARA_COMBATE + " PL y vuelve a intentarlo.");
+    avisos.push("💀 Derrota contra " + elRival(jefe) + ". Junta " + PL_PARA_COMBATE + " PL y vuelve a intentarlo.");
   }
   apuntarEvolucion();
   guardar();
@@ -1353,22 +1353,26 @@ function golpesConRecords(escalon) {
   return "superarías " + golpes + " de " + pruebas.length + " (necesitas " + golpesNecesarios(pruebas.length) + ")";
 }
 
-function expedienteJefe(indice, escalon) {
-  const jefe = JEFES[indice];
-  const exp = EXPEDIENTES[indice];
-  const abierto = jefeDesclasificado(indice);
-  const perfil = exp.perfil.replace(/\[\[(.+?)\]\]/g, abierto ? "$1" : '<span class="tachado">$1</span>');
+function expedienteJefe(escalon) {
+  const rival = rivalDeEscalon(escalon);
+  const indice = rival.indice;
+  const abierto = datos.escalon !== undefined && datos.escalon > escalon;
+  const perfil = rival.perfil.replace(/\[\[(.+?)\]\]/g, abierto ? "$1" : '<span class="tachado">$1</span>');
+  const meta = rival.guardian ? "GUARDIÁN " + (indice + 1) + "/" + JEFES.length : "RIVAL " + (escalon % 4 + 1) + "/3 · " + RANGOS[indice].toUpperCase();
+  const armadura = rival.guardian ? "máxima" : ["ligera", "media", "alta"][escalon % 4];
   return '<div class="expediente">' +
-    '<div class="exp-meta"><span>EXP. Nº ' + exp.num + "</span><span>GUARDIÁN " + (indice + 1) + "/" + JEFES.length + "</span></div>" +
-    '<h3 class="exp-nombre">' + jefe.nombre.toUpperCase() + "</h3>" + simboloJefe(indice) +
+    '<div class="exp-meta"><span>EXP. Nº ' + rival.num + "</span><span>" + meta + "</span></div>" +
+    '<h3 class="exp-nombre">' + rival.nombre.toUpperCase() + "</h3>" + simboloJefe(indice) +
     '<div class="sello' + (abierto ? " verde" : "") + '">' + (abierto ? "DESCLASIFICADO" : "CLASIFICADO") + "</div>" +
-    '<p><span class="maquina">GUARDA:</span> ' + RANGOS[indice] + " (y el paso a " + RANGOS[indice + 1] + ")</p>" +
+    (rival.guardian
+      ? '<p><span class="maquina">GUARDA:</span> el paso de ' + RANGOS[indice] + " a " + RANGOS[indice + 1] + "</p>"
+      : '<p><span class="maquina">GUARDA:</span> una división de ' + RANGOS[indice] + " (el combate final es contra " + elRival(rivalDeEscalon(indice * 4 + 3)) + ")</p>") +
     '<p><span class="maquina">COMBATE:</span> ' + textoEscalon(escalon) + " → " + textoEscalon(escalon + 1) + "</p>" +
-    '<p><span class="maquina">ARMADURA:</span> ' + (esCombateDeRango(escalon) ? "máxima" : "de división") + " (+" + jefe.armadura + ")</p>" +
+    '<p><span class="maquina">ARMADURA:</span> ' + armadura + " (+" + rival.armadura + ")</p>" +
     '<p><span class="maquina">CON TUS RÉCORDS:</span> ' + golpesConRecords(escalon) + "</p>" +
     '<p><span class="maquina">PERFIL:</span> ' + perfil + "</p>" +
     '<p class="maquina exp-reto">ÚLTIMAS PALABRAS ANTES DEL COMBATE:</p>' +
-    '<p class="frase-jefe">' + jefe.reto + "</p></div>";
+    '<p class="frase-jefe">' + rival.reto + "</p></div>";
 }
 
 let tiemposAscenso = [];
@@ -1403,7 +1407,7 @@ function pantallaAscenso(jefe, rangoViejo, stat) {
     sonar("aviso");
   }, 300));
   tiemposAscenso.push(setTimeout(function () {
-    escribirLento(document.getElementById("ascTexto"), "⚔ HAS VENCIDO AL " + jefe.nombre.toUpperCase(), 45, function () {
+    escribirLento(document.getElementById("ascTexto"), "⚔ HAS VENCIDO " + alRival(jefe).toUpperCase(), 45, function () {
       escribirLento(document.getElementById("ascFrase"), jefe.victoria, 40, function () {
         caja.style.setProperty("--acento", ASPECTO_RANGOS[rangoNuevo].c);
         caja.classList.add("luz");
