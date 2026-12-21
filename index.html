@@ -299,6 +299,7 @@
           <p class="punto">• Para pasar de <b>Oro a Platino</b> te enfrentas al <b>Teniente Jackson</b>. Antes de empezar te dice qué tienes que levantar en cada prueba, por ejemplo «sentadilla: 100 kg × 5 · 92,5 kg × 8 · 90 kg × 10».</p>
           <p class="punto">• El combate es <b>en Fuerza, no en una prueba suelta</b>. Ese mismo día haces <b>las 3 pruebas de Fuerza</b>: sentadilla, press banca y peso muerto.</p>
           <p class="punto">• Si superas <b>2 de las 3</b>, ganas: <b>Fuerza pasa a Platino IV</b> (+30 PL). Un día flojo en una prueba no te hunde.</p>
+          <p class="punto">• Cada prueba que superas es un <b>golpe</b>: verás cómo le baja la vida al guardián. Si no llegas, <b>bloquea</b>. Se hacen siempre todas las pruebas.</p>
           <p class="punto">• <b>Solo sube Fuerza.</b> Cada atributo sube por separado, así que puedes ser Platino en Fuerza y seguir en Oro en Calistenia.</p>
           <p class="punto">• En el combate, las pruebas de peso se hacen con <b>3 a 10 repeticiones</b>, como los récords. Calienta 10-15 min antes. Si tienes dolor o has dormido mal, huye: no cuenta como derrota.</p>
           <p class="punto">• Por encima de Maestro se siguen sumando puntos (hasta 800): el Coronel Graves solo cae ante marcas excepcionales.</p>
@@ -411,6 +412,19 @@
   </div>
 
   <!-- PANTALLA DE ASCENSO (al vencer a un guardián) y aviso de subida de división -->
+  <div id="golpe" class="oculto" aria-live="polite">
+    <p id="golpePrueba" class="golpe-prueba"></p>
+    <div class="golpe-escena">
+      <div id="golpeEmblema" class="golpe-emblema"></div>
+      <svg id="golpeGrietas" class="golpe-grietas" viewBox="0 0 100 100" aria-hidden="true"></svg>
+      <span id="golpeImpacto" class="golpe-impacto"></span>
+      <span id="golpeDano" class="golpe-dano"></span>
+    </div>
+    <p id="golpeTexto" class="golpe-texto"></p>
+    <div class="golpe-vida"><div id="golpeVida"></div><div id="golpeTrozo"></div></div>
+    <p id="golpeCuenta" class="texto-suave"></p>
+    <p class="golpe-saltar">Toca para seguir</p>
+  </div>
   <div id="ascenso" class="oculto">
     <div class="foco"></div><div class="suelo"></div>
     <p class="asc-sistema" id="ascSistema">[ MANDO ]</p>

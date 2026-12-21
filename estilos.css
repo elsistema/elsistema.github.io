@@ -1280,3 +1280,80 @@ a:not(.boton-enlace):hover { color: var(--texto); }
 .fila-deporte > span { flex: 1; padding-bottom: 12px; }
 .fila-deporte input[type="text"] { flex: 1; margin-bottom: 0; }
 .fila-deporte .mini { flex: 0 0 90px; }
+
+/* ----- 10.15: animación de golpe contra el guardián ----- */
+#golpe {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: radial-gradient(circle at 50% 40%, #1c1018, #050509 70%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  overflow: hidden;
+  cursor: pointer;
+}
+#golpe.oculto { display: none; }
+#golpe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+#golpe.golpe-si::before { animation: golpe-destello 0.35s 0.22s ease-out; }
+.golpe-prueba { color: var(--acento); letter-spacing: 0.14em; font-size: 14px; margin-bottom: 18px; }
+.golpe-escena { position: relative; width: 150px; height: 150px; color: #f87171; }
+.golpe-emblema svg { width: 150px; height: 150px; }
+.golpe-grietas { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px #fff); }
+.golpe-grietas path { stroke-dasharray: 120; }
+.golpe-grietas path.vieja { stroke-dashoffset: 0; opacity: 0.75; }
+.golpe-grietas path.nueva { stroke-dashoffset: 120; animation: golpe-grieta 0.35s 0.3s forwards; }
+.golpe-impacto { position: absolute; left: 50%; top: 50%; font-size: 70px; opacity: 0; transform: translate(-50%, -50%) scale(0.2); pointer-events: none; }
+.golpe-si .golpe-impacto { animation: golpe-impacto 0.6s 0.2s ease-out; }
+.golpe-no .golpe-impacto { animation: golpe-escudo 0.9s 0.15s ease-out; }
+.golpe-si .golpe-escena { animation: golpe-temblor 0.4s 0.25s; }
+.golpe-texto { font-family: "Saira Stencil One", "Sora", sans-serif; font-size: 36px; letter-spacing: 0.06em; margin: 18px 0 12px; opacity: 0; }
+.golpe-si .golpe-texto { color: #fbbf24; animation: golpe-aparece 0.4s 0.3s forwards; }
+.golpe-no .golpe-texto { color: #93c5fd; font-size: 30px; animation: golpe-aparece 0.4s 0.3s forwards; }
+.golpe-vida { position: relative; width: 240px; height: 12px; background: rgba(255, 255, 255, 0.1); border-radius: 6px; margin-bottom: 10px; }
+#golpeVida { height: 100%; border-radius: 6px; background: linear-gradient(90deg, #b91c1c, #f87171); transition: width 0.5s ease-out; }
+#golpeTrozo { position: absolute; top: 0; height: 100%; background: #fecaca; border-radius: 6px; opacity: 0; }
+.golpe-si #golpeTrozo { animation: golpe-cae 0.8s 0.4s ease-in forwards; }
+.golpe-dano { position: absolute; right: -54px; top: 6px; color: #f87171; font-family: "Saira Stencil One", "Sora", sans-serif; font-size: 24px; opacity: 0; white-space: nowrap; }
+.golpe-si .golpe-dano { animation: golpe-sube 1s 0.35s ease-out forwards; }
+.golpe-saltar { position: absolute; bottom: 28px; left: 0; right: 0; font-size: 12px; color: var(--suave); opacity: 0.6; }
+@keyframes golpe-destello { from { opacity: 0.55; } to { opacity: 0; } }
+@keyframes golpe-grieta { to { stroke-dashoffset: 0; } }
+@keyframes golpe-impacto {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+  30% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+}
+@keyframes golpe-escudo {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  35% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  55% { transform: translate(-50%, -50%) scale(1) rotate(-10deg); }
+  75% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(6deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes golpe-temblor {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-9px, 4px) rotate(-3deg); }
+  40% { transform: translate(8px, -5px) rotate(2deg); }
+  60% { transform: translate(-5px, 3px); }
+  80% { transform: translate(3px, -2px); }
+}
+@keyframes golpe-aparece { from { opacity: 0; transform: scale(1.7); } to { opacity: 1; transform: scale(1); } }
+@keyframes golpe-cae {
+  0% { opacity: 1; transform: translateY(0) rotate(0); }
+  100% { opacity: 0; transform: translateY(46px) rotate(14deg); }
+}
+@keyframes golpe-sube { 0% { opacity: 0; transform: translateY(10px); } 20% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
+@media (prefers-reduced-motion: reduce) {
+  #golpe *, #golpe::before { animation-duration: 0.01s !important; animation-delay: 0s !important; }
+}

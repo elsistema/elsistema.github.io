@@ -300,8 +300,13 @@ document.getElementById("formPrueba").addEventListener("submit", function (event
 
   if (modo === "examen") {
     marcasExamen[prueba.id] = marca;
-    resultado.textContent = "⚔ " + prueba.nombre + ": golpe registrado";
-    abrirPaso(paso + 1);
+    const techo = datos.techo[statExamen];
+    const pruebasStat = PRUEBAS.filter(p => p.stat === statExamen);
+    const necesarios = golpesNecesarios(pruebasStat.length);
+    const acertados = pruebasStat.filter(p => superaGuardian(p, marcasExamen[p.id], techo, datos.perfil.peso)).length;
+    const supera = superaGuardian(prueba, marca, techo, datos.perfil.peso);
+    resultado.textContent = "⚔ " + prueba.nombre + (supera ? ": ¡golpe!" : ": bloqueado");
+    animarGolpe(prueba, supera, acertados, necesarios, function () { abrirPaso(paso + 1); });
     return;
   }
 
@@ -498,6 +503,65 @@ document.getElementById("botonEmpezarCombate").addEventListener("click", functio
 
 document.getElementById("botonVolverCombate").addEventListener("click", function () {
   mostrarEstado();
+});
+
+// ----- Animación de cada golpe en el combate (1,6 s; se salta tocando la pantalla) -----
+const GRIETAS = [
+  "M50 50 L40 33 L43 20 M50 50 L64 38 L70 26",
+  "M50 50 L31 57 L19 53 M50 50 L45 72 L51 85",
+  "M50 50 L72 61 L84 77 M50 50 L60 24"
+];
+let finGolpe = null;
+
+function animarGolpe(prueba, supera, acertados, necesarios, alAcabar) {
+  const caja = document.getElementById("golpe");
+  const antes = Math.max(0, 1 - (supera ? acertados - 1 : acertados) / necesarios) * 100;
+  const despues = Math.max(0, 1 - acertados / necesarios) * 100;
+  document.getElementById("golpePrueba").textContent = "⚔ " + prueba.nombre.toUpperCase();
+  document.getElementById("golpeEmblema").innerHTML = simboloJefe(datos.techo[statExamen]);
+  document.getElementById("golpeImpacto").textContent = supera ? "💥" : "🛡";
+  document.getElementById("golpeTexto").textContent = !supera ? "¡BLOQUEADO!" : despues === 0 && antes > 0 ? "¡GOLPE FINAL!" : "¡GOLPE!";
+  // Grietas: las de golpes anteriores ya están; la nueva se dibuja ahora
+  let grietas = "";
+  const total = Math.min(acertados, GRIETAS.length);
+  for (let i = 0; i < total; i++) {
+    grietas += '<path class="' + (supera && i === total - 1 ? "nueva" : "vieja") + '" d="' + GRIETAS[i] + '"/>';
+  }
+  document.getElementById("golpeGrietas").innerHTML = grietas;
+  // Vida: empieza como estaba y baja el trozo del golpe
+  const vida = document.getElementById("golpeVida");
+  const trozo = document.getElementById("golpeTrozo");
+  vida.style.transition = "none";
+  vida.style.width = antes + "%";
+  trozo.style.left = despues + "%";
+  trozo.style.width = (antes - despues) + "%";
+  document.getElementById("golpeDano").textContent = supera && antes > despues ? "−" + Math.round(antes - despues) + " %" : "";
+  document.getElementById("golpeCuenta").textContent = "Golpes: " + acertados + " de " + necesarios + " necesarios";
+  caja.className = "";
+  void caja.offsetWidth; // reinicia las animaciones
+  caja.className = supera ? "golpe-si" : "golpe-no";
+  const tiempos = [];
+  tiempos.push(setTimeout(function () {
+    sonar(supera ? "golpe" : "bloqueo");
+    vibrar(supera ? [60, 40, 140] : [30]);
+    if (supera) {
+      vida.style.transition = "";
+      vida.style.width = despues + "%";
+    }
+  }, 260));
+  const terminar = function () {
+    if (finGolpe === null) return;
+    tiempos.forEach(clearTimeout);
+    finGolpe = null;
+    caja.className = "oculto";
+    alAcabar();
+  };
+  finGolpe = terminar;
+  tiempos.push(setTimeout(terminar, 1600));
+}
+
+document.getElementById("golpe").addEventListener("click", function () {
+  if (finGolpe !== null) finGolpe();
 });
 
 // Al terminar las pruebas del combate

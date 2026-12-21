@@ -64,6 +64,9 @@ const SONIDOS = {
     for (let k = 0; k < 3; k++) { tono(60, k * 0.9, 0.18, "sine", 0.5, 40); tono(55, k * 0.9 + 0.22, 0.25, "sine", 0.4, 38); }
     tono(330, 0, 2.4, "sine", 0.02);
   },
+  // Combate: golpe que entra (seco y grave) y golpe bloqueado (metálico)
+  golpe: () => { ruido(0, 0.09, 0.7, 380, 0.8); tono(95, 0, 0.28, "sine", 0.6, 42); ruido(0.03, 0.05, 0.25, 3200, 2); },
+  bloqueo: () => { tono(1250, 0, 0.5, "triangle", 0.12); tono(1870, 0, 0.35, "triangle", 0.06); ruido(0, 0.03, 0.22, 5000, 4); },
   tecla: () => { ruido(0, 0.03, 0.2, 2500 + Math.random() * 1500, 3); },
   // Victoria contra un guardián: el sello (golpe seco y zumbido profundo)
   sello: () => {
