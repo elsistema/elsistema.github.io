@@ -970,7 +970,7 @@ function comprobarDespertar() {
   if (despertandoAhora) anunciar("despertar", "ha completado el Despertar: rango " + nombreRango(puntosGlobal()) + ".");
   if (datos.reserva > 0) {
     datos.pl += datos.reserva;
-    avisos.push("❄️→🔥 ¡Despertar completado! Se activan " + datos.reserva + " PL de reserva.");
+    avisos.push("❄️→🔥 ¡Prueba de nivel completada! Se activan " + datos.reserva + " PL de reserva.");
     datos.reserva = 0;
   }
   apuntarEvolucion();

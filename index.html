@@ -62,6 +62,7 @@
     <!-- PANTALLA 2: UNA PRUEBA (despertar, récord, examen o reevaluación) -->
     <section id="pantallaPrueba" class="oculto">
       <p id="pruebaModo" class="modo"></p>
+      <p id="avisoNivel" class="aviso-nivel oculto">💡 Una a una y sin prisa. Si hoy no te viene bien, sáltala o déjala para otro día: lo que hagas se guarda.</p>
       <p id="ultimoResultado" class="aviso"></p>
       <p id="pruebaContador" class="texto-suave"></p>
       <p id="pruebaStat" class="prueba"></p>
@@ -77,6 +78,17 @@
         <button type="button" id="botonSaltar" class="secundario">SALTAR</button>
       </div>
       <button type="button" id="botonMasTarde" class="enlace">Hacer pruebas más tarde</button>
+    </section>
+
+    <!-- PRUEBA DE NIVEL: una hecha, ¿otra o lo dejas para otro día? -->
+    <section id="pantallaHecha" class="oculto">
+      <p class="modo">PRUEBA DE NIVEL</p>
+      <p class="hecha-icono">✔</p>
+      <h1 id="hechaTitulo"></h1>
+      <div id="hechaPuntos" class="puntos-nivel"></div>
+      <p id="hechaTexto" class="texto-suave"></p>
+      <button type="button" id="botonOtraPrueba">HACER OTRA</button>
+      <button type="button" id="botonBastaHoy" class="secundario">SUFICIENTE POR HOY</button>
     </section>
 
     <!-- PANTALLA 3: COMBATE CONTRA UN JEFE (examen de ascenso) -->
@@ -98,6 +110,7 @@
       </div>
       <h1 id="estadoNombre" class="oculto"></h1>
       <div id="combateListo"></div>
+      <div id="tarjetaNivel"></div>
       <div id="estadoReevaluacion"></div>
       <details id="plegableMision" class="plegable plegable-mision" open>
         <summary><span class="prueba orden" id="tituloMision" data-icono="mision">Misión diaria</span><span id="resumenMision" class="plegable-resumen"></span></summary>
@@ -161,7 +174,7 @@
       <h1 data-icono="pruebas">Pruebas</h1>
       <p class="texto-suave">Toca una prueba para ver la técnica o apuntar un récord.</p>
       <div id="estadoPruebas"></div>
-      <button type="button" id="botonContinuar">CONTINUAR PRUEBAS</button>
+      <button type="button" id="botonContinuar">HACER UNA PRUEBA DE NIVEL</button>
     </section>
 
     <!-- PESTAÑA: EXPEDIENTE (día 1 frente a ahora) -->
@@ -198,7 +211,7 @@
         <p class="prueba">Pruebas: día 1 → ahora</p>
         <div id="expedientePruebas"></div>
       </div>
-      <p id="expedienteVacio" class="texto-suave">Completa la Prueba de Despertar para abrir tu expediente.</p>
+      <p id="expedienteVacio" class="texto-suave">Completa tu prueba de nivel para ver tu evolución.</p>
       <p class="prueba">🏅 Mejores marcas de tus entrenos</p>
       <div id="mejoresMarcas"></div>
       </details>

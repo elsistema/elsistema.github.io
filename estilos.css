@@ -1512,3 +1512,32 @@ button.cabecera:hover { background: none; }
 .barra-atributo i:last-child { border-radius: 2px 5px 5px 2px; }
 #fraseDia { font-size: 15px; text-align: center; margin: 18px 0 4px; opacity: 0.85; }
 #estadoRacha .racha { margin-top: 12px; }
+
+/* ----- 10.18 fase 3: prueba de nivel de una en una ----- */
+.aviso-nivel {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--suave);
+  background: var(--vidrio);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin: 8px 0 12px;
+  text-align: left;
+}
+.hecha-icono { font-size: 46px; color: var(--acento); margin: 18px 0 6px; }
+#pantallaHecha h1 { font-size: 24px; }
+#pantallaHecha button { margin-top: 10px; }
+.puntos-nivel { display: flex; justify-content: center; gap: 7px; margin: 14px 0; }
+.puntos-nivel i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--acento); opacity: 0.5; }
+.puntos-nivel i.lleno { background: var(--acento); opacity: 1; box-shadow: 0 0 8px -1px var(--acento); }
+.tarjeta-nivel {
+  border: 1px solid var(--acento);
+  border-radius: 18px;
+  padding: 14px;
+  margin-bottom: 12px;
+  background: color-mix(in srgb, var(--acento) 8%, transparent);
+}
+.tarjeta-nivel .puntos-nivel { margin: 10px 0; }
+.tarjeta-nivel button { margin-top: 10px; }
+.semana-pasada { margin: 4px 0 8px; font-size: 14px; }

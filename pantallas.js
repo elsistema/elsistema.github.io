@@ -1,7 +1,7 @@
 // =====================================================
 // 4. PANTALLAS
 // =====================================================
-const PANTALLAS = ["pantallaPrologo", "pantallaRegistro", "pantallaEntreno", "pantallaPrueba", "pantallaCombate",
+const PANTALLAS = ["pantallaPrologo", "pantallaRegistro", "pantallaEntreno", "pantallaPrueba", "pantallaHecha", "pantallaCombate",
   "pantallaHoy", "pantallaPruebas", "pantallaExpediente", "pantallaEscuadra", "pantallaCodice", "pantallaAjustes"];
 const PESTANAS = ["pantallaHoy", "pantallaPruebas", "pantallaExpediente", "pantallaEscuadra", "pantallaCodice", "pantallaAjustes"];
 let pestanaActual = "pantallaHoy";
@@ -159,7 +159,7 @@ function abrirPaso(p) {
   const esCajon = prueba.id === "cajon";
 
   const titulos = {
-    despertar: "PRUEBA DE DESPERTAR",
+    despertar: "PRUEBA DE NIVEL",
     record: "🏆 NUEVO RÉCORD",
     examen: "⚔ COMBATE: " + (combate ? combate.rival.nombre.toUpperCase() : ""),
     reevaluacion: "🔄 REEVALUACIÓN",
@@ -167,6 +167,8 @@ function abrirPaso(p) {
   };
   document.getElementById("pruebaModo").textContent = titulos[modo];
   let contador = "Prueba " + (p + 1) + " de " + lista.length;
+  if (modo === "despertar") contador = "Llevas " + pruebasCompletadas() + " de " + PRUEBAS.length + " · puedes hacerlas en varios días";
+  document.getElementById("avisoNivel").classList.toggle("oculto", modo !== "despertar");
   if (modo === "examen") contador += " · Para golpear: " + textoMarcaGuardian(prueba, combate.escalon);
   if (modo === "record") contador = "Marca actual: " + textoMarca(prueba);
   if (modo === "corregir") contador = "Solo para errores al escribir. No da ni quita PL.";
@@ -229,10 +231,11 @@ function abrirPaso(p) {
   atras.disabled = (p === 0);
   atras.classList.toggle("oculto", modo === "record" || modo === "corregir");
   saltar.classList.toggle("oculto", modo !== "despertar");
+  if (modo === "despertar") atras.classList.add("oculto");
   document.getElementById("botonSiguiente").textContent =
     { record: "GUARDAR RÉCORD", corregir: "GUARDAR CORRECCIÓN" }[modo] || "SIGUIENTE";
   masTarde.textContent = {
-    despertar: "Hacer pruebas más tarde",
+    despertar: "Dejarlo para otro día",
     record: "Cancelar",
     examen: "Huir del combate (no cuenta como derrota)",
     reevaluacion: "Seguir más tarde",
@@ -281,10 +284,8 @@ document.getElementById("formPrueba").addEventListener("submit", function (event
     datos.historial[prueba.id] = [{ fecha: hoy(), hora: Date.now(), marca: marca, origen: "despertar" }];
     datos.premio[prueba.id] = valorComparable(prueba, marca);
     guardar();
-    resultado.textContent = "✔ " + prueba.nombre + ": " + nombreRango(puntosPrueba(prueba));
-    // Siguiente prueba pendiente
-    const siguiente = primeraPendiente(lista[paso] + 1);
-    abrirPaso(siguiente === -1 ? -1 : lista.indexOf(siguiente));
+    resultado.textContent = "";
+    pantallaHecha(prueba);
     return;
   }
 
@@ -410,12 +411,82 @@ function corregirMarca(prueba, marca) {
   mostrarEstado();
 }
 
-// SALTAR (solo en el despertar)
+// La siguiente prueba de nivel pendiente (da la vuelta al llegar al final)
+function siguientePendiente(desde) {
+  let siguiente = primeraPendiente(desde);
+  if (siguiente === -1) siguiente = primeraPendiente(0);
+  return siguiente;
+}
+
+// SALTAR (solo en la prueba de nivel): pasa a otra pendiente
 document.getElementById("botonSaltar").addEventListener("click", function () {
   const prueba = PRUEBAS[lista[paso]];
-  document.getElementById("ultimoResultado").textContent = "⏭ " + prueba.nombre + ": pendiente";
-  const siguiente = primeraPendiente(lista[paso] + 1);
+  const siguiente = siguientePendiente(lista[paso] + 1);
+  if (siguiente === lista[paso]) {
+    document.getElementById("ultimoResultado").textContent = "Es la última que te queda. Si hoy no puedes, déjala para otro día.";
+    return;
+  }
+  document.getElementById("ultimoResultado").textContent = "⏭ " + prueba.nombre + ": la dejas para otro día";
   abrirPaso(siguiente === -1 ? -1 : lista.indexOf(siguiente));
+});
+
+// Puntitos de la prueba de nivel (● hecha · ○ pendiente)
+function puntosNivel() {
+  return PRUEBAS.map(p => '<i class="' + (datos.marcas[p.id] !== undefined ? "lleno" : "") + '"></i>').join("");
+}
+
+// Tras cada prueba de nivel: ¿otra o lo dejas por hoy?
+function pantallaHecha(prueba) {
+  const hechas = pruebasCompletadas();
+  const quedan = PRUEBAS.length - hechas;
+  document.getElementById("hechaTitulo").textContent = prueba.nombre + ": anotada";
+  document.getElementById("hechaPuntos").innerHTML = puntosNivel();
+  if (quedan === 0) {
+    document.getElementById("hechaTexto").textContent = "¡Las tienes todas! Ya puedes ver tu rango.";
+    document.getElementById("botonOtraPrueba").textContent = "VER MI RANGO";
+    document.getElementById("botonBastaHoy").classList.add("oculto");
+  } else {
+    document.getElementById("hechaTexto").textContent = "Llevas " + hechas + " de " + PRUEBAS.length +
+      ". Te quedan " + quedan + ": puedes seguir ahora o hacerlas otro día, cuando te venga bien.";
+    document.getElementById("botonOtraPrueba").textContent = "HACER OTRA";
+    document.getElementById("botonBastaHoy").classList.remove("oculto");
+  }
+  sonar("mision");
+  mostrar("pantallaHecha");
+}
+
+document.getElementById("botonOtraPrueba").addEventListener("click", function () {
+  const siguiente = siguientePendiente(0);
+  if (siguiente === -1) {
+    terminarPruebas();
+    return;
+  }
+  empezarPruebas("despertar", PRUEBAS.map((p, i) => i), siguiente);
+});
+
+document.getElementById("botonBastaHoy").addEventListener("click", function () {
+  pestanaActual = "pantallaHoy";
+  mostrarEstado();
+});
+
+// Tarjeta de Hoy mientras faltan pruebas de nivel
+function mostrarTarjetaNivel() {
+  const caja = document.getElementById("tarjetaNivel");
+  const hechas = pruebasCompletadas();
+  if (estaDespertado() || hechas >= PRUEBAS.length) {
+    caja.innerHTML = "";
+    return;
+  }
+  const siguiente = PRUEBAS[siguientePendiente(0)];
+  caja.innerHTML = '<div class="tarjeta-nivel"><p class="pc-titulo">🎯 Tu prueba de nivel</p>' +
+    '<div class="puntos-nivel">' + puntosNivel() + "</div>" +
+    '<p class="texto-suave">' + hechas + " de " + PRUEBAS.length + " hechas. Con una al día vale. Siguiente: <b>" + siguiente.nombre + "</b>.</p>" +
+    '<button type="button" id="botonUnaPrueba">HACER UNA PRUEBA</button></div>';
+}
+
+document.getElementById("tarjetaNivel").addEventListener("click", function (evento) {
+  if (evento.target.id !== "botonUnaPrueba") return;
+  empezarPruebas("despertar", PRUEBAS.map((p, i) => i), siguientePendiente(0));
 });
 
 // ATRÁS
@@ -688,6 +759,7 @@ function mostrarEstado() {
   comprobarLogros();
   comprobarTratamiento();
   mostrarCabecera();
+  mostrarTarjetaNivel();
   mostrarMision();
 
   document.getElementById("estadoPruebas").innerHTML = htmlListaPruebas(despertado);

@@ -325,6 +325,16 @@ function plDeSemana(placa) {
   return total;
 }
 
+function plSemanaPasada(placa) {
+  const lunes = sumarDias(lunesDeEstaSemana(), -7);
+  const domingo = sumarDias(lunesDeEstaSemana(), -1);
+  let total = 0;
+  for (const dia of Object.keys(placa.plDias || {})) {
+    if (dia >= lunes && dia <= domingo) total += placa.plDias[dia];
+  }
+  return total;
+}
+
 function plDeMes(placa) {
   return (placa.plMes || {})[hoy().slice(0, 7)] || 0;
 }
@@ -390,6 +400,15 @@ function pintarEscuadra() {
     '">ESTA SEMANA</button><button type="button" data-orden="mes" class="' + (ordenClasificacion === "mes" ? "activo" : "") + '">ESTE MES</button></div>';
   if (amigos.length === 0) {
     html += '<p class="texto-suave">Todavía estás solo. Pásale tu código a alguien y añadid el suyo.</p>';
+  }
+  if (ordenClasificacion === "semana") {
+    const pasada = escuadra.perfiles.map(p => ({ p: p, pl: plSemanaPasada(p.placa || {}) })).sort((a, b) => b.pl - a.pl);
+    if (amigos.length > 0 && pasada[0] && pasada[0].pl > 0) {
+      html += '<p class="semana-pasada">🏆 La semana pasada ganó <b>' + esc(pasada[0].p.nombre || "Sin nombre") + "</b> con " + pasada[0].pl + " PL.</p>";
+    }
+    if (leerFecha(hoy()).getDay() === 1) {
+      html += '<p class="texto-suave">Hoy empieza una semana nueva: todos a 0. Lo que hiciste el domingo cuenta para la semana pasada.</p>';
+    }
   }
   html += '<div class="clasificacion">';
   lista.forEach((fila, i) => {
