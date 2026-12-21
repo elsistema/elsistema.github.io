@@ -322,9 +322,21 @@ function textoObjetivo(prueba) {
 }
 
 // =====================================================
-// GUARDIANES (10.15): un número a batir en cada prueba
-// Ganas si superas la mayoría: 2 de 3 · con 2 pruebas, las 2 · con 1, esa
+// GUARDIANES (10.17): un combate por cada división del rango global
+// Entre divisiones: 4 pruebas al azar (de 4 atributos distintos), ganas con 3.
+// Cambio de rango (por ejemplo Oro I → Platino IV): 5 pruebas (una por atributo), ganas con 4.
 // =====================================================
+const ESCALON_MAXIMO = 28; // Maestro (7 rangos × 4 divisiones)
+const ORDEN_COMBATE = ["movilidad", "potencia", "fuerza", "control", "resistencia"]; // de lo suave a lo más cansado
+
+function jefeDeEscalon(escalon) {
+  return Math.min(JEFES.length - 1, Math.floor(escalon / 4));
+}
+
+function esCombateDeRango(escalon) {
+  return escalon % 4 === 3;
+}
+
 function valorDeMarca(prueba, marca, peso) {
   let valor = marca;
   if (prueba.tipo === "peso") valor = maximoEstimado(marca.kg, marca.reps) / (marca.peso || peso);
@@ -332,38 +344,80 @@ function valorDeMarca(prueba, marca, peso) {
   return valor;
 }
 
-// La marca (en la escala de la tabla) que pide el guardián: el siguiente rango + su armadura (en % del tramo)
-function umbralGuardian(prueba, techo) {
+// La marca (en la escala de la tabla) que pide el guardián para subir del escalón al siguiente, con su armadura
+function umbralGuardian(prueba, escalon) {
+  const jefe = JEFES[jefeDeEscalon(escalon)];
+  const puntos = (escalon + 1) * 25 + jefe.armadura * (esCombateDeRango(escalon) ? 0.5 : 0.25);
   const m = baremo(prueba);
-  const r = techo + 1;
+  const r = Math.min(7, Math.floor(puntos / 100));
   const fin = r >= 7 ? m[7] + (m[7] - m[6]) : m[r + 1];
-  return m[r] + (fin - m[r]) * JEFES[techo].armadura / 100;
+  return m[r] + (fin - m[r]) * (puntos - r * 100) / 100;
 }
 
 // Lo que tienes que hacer tú, en la unidad de la prueba (en las de peso, el máximo en kg)
-function marcaGuardian(prueba, techo) {
-  let necesario = umbralGuardian(prueba, techo);
+function marcaGuardian(prueba, escalon) {
+  let necesario = umbralGuardian(prueba, escalon);
   if (prueba.edad) necesario = necesario / factorEdad(datos.perfil.edad);
   if (prueba.tipo === "peso") necesario = necesario * datos.perfil.peso;
   return necesario;
 }
 
-function textoMarcaGuardian(prueba, techo) {
-  const necesario = marcaGuardian(prueba, techo);
-  if (prueba.tipo === "peso") return combinaciones(necesario, REPS_COMBATE, [3, 5, 8, 10]); // opciones de 3 a 10 repeticiones, sin «máximo»
+function textoMarcaGuardian(prueba, escalon) {
+  const necesario = marcaGuardian(prueba, escalon);
+  if (prueba.tipo === "peso") return combinaciones(necesario, REPS_COMBATE, [3, 5, 8, 10]); // de 3 a 10 repeticiones, sin «máximo»
   return textoNecesario(prueba, necesario);
 }
 
-function superaGuardian(prueba, marca, techo, peso) {
+function superaGuardian(prueba, marca, escalon, peso) {
   if (marca === undefined || marca === null) return false;
   const valor = valorDeMarca(prueba, marca, peso);
-  const umbral = umbralGuardian(prueba, techo);
+  const umbral = umbralGuardian(prueba, escalon);
   return prueba.tipo === "menos" ? valor <= umbral + 1e-9 : valor >= umbral - 1e-9;
 }
 
-// Golpes que necesitas según cuántas pruebas tiene el atributo
+// Golpes que necesitas: todas menos una (4 → 3, 5 → 4)
 function golpesNecesarios(cuantas) {
-  return cuantas >= 3 ? cuantas - 1 : cuantas;
+  return Math.max(1, cuantas - 1);
+}
+
+// Las pruebas del próximo combate. Se sortean una vez y se guardan (huir no cambia el sorteo).
+function combateActual() {
+  const escalon = datos.escalon;
+  let desafio = datos.desafio;
+  const valido = desafio && desafio.escalon === escalon &&
+    desafio.pruebas.every(id => PRUEBAS.some(p => p.id === id));
+  if (!valido) {
+    let stats = ORDEN_COMBATE.filter(st => PRUEBAS.some(p => p.stat === st));
+    if (!esCombateDeRango(escalon) && stats.length > 4) {
+      const fuera = stats[Math.floor(Math.random() * stats.length)];
+      stats = stats.filter(st => st !== fuera);
+    }
+    const pruebas = stats.map(function (st) {
+      const opciones = PRUEBAS.filter(p => p.stat === st);
+      return opciones[Math.floor(Math.random() * opciones.length)].id;
+    });
+    desafio = { escalon: escalon, pruebas: pruebas };
+    datos.desafio = desafio;
+    guardar();
+  }
+  return { escalon: escalon, jefe: jefeDeEscalon(escalon), deRango: esCombateDeRango(escalon),
+    pruebas: desafio.pruebas.map(id => PRUEBAS.find(p => p.id === id)) };
+}
+
+// ¿Puedes desafiar al guardián?
+function puedeDesafiar() {
+  if (!estaDespertado() || datos.escalon === undefined) return { si: false, motivo: "" };
+  if (datos.escalon >= ESCALON_MAXIMO) return { si: false, motivo: "Has llegado a la cima: Maestro." };
+  const llevas = datos.plCombate || 0;
+  if (llevas < PL_PARA_COMBATE) {
+    return { si: false, motivo: "Necesitas " + PL_PARA_COMBATE + " PL ganados desde tu último combate (llevas " + llevas + ")." };
+  }
+  return { si: true, motivo: "" };
+}
+
+// Compatibilidad (avisos): antes había un examen por atributo
+function puedeExaminarse() {
+  return puedeDesafiar();
 }
 
 // Puntos "con decimales" de una prueba: cuánto te falta de verdad para la siguiente división
@@ -384,19 +438,12 @@ function puntosContinuos(prueba) {
 // Si todas necesitan vencer a un guardián, devuelve { guardian: stat }.
 function piezaMasCercana() {
   let mejor = null;
-  let bloqueado = null;
   for (const prueba of PRUEBAS) {
     const meta = marcaNecesaria(prueba);
     if (meta === null) continue;
-    const techo = datos.techo[prueba.stat];
-    if (techo !== undefined && meta.objetivo >= (techo + 1) * 100) {
-      if (bloqueado === null) bloqueado = prueba.stat;
-      continue;
-    }
     const falta = meta.objetivo - puntosContinuos(prueba);
     if (mejor === null || falta < mejor.falta) mejor = { prueba: prueba, meta: meta, falta: falta };
   }
-  if (mejor === null && bloqueado !== null) return { guardian: bloqueado };
   return mejor;
 }
 
@@ -435,29 +482,22 @@ function puntosStatReales(stat, marcas, peso) {
   return suma / cantidad;
 }
 
-// Puntos de un stat CON techo: sin vencer al jefe no pasas de la división I
+// Puntos de un atributo: sale de tus récords, sin límites (10.17)
 function puntosStat(stat) {
-  const reales = puntosStatReales(stat, datos.marcas, datos.perfil.peso);
-  const techo = datos.techo[stat];
-  if (techo === undefined) return reales;
-  return Math.min(reales, techo * 100 + 75);
+  return puntosStatReales(stat, datos.marcas, datos.perfil.peso);
 }
 
-// ¿Este stat ha chocado contra el techo?
-function estaBloqueado(stat) {
-  const techo = datos.techo[stat];
-  if (techo === undefined || techo >= 7) return false;
-  return puntosStatReales(stat, datos.marcas, datos.perfil.peso) >= (techo + 1) * 100;
+// Lo que dan tus récords de media (los 5 atributos)
+function puntosRecords() {
+  const nombresStats = Object.keys(STATS);
+  return nombresStats.reduce((suma, stat) => suma + puntosStat(stat), 0) / nombresStats.length;
 }
 
 // Rango global: media de los 5 stats
+// Tu RANGO GLOBAL: el escalón que has conquistado venciendo guardianes (cada escalón es una división: 25 puntos)
 function puntosGlobal() {
-  const nombresStats = Object.keys(STATS);
-  let suma = 0;
-  for (const stat of nombresStats) {
-    suma += puntosStat(stat);
-  }
-  return suma / nombresStats.length;
+  if (estaDespertado() && datos.escalon !== undefined) return datos.escalon * 25;
+  return puntosRecords();
 }
 
 // Stat más bajo (tu punto débil)
@@ -504,6 +544,7 @@ function sumarPL(cantidad, fecha) {
     datos.reserva = Math.max(0, datos.reserva + cantidad);
   }
   if (cantidad > 0) {
+    if (estaDespertado()) datos.plCombate = (datos.plCombate || 0) + cantidad; // para poder desafiar al guardián
     const mes = (fecha || hoy()).slice(0, 7);
     datos.plMes[mes] = (datos.plMes[mes] || 0) + cantidad;
     const dia = fecha || hoy();
@@ -893,11 +934,18 @@ function comprobarDespertar() {
     datos.diaUno = { fecha: hoy(), marcas: JSON.parse(JSON.stringify(datos.marcas)), peso: datos.perfil.peso };
     datos.ultimaEvaluacion = hoy();
   }
-  for (const stat of Object.keys(STATS)) {
-    if (datos.techo[stat] === undefined) {
-      datos.techo[stat] = Math.min(7, Math.floor(puntosStatReales(stat, datos.marcas, datos.perfil.peso) / 100));
+  if (datos.escalon === undefined) {
+    // 10.17: el rango global se conquista división a división.
+    // Quien ya tenía rango lo conserva (con los límites de antes); quien despierta ahora empieza donde dicen sus marcas.
+    let suma = 0;
+    for (const stat of Object.keys(STATS)) {
+      const reales = puntosStatReales(stat, datos.marcas, datos.perfil.peso);
+      const techo = despertandoAhora ? undefined : datos.techo[stat];
+      suma += techo === undefined ? reales : Math.min(reales, techo * 100 + 75);
     }
+    datos.escalon = Math.min(ESCALON_MAXIMO, Math.floor(suma / Object.keys(STATS).length / 25));
   }
+  if (datos.plCombate === undefined) datos.plCombate = despertandoAhora ? 0 : plEsteMes();
   if (despertandoAhora) anunciar("despertar", "ha completado el Despertar: rango " + nombreRango(puntosGlobal()) + ".");
   if (datos.reserva > 0) {
     datos.pl += datos.reserva;

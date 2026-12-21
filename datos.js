@@ -1,7 +1,7 @@
 // =====================================================
 // 1. DATOS DEL JUEGO
 // =====================================================
-const VERSION = "10.15";
+const VERSION = "10.17";
 const NOMBRE_APP = "Vencex";
 // Cómo te llama el Mando según tu rango global (antes de las pruebas: Iniciado)
 const TRATAMIENTOS = ["Recluta", "Aspirante", "Luchador", "Guerrero", "Veterano", "Campeón", "Titán", "Leyenda"];
@@ -291,7 +291,9 @@ const DESCARGA_FACTOR = 0.6;    // -40 % de volumen
 const PL_SUFICIENTE = 2;      // misión con 3 o 4 tareas (sin multiplicador)
 const PL_PARCIAL = 0;         // misión con 1 o 2 tareas: no da PL, pero te libra del castigo
 const TAREAS_SUFICIENTES = 3; // tareas mínimas para sumar racha
-const PL_VICTORIA = 30;
+const PL_VICTORIA = 30;          // vencer al guardián en un cambio de rango (Oro I → Platino IV)
+const PL_VICTORIA_DIVISION = 15; // vencer al guardián entre divisiones (Oro IV → Oro III)
+const PL_PARA_COMBATE = 100;     // PL ganados desde tu último combate para poder desafiar
 const PL_REEVALUACION = 30;
 const PL_PENALIZACION = 10;
 const PL_CASTIGO_DURO = 100;

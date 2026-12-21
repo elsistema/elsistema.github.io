@@ -1357,3 +1357,18 @@ a:not(.boton-enlace):hover { color: var(--texto); }
 @media (prefers-reduced-motion: reduce) {
   #golpe *, #golpe::before { animation-duration: 0.01s !important; animation-delay: 0s !important; }
 }
+
+/* ----- 10.17: próximo combate ----- */
+.proximo-combate {
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  text-align: left;
+}
+.proximo-combate.listo { border-color: #fbbf24; box-shadow: 0 0 22px -12px #fbbf24; }
+.proximo-combate .pc-titulo { margin-bottom: 2px; }
+.proximo-combate button[data-desafio] { margin: 8px 0 2px; }
+.proximo-combate .barra { margin: 8px 0 4px; }
+.proximo-combate .enlace { display: inline; width: auto; padding: 0; margin: 0; font-size: inherit; }

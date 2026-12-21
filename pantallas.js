@@ -136,7 +136,7 @@ document.getElementById("formRegistro").addEventListener("submit", function (eve
 let modo = "despertar";
 let lista = [];     // posiciones (en PRUEBAS) de las pruebas de esta tanda
 let paso = 0;       // en qué prueba de la lista estamos
-let statExamen = null;
+
 let marcasExamen = {};
 
 function empezarPruebas(nuevoModo, nuevaLista, empezarEn) {
@@ -161,13 +161,13 @@ function abrirPaso(p) {
   const titulos = {
     despertar: "PRUEBA DE DESPERTAR",
     record: "🏆 NUEVO RÉCORD",
-    examen: "⚔ COMBATE: " + (statExamen ? JEFES[datos.techo[statExamen]].nombre.toUpperCase() : ""),
+    examen: "⚔ COMBATE: " + (combate ? JEFES[combate.jefe].nombre.toUpperCase() : ""),
     reevaluacion: "🔄 REEVALUACIÓN",
     corregir: "✏ CORREGIR MARCA"
   };
   document.getElementById("pruebaModo").textContent = titulos[modo];
   let contador = "Prueba " + (p + 1) + " de " + lista.length;
-  if (modo === "examen") contador += " · Para golpear: " + textoMarcaGuardian(prueba, datos.techo[statExamen]);
+  if (modo === "examen") contador += " · Para golpear: " + textoMarcaGuardian(prueba, combate.escalon);
   if (modo === "record") contador = "Marca actual: " + textoMarca(prueba);
   if (modo === "corregir") contador = "Solo para errores al escribir. No da ni quita PL.";
   document.getElementById("pruebaContador").textContent = contador;
@@ -300,11 +300,9 @@ document.getElementById("formPrueba").addEventListener("submit", function (event
 
   if (modo === "examen") {
     marcasExamen[prueba.id] = marca;
-    const techo = datos.techo[statExamen];
-    const pruebasStat = PRUEBAS.filter(p => p.stat === statExamen);
-    const necesarios = golpesNecesarios(pruebasStat.length);
-    const acertados = pruebasStat.filter(p => superaGuardian(p, marcasExamen[p.id], techo, datos.perfil.peso)).length;
-    const supera = superaGuardian(prueba, marca, techo, datos.perfil.peso);
+    const necesarios = golpesNecesarios(combate.pruebas.length);
+    const acertados = combate.pruebas.filter(p => superaGuardian(p, marcasExamen[p.id], combate.escalon, datos.perfil.peso)).length;
+    const supera = superaGuardian(prueba, marca, combate.escalon, datos.perfil.peso);
     resultado.textContent = "⚔ " + prueba.nombre + (supera ? ": ¡golpe!" : ": bloqueado");
     animarGolpe(prueba, supera, acertados, necesarios, function () { abrirPaso(paso + 1); });
     return;
@@ -362,9 +360,6 @@ function guardarRecord(prueba, marca) {
   if (despues > antes) {
     mensaje += " Sube a " + nombreRango(despues) + ".";
   }
-  if (estaBloqueado(prueba.stat)) {
-    mensaje += " 🔒 " + STATS[prueba.stat] + " ha llegado a su límite: vence a " + JEFES[datos.techo[prueba.stat]].nombre + " para subir de rango.";
-  }
   avisos.push(mensaje);
   avisoReciente = mensaje;
   apuntarEvolucion();
@@ -400,8 +395,10 @@ function corregirMarca(prueba, marca) {
     if (datos.diaUno !== null) datos.diaUno.marcas[prueba.id] = marca;
     const soloDespertar = PRUEBAS.filter(p => p.stat === prueba.stat)
       .every(p => (datos.historial[p.id] || []).length <= 1);
-    if (soloDespertar && datos.techo[prueba.stat] !== undefined) {
-      datos.techo[prueba.stat] = Math.min(7, Math.floor(puntosStatReales(prueba.stat, datos.marcas, datos.perfil.peso) / 100));
+    // Si todavía no has combatido nunca, tu rango de partida se recalcula con la marca corregida
+    const nadaMasQueDespertar = PRUEBAS.every(p => (datos.historial[p.id] || []).length <= 1);
+    if (soloDespertar && nadaMasQueDespertar && !datos.victorias && datos.escalon !== undefined) {
+      datos.escalon = Math.min(ESCALON_MAXIMO, Math.floor(puntosRecords() / 25));
     }
   }
 
@@ -451,42 +448,34 @@ function terminarPruebas() {
   mostrarEstado();
 }
 
-// ----- Pantalla 3: Combate contra un jefe -----
-function puedeExaminarse(stat) {
-  if (!estaDespertado() || datos.techo[stat] >= 7) return { si: false, motivo: "" };
-  if (plEsteMes() < PL_PARA_EXAMEN) {
-    return { si: false, motivo: "Necesitas " + PL_PARA_EXAMEN + " PL ganados este mes (llevas " + plEsteMes() + ")." };
-  }
-  const derrota = datos.derrotas[stat];
-  if (derrota !== undefined && diasEntre(derrota, hoy()) < DIAS_TRAS_DERROTA) {
-    const faltan = DIAS_TRAS_DERROTA - diasEntre(derrota, hoy());
-    return { si: false, motivo: "Te recuperas de la última derrota: podrás volver a intentarlo en " + faltan + " días." };
-  }
-  return { si: true, motivo: "" };
+// ----- Pantalla 3: Combate contra el guardián de tu división (10.17) -----
+let combate = null; // { escalon, jefe, deRango, pruebas }
+
+function textoEscalon(escalon) {
+  return nombreRango(escalon * 25);
 }
 
-function abrirCombate(stat) {
-  statExamen = stat;
-  const techo = datos.techo[stat];
-  const jefe = JEFES[techo];
-  const permiso = puedeExaminarse(stat);
-  const pruebasStat = PRUEBAS.filter(p => p.stat === stat);
-  const golpes = golpesNecesarios(pruebasStat.length);
+function abrirCombate() {
+  const permiso = puedeDesafiar();
+  if (datos.escalon === undefined || datos.escalon >= ESCALON_MAXIMO) return;
+  combate = combateActual();
+  const jefe = JEFES[combate.jefe];
+  const golpes = golpesNecesarios(combate.pruebas.length);
 
-  let html = '<p class="modo">EXAMEN DE ASCENSO · ' + nombreStat(stat).toUpperCase() + "</p>";
-  html += expedienteJefe(techo, stat);
-  html += '<p class="prueba" style="margin-top:12px">🎯 Lo que tienes que superar HOY</p>';
-  for (const prueba of pruebasStat) html += fila(prueba.nombre, textoMarcaGuardian(prueba, techo));
-  html += '<p class="texto-suave">' + (pruebasStat.length >= 3
-    ? "Supera <b>" + golpes + " de las " + pruebasStat.length + "</b> pruebas"
-    : pruebasStat.length === 2 ? "Supera <b>las 2</b> pruebas" : "Supera la prueba") +
-    " y " + JEFES[techo].nombre + " cae: " + nombreStat(stat) + " sube a " + RANGOS[techo + 1] + "." +
-    (pruebasStat.some(p => p.tipo === "peso") ? " En las de peso vale cualquier opción (de 3 a 10 repeticiones)." : "") + "</p>";
+  let html = '<p class="modo">' + (combate.deRango ? "⚔ COMBATE DE RANGO" : "⚔ COMBATE DE DIVISIÓN") + "</p>";
+  html += expedienteJefe(combate.jefe, combate.escalon);
+  html += '<p class="prueba" style="margin-top:12px">🎲 Tus pruebas de hoy</p>';
+  for (const prueba of combate.pruebas) {
+    html += fila(STATS[prueba.stat].split(" ")[0] + " " + prueba.nombre, textoMarcaGuardian(prueba, combate.escalon));
+  }
+  html += '<p class="texto-suave">Supera <b>' + golpes + " de las " + combate.pruebas.length + "</b> y " + jefe.nombre + " cae: subes a <b>" +
+    textoEscalon(combate.escalon + 1) + "</b> (+" + (combate.deRango ? PL_VICTORIA : PL_VICTORIA_DIVISION) + " PL)." +
+    " En las de peso vale cualquier opción (de 3 a 10 repeticiones). El combate cuenta como tu entreno de hoy.</p>";
   if (!permiso.si) {
     html += '<p class="castigo">🔒 ' + permiso.motivo + "</p>";
   } else {
     html += '<p class="aviso-salud">🔥 Antes de luchar: calienta 10-15 min y haz series de aproximación (series cortas y cada vez más pesadas). ' +
-      "Si tienes dolor, estás enfermo o has dormido mal, huye: no cuenta como derrota.</p>";
+      "Si tienes dolor, estás enfermo o has dormido mal, huye: no cuenta como derrota y las pruebas sorteadas te esperan.</p>";
   }
   document.getElementById("combateContenido").innerHTML = html;
   document.getElementById("botonEmpezarCombate").classList.toggle("oculto", !permiso.si);
@@ -494,10 +483,32 @@ function abrirCombate(stat) {
   mostrar("pantallaCombate");
 }
 
+// Tarjeta «Próximo combate» (Hoy y Stats)
+function htmlProximoCombate() {
+  if (!estaDespertado() || datos.escalon === undefined) return "";
+  if (datos.escalon >= ESCALON_MAXIMO) return '<p class="pieza-falta">👑 Has vencido a todos los guardianes. Eres Maestro.</p>';
+  const jefe = JEFES[jefeDeEscalon(datos.escalon)];
+  const permiso = puedeDesafiar();
+  const llevas = Math.min(PL_PARA_COMBATE, datos.plCombate || 0);
+  let html = '<div class="proximo-combate' + (permiso.si ? " listo" : "") + '">' +
+    '<p class="pc-titulo">⚔ ' + (esCombateDeRango(datos.escalon) ? "Combate de rango" : "Próximo combate") + ": <b>" + jefe.nombre + "</b></p>" +
+    '<p class="texto-suave">' + textoEscalon(datos.escalon) + " → " + textoEscalon(datos.escalon + 1) + "</p>";
+  if (permiso.si) {
+    html += '<button type="button" data-desafio="1">⚔ DESAFIAR AL GUARDIÁN</button>';
+  } else {
+    html += '<div class="barra"><div style="width: ' + Math.round(llevas / PL_PARA_COMBATE * 100) + '%"></div></div>' +
+      '<p class="texto-suave">' + llevas + " / " + PL_PARA_COMBATE + ' PL para poder desafiarle · <button type="button" class="enlace" data-desafio="1">ver combate</button></p>';
+  }
+  return html + "</div>";
+}
+
+document.addEventListener("click", function (evento) {
+  if (evento.target.closest && evento.target.closest("[data-desafio]")) abrirCombate();
+});
+
 document.getElementById("botonEmpezarCombate").addEventListener("click", function () {
   marcasExamen = {};
-  const posiciones = [];
-  PRUEBAS.forEach((p, i) => { if (p.stat === statExamen) posiciones.push(i); });
+  const posiciones = combate.pruebas.map(p => PRUEBAS.indexOf(p));
   empezarPruebas("examen", posiciones, posiciones[0]);
 });
 
@@ -509,7 +520,8 @@ document.getElementById("botonVolverCombate").addEventListener("click", function
 const GRIETAS = [
   "M50 50 L40 33 L43 20 M50 50 L64 38 L70 26",
   "M50 50 L31 57 L19 53 M50 50 L45 72 L51 85",
-  "M50 50 L72 61 L84 77 M50 50 L60 24"
+  "M50 50 L72 61 L84 77 M50 50 L60 24",
+  "M50 50 L26 40 L14 30 M50 50 L66 78 L62 90"
 ];
 let finGolpe = null;
 
@@ -518,7 +530,7 @@ function animarGolpe(prueba, supera, acertados, necesarios, alAcabar) {
   const antes = Math.max(0, 1 - (supera ? acertados - 1 : acertados) / necesarios) * 100;
   const despues = Math.max(0, 1 - acertados / necesarios) * 100;
   document.getElementById("golpePrueba").textContent = "⚔ " + prueba.nombre.toUpperCase();
-  document.getElementById("golpeEmblema").innerHTML = simboloJefe(datos.techo[statExamen]);
+  document.getElementById("golpeEmblema").innerHTML = simboloJefe(combate.jefe);
   document.getElementById("golpeImpacto").textContent = supera ? "💥" : "🛡";
   document.getElementById("golpeTexto").textContent = !supera ? "¡BLOQUEADO!" : despues === 0 && antes > 0 ? "¡GOLPE FINAL!" : "¡GOLPE!";
   // Grietas: las de golpes anteriores ya están; la nueva se dibuja ahora
@@ -566,57 +578,72 @@ document.getElementById("golpe").addEventListener("click", function () {
 
 // Al terminar las pruebas del combate
 function resolverCombate() {
-  const stat = statExamen;
-  const techo = datos.techo[stat];
-  const jefe = JEFES[techo];
+  const jefe = JEFES[combate.jefe];
+  const escalon = combate.escalon;
 
-  // Las marcas del examen se guardan en el historial (son tus marcas reales de hoy)
-  for (const prueba of PRUEBAS) {
-    if (prueba.stat === stat && marcasExamen[prueba.id] !== undefined) {
-      apuntarMarca(prueba, marcasExamen[prueba.id], "examen");
+  // Las marcas del combate van a tu historial; si alguna es mejor que tu récord, pasa a ser tu marca
+  for (const prueba of combate.pruebas) {
+    const marca = marcasExamen[prueba.id];
+    if (marca === undefined) continue;
+    const vieja = datos.marcas[prueba.id];
+    if (vieja === undefined || esMejor(prueba, valorComparable(prueba, marca), valorComparable(prueba, vieja))) {
+      apuntarMarca(prueba, marca, "examen");
+    } else {
+      if (datos.historial[prueba.id] === undefined) datos.historial[prueba.id] = [];
+      datos.historial[prueba.id].push({ fecha: hoy(), hora: Date.now(), marca: marca, origen: "examen" });
     }
   }
-  const pruebasStat = PRUEBAS.filter(p => p.stat === stat);
-  const golpes = golpesNecesarios(pruebasStat.length);
+  const golpes = golpesNecesarios(combate.pruebas.length);
   let acertados = 0;
   let filas = "";
-  for (const prueba of pruebasStat) {
+  for (const prueba of combate.pruebas) {
     const marca = marcasExamen[prueba.id];
-    const supera = superaGuardian(prueba, marca, techo, datos.perfil.peso);
+    const supera = superaGuardian(prueba, marca, escalon, datos.perfil.peso);
     if (supera) acertados++;
     filas += fila((supera ? "✔ " : "✘ ") + prueba.nombre,
       (marca === undefined ? "—" : prueba.tipo === "peso" ? marca.kg.toLocaleString("es-ES") + " kg × " + marca.reps : textoDe(prueba, marca)) +
-      '<br><span class="falta">pedía ' + textoMarcaGuardian(prueba, techo) + "</span>");
+      '<br><span class="falta">pedía ' + textoMarcaGuardian(prueba, escalon) + "</span>");
   }
   const porcentaje = Math.max(0, Math.round((1 - acertados / golpes) * 100));
 
-  let html = '<p class="modo">EXAMEN DE ASCENSO · ' + STATS[stat].toUpperCase() + "</p>";
+  // El combate cuenta como el entreno de hoy, y los PL para el próximo empiezan de cero
+  registroDeHoy().entreno = true;
+  datos.plCombate = 0;
+  datos.desafio = null;
+
+  let html = '<p class="modo">' + (combate.deRango ? "⚔ COMBATE DE RANGO" : "⚔ COMBATE DE DIVISIÓN") + "</p>";
   html += '<p class="jefe">' + jefe.nombre + "</p>";
   html += fila("Golpes", acertados + " de " + golpes + " necesarios");
   html += filas;
 
   if (acertados >= golpes) {
-    datos.techo[stat] = techo + 1;
+    const premio = combate.deRango ? PL_VICTORIA : PL_VICTORIA_DIVISION;
+    datos.escalon = escalon + 1;
     datos.victorias = (datos.victorias || 0) + 1;
-    anunciar("victoria", "ha vencido a " + jefe.nombre + ": " + STATS[stat].replace(/^\S+\s/, "") + " asciende a " + RANGOS[techo + 1] + ".");
-    if (techo === JEFES.length - 1) datos.leyenda = true;
-    sumarPL(PL_VICTORIA);
-    delete datos.derrotas[stat];
+    if (datos.escalon >= ESCALON_MAXIMO) datos.leyenda = true;
+    sumarPL(premio);
+    datos.plCombate = 0; // la recompensa no cuenta para el siguiente combate
+    anunciar("victoria", "ha vencido a " + jefe.nombre + " y sube a " + textoEscalon(datos.escalon) + ".");
     html += '<div class="barra vida"><div style="width: 0%"></div></div>';
     html += '<p class="victoria">🏆 ¡VICTORIA!</p>';
     html += '<p class="frase-jefe">' + jefe.victoria + "</p>";
-    html += '<p class="texto-suave">' + jefe.nombre + " ha caído. " + STATS[stat] + " asciende a " + RANGOS[techo + 1].toUpperCase() + ". +" + PL_VICTORIA + " PL.</p>";
-    avisos.push("⚔ ¡ASCENSO! Has vencido al " + jefe.nombre + ". " + STATS[stat] + ": " + nombreRango(puntosStat(stat)) + ".");
-    pantallaAscenso(jefe, techo, stat);
+    html += '<p class="texto-suave">' + jefe.nombre + " ha caído. Subes a " + textoEscalon(datos.escalon).toUpperCase() + ". +" + premio + " PL.</p>";
+    avisos.push("⚔ ¡VICTORIA! Has vencido al " + jefe.nombre + ". Rango: " + textoEscalon(datos.escalon) + ".");
+    if (combate.deRango) {
+      pantallaAscenso(jefe, combate.jefe, null);
+    } else {
+      sonar("sello");
+      vibrar([120, 80, 300]);
+    }
   } else {
-    datos.derrotas[stat] = hoy();
     html += '<div class="barra vida"><div style="width: ' + porcentaje + '%"></div></div>';
     html += '<p class="derrota">💀 DERROTA</p>';
     html += '<p class="frase-jefe">' + jefe.derrota + "</p>";
-    html += '<p class="texto-suave">Al ' + jefe.nombre + " le queda un " + porcentaje + " % de vida. Entrena y vuelve en " + DIAS_TRAS_DERROTA + " días.</p>";
+    html += '<p class="texto-suave">Al ' + jefe.nombre + " le queda un " + porcentaje + " % de vida. Junta otros " + PL_PARA_COMBATE +
+      " PL y vuelve a desafiarle (con pruebas nuevas). El combate cuenta como tu entreno de hoy.</p>";
     sonar("derrota");
     vibrar([300]);
-    avisos.push("💀 Derrota contra el " + jefe.nombre + ". Podrás volver a intentarlo en " + DIAS_TRAS_DERROTA + " días.");
+    avisos.push("💀 Derrota contra el " + jefe.nombre + ". Junta " + PL_PARA_COMBATE + " PL y vuelve a intentarlo.");
   }
   apuntarEvolucion();
   guardar();
@@ -662,15 +689,12 @@ function mostrarEstado() {
   } else {
     let html = "";
     for (const stat of Object.keys(STATS)) {
-      let derecha = nombreRango(puntosStat(stat));
-      if (datos.techo[stat] < 7) {
-        const candado = estaBloqueado(stat) ? "🔒 " : "";
-        derecha += '<button type="button" class="boton-mini" data-jefe="' + stat + '">' + candado + "⚔</button>";
-      }
+      const derecha = nombreRango(puntosStat(stat));
       const puntosEste = puntosStat(stat);
       html += fila('<i class="stat-nombre">' + galon(Math.floor(puntosEste / 100), "galon-mini") + STATS[stat].replace(/^\S+\s/, "") + "</i>", derecha);
     }
-    html += '<p class="texto-suave" style="margin-top:8px">⚔ = Examen de ascenso. PL ganados este mes: ' + plEsteMes() + " / " + PL_PARA_EXAMEN + "</p>";
+    html += '<p class="texto-suave" style="margin-top:8px">Tus atributos suben solos con tus récords (de media dan para <b>' + nombreRango(puntosRecords()) +
+      "</b>). Tu rango global sube venciendo guardianes, división a división.</p>" + htmlProximoCombate();
     rango.textContent = "RANGO: " + nombreRango(puntosGlobal()).toUpperCase();
     stats.innerHTML = html;
   }
@@ -875,11 +899,7 @@ function mostrarRacha() {
   caja.innerHTML = html;
 }
 
-// Botones de jefe (⚔) en los stats
-document.getElementById("estadoStats").addEventListener("click", function (evento) {
-  const stat = evento.target.dataset.jefe;
-  if (stat !== undefined) abrirCombate(stat);
-});
+
 
 // Botones de récord (🏆) en las pruebas
 document.getElementById("estadoPruebas").addEventListener("click", function (evento) {
@@ -1300,14 +1320,10 @@ function mostrarCabecera() {
       ". Complétalas para recibir tu rango.</p>";
   } else if (puntos < 700) {
     html += '<div class="caja-puzle">' + puzle(puntos);
+    html += htmlProximoCombate();
     const pieza = piezaMasCercana();
-    if (pieza === null) {
-      html += "";
-    } else if (pieza.guardian) {
-      html += '<p class="pieza-falta">' + icono("guardian") + " Tu siguiente pieza es un combate: vence al <b>" + JEFES[datos.techo[pieza.guardian]].nombre + "</b> en " +
-        STATS[pieza.guardian].replace(/^\S+\s/, "") + " (pestaña Stats, botón ⚔).</p>";
-    } else {
-      html += '<p class="pieza-falta">' + icono("pieza") + " Pieza más cercana: <b>" + pieza.prueba.nombre + "</b> → " +
+    if (pieza !== null) {
+      html += '<p class="pieza-falta">' + icono("pieza") + " Récord más cercano: <b>" + pieza.prueba.nombre + "</b> → " +
         nombreRango(pieza.meta.objetivo) + " con " + textoNecesario(pieza.prueba, pieza.meta.necesario) + "</p>";
     }
     html += "</div>";
@@ -1326,17 +1342,18 @@ function nombreStat(stat) {
 
 // ¿Este guardián ya ha caído (o lo has superado) en algún atributo?
 function jefeDesclasificado(indice) {
-  return Object.keys(STATS).some(st => datos.techo[st] !== undefined && datos.techo[st] > indice);
+  return datos.escalon !== undefined && jefeDeEscalon(datos.escalon) > indice || datos.escalon >= ESCALON_MAXIMO;
 }
 
 // Cuántos golpes darías hoy con tus récords actuales
-function golpesConRecords(indice, stat) {
-  const pruebas = PRUEBAS.filter(p => p.stat === stat);
-  const golpes = pruebas.filter(p => superaGuardian(p, datos.marcas[p.id], indice, datos.perfil.peso)).length;
+// Cuántos golpes darías hoy con tus récords actuales
+function golpesConRecords(escalon) {
+  const pruebas = combate.pruebas;
+  const golpes = pruebas.filter(p => superaGuardian(p, datos.marcas[p.id], escalon, datos.perfil.peso)).length;
   return "superarías " + golpes + " de " + pruebas.length + " (necesitas " + golpesNecesarios(pruebas.length) + ")";
 }
 
-function expedienteJefe(indice, stat) {
+function expedienteJefe(indice, escalon) {
   const jefe = JEFES[indice];
   const exp = EXPEDIENTES[indice];
   const abierto = jefeDesclasificado(indice);
@@ -1345,10 +1362,10 @@ function expedienteJefe(indice, stat) {
     '<div class="exp-meta"><span>EXP. Nº ' + exp.num + "</span><span>GUARDIÁN " + (indice + 1) + "/" + JEFES.length + "</span></div>" +
     '<h3 class="exp-nombre">' + jefe.nombre.toUpperCase() + "</h3>" + simboloJefe(indice) +
     '<div class="sello' + (abierto ? " verde" : "") + '">' + (abierto ? "DESCLASIFICADO" : "CLASIFICADO") + "</div>" +
-    '<p><span class="maquina">PELDAÑO:</span> ' + RANGOS[indice] + " → " + RANGOS[indice + 1] + "</p>" +
-    '<p><span class="maquina">ATRIBUTO:</span> ' + nombreStat(stat) + "</p>" +
-    '<p><span class="maquina">ARMADURA:</span> +' + jefe.armadura + " % sobre " + RANGOS[indice + 1] + "</p>" +
-    '<p><span class="maquina">CON TUS RÉCORDS:</span> ' + golpesConRecords(indice, stat) + "</p>" +
+    '<p><span class="maquina">GUARDA:</span> ' + RANGOS[indice] + " (y el paso a " + RANGOS[indice + 1] + ")</p>" +
+    '<p><span class="maquina">COMBATE:</span> ' + textoEscalon(escalon) + " → " + textoEscalon(escalon + 1) + "</p>" +
+    '<p><span class="maquina">ARMADURA:</span> ' + (esCombateDeRango(escalon) ? "máxima" : "de división") + " (+" + jefe.armadura + ")</p>" +
+    '<p><span class="maquina">CON TUS RÉCORDS:</span> ' + golpesConRecords(escalon) + "</p>" +
     '<p><span class="maquina">PERFIL:</span> ' + perfil + "</p>" +
     '<p class="maquina exp-reto">ÚLTIMAS PALABRAS ANTES DEL COMBATE:</p>' +
     '<p class="frase-jefe">' + jefe.reto + "</p></div>";
@@ -1371,7 +1388,7 @@ function escribirLento(elemento, texto, velocidad, alAcabar) {
 function pantallaAscenso(jefe, rangoViejo, stat) {
   const caja = document.getElementById("ascenso");
   const galonCaja = document.getElementById("ascGalon");
-  const rangoNuevo = Math.min(7, Math.floor(puntosStat(stat) / 100));
+  const rangoNuevo = Math.min(7, Math.floor((stat ? puntosStat(stat) : puntosGlobal()) / 100));
   tiemposAscenso.forEach(clearTimeout);
   tiemposAscenso = [];
   caja.className = "";
@@ -1397,7 +1414,9 @@ function pantallaAscenso(jefe, rangoViejo, stat) {
         galonCaja.classList.add("sube");
         chispas(caja);
         tiemposAscenso.push(setTimeout(function () {
-          document.getElementById("ascRango").textContent = nombreStat(stat).toUpperCase() + " · " + nombreRango(puntosStat(stat)).toUpperCase();
+          document.getElementById("ascRango").textContent = stat
+            ? nombreStat(stat).toUpperCase() + " · " + nombreRango(puntosStat(stat)).toUpperCase()
+            : "RANGO · " + nombreRango(puntosGlobal()).toUpperCase();
           let n = 0;
           const contar = function () {
             document.getElementById("ascPl").textContent = "+" + n + " PL";
