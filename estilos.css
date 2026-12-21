@@ -1470,3 +1470,45 @@ details.plegable[open] { padding-bottom: 12px; }
 .grupo-ajustes .prueba { justify-content: flex-start; margin: 14px 0 8px; }
 .grupo-ajustes > button, .grupo-ajustes form, .grupo-ajustes select { margin-bottom: 8px; }
 #pantallaExpediente details.plegable .prueba { margin-top: 16px; }
+
+/* ----- 10.18 fase 2: cabecera que abre la ficha ----- */
+button.cabecera {
+  width: 100%;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button.cabecera:hover { background: none; }
+.cab-textos { flex: 1; min-width: 0; }
+.cab-ver { margin-top: 4px; font-size: 12px; color: var(--suave); text-decoration: underline; text-underline-offset: 3px; }
+.ficha {
+  background: var(--vidrio);
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  padding: 14px;
+  margin-bottom: 12px;
+  text-align: left;
+  animation: ficha-abre 0.2s ease-out;
+}
+@keyframes ficha-abre { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ficha { animation: none; } }
+.ficha .titulo:empty { display: none; }
+.ficha .puzle { margin-bottom: 12px; }
+.atributos { display: grid; gap: 10px; margin: 4px 0 8px; }
+.atributo { display: grid; grid-template-columns: 112px 1fr 24px; align-items: center; gap: 8px; }
+.atributo-nombre { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.atributo .galon-mini { width: 22px; height: 22px; }
+.barra-atributo { display: flex; gap: 2px; height: 10px; }
+.barra-atributo i { flex: 1; background: rgba(255, 255, 255, 0.07); border-radius: 2px; overflow: hidden; }
+.barra-atributo b { display: block; height: 100%; background: var(--c); box-shadow: 0 0 6px -1px var(--c); }
+.barra-atributo i:first-child { border-radius: 5px 2px 2px 5px; }
+.barra-atributo i:last-child { border-radius: 2px 5px 5px 2px; }
+#fraseDia { font-size: 15px; text-align: center; margin: 18px 0 4px; opacity: 0.85; }
+#estadoRacha .racha { margin-top: 12px; }

@@ -2,8 +2,8 @@
 // 4. PANTALLAS
 // =====================================================
 const PANTALLAS = ["pantallaPrologo", "pantallaRegistro", "pantallaEntreno", "pantallaPrueba", "pantallaCombate",
-  "pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaEscuadra", "pantallaCodice", "pantallaAjustes"];
-const PESTANAS = ["pantallaHoy", "pantallaStats", "pantallaPruebas", "pantallaExpediente", "pantallaEscuadra", "pantallaCodice", "pantallaAjustes"];
+  "pantallaHoy", "pantallaPruebas", "pantallaExpediente", "pantallaEscuadra", "pantallaCodice", "pantallaAjustes"];
+const PESTANAS = ["pantallaHoy", "pantallaPruebas", "pantallaExpediente", "pantallaEscuadra", "pantallaCodice", "pantallaAjustes"];
 let pestanaActual = "pantallaHoy";
 let pantallaVisible = null;
 let avisoReciente = ""; // mensaje de un récord o combate, para enseñarlo en su pestaña
@@ -673,28 +673,6 @@ function mostrarEstado() {
   document.getElementById("estadoTitulo").textContent = datos.titulo ? "☠ " + datos.titulo : (tituloVisible() ? "«" + tituloVisible() + "»" : "");
   document.getElementById("estadoDatos").textContent = perfil.edad + " años · " + perfil.peso + " kg";
 
-  // Rango y stats
-  const rango = document.getElementById("estadoRango");
-  const stats = document.getElementById("estadoStats");
-
-  if (!despertado) {
-    rango.textContent = "ESTADO: INICIADO";
-    stats.innerHTML =
-      '<p class="texto-suave">Pruebas completadas: ' + hechas + " / " + PRUEBAS.length +
-      "<br>Completa todas las pruebas para recibir tu rango.</p>";
-  } else {
-    let html = "";
-    for (const stat of Object.keys(STATS)) {
-      const derecha = nombreRango(puntosStat(stat));
-      const puntosEste = puntosStat(stat);
-      html += fila('<i class="stat-nombre">' + galon(Math.floor(puntosEste / 100), "galon-mini") + STATS[stat].replace(/^\S+\s/, "") + "</i>", derecha);
-    }
-    html += '<p class="texto-suave" style="margin-top:8px">Tus atributos suben solos con tus récords (de media dan para <b>' + nombreRango(puntosRecords()) +
-      "</b>). Tu rango global sube venciendo guardianes, división a división.</p>" + htmlProximoCombate();
-    rango.textContent = "RANGO: " + nombreRango(puntosGlobal()).toUpperCase();
-    stats.innerHTML = html;
-  }
-
   // Aviso de reevaluación
   const caja = document.getElementById("estadoReevaluacion");
   if (datos.reevaluacion !== null) {
@@ -821,10 +799,8 @@ function mostrarMision() {
       html += '<p class="texto-suave">🔒 No quedan días libres esta semana: el descanso de hoy ya no se puede mover.</p>';
     }
   } else html += ligera
-    ? '<p class="texto-suave regla-mision">📜 3 de 3: PL completos × llama y +1 día de racha · 2: +' + PL_SUFICIENTE +
-      " PL y +1 día · 1: sin castigo, pero no suma nada · 0: misión fallada.</p>"
-    : '<p class="texto-suave regla-mision">📜 5 de 5: PL completos × llama y +1 día de racha · 3-4: +' + PL_SUFICIENTE +
-      " PL y +1 día · 1-2: sin castigo, pero no suma nada · 0: misión fallada.</p>";
+    ? '<p class="texto-suave regla-mision">📜 3/3: todos los PL · 2: +' + PL_SUFICIENTE + " PL · 1: sin castigo · 0: fallada</p>"
+    : '<p class="texto-suave regla-mision">📜 5/5: todos los PL · 3-4: +' + PL_SUFICIENTE + " PL · 1-2: sin castigo · 0: fallada</p>";
   const pendientes = plPendientes();
   if (pendientes > 0) {
     html += '<p class="texto-suave">⏳ +' + pendientes + " PL pendientes: se suman a las 00:00. Hasta entonces puedes desmarcar lo que quieras.</p>";
@@ -887,11 +863,6 @@ function mostrarRacha() {
     html += '<p class="texto-suave">' + (siguiente.desde - dias === 1 ? "Falta 1 día" : "Faltan " + (siguiente.desde - dias) + " días") + " para " + siguiente.nombre + " (×" + siguiente.x.toLocaleString("es-ES") + ")</p>";
   }
   html += "</div>";
-  html += fila("Puntos de Liga", datos.pl + " PL");
-  if (!estaDespertado()) {
-    html += '<p class="texto-suave">PL en reserva: ' + datos.reserva + " ❄️<br>Se activarán al completar la Prueba de Despertar.</p>";
-  }
-  html += fila("Penalizaciones este mes", (datos.penalizaciones[mes] || 0) + " / " + MAX_PENALIZACIONES);
   caja.innerHTML = html;
 }
 
@@ -1352,44 +1323,81 @@ function colorDeRango(indice) {
   return indice === null ? COLOR_INICIADO : ASPECTO_RANGOS[Math.min(7, indice)].c;
 }
 
+// Atributos en barras: 8 tramos (uno por rango), cada uno de su color
+function barraAtributo(puntos) {
+  let tramos = "";
+  for (let r = 0; r < 8; r++) {
+    const lleno = Math.max(0, Math.min(1, (puntos - r * 100) / 100));
+    tramos += '<i style="--c:' + ASPECTO_RANGOS[r].c + '"><b style="width:' + Math.round(lleno * 100) + '%"></b></i>';
+  }
+  return '<span class="barra-atributo">' + tramos + "</span>";
+}
+
+let fichaAbierta = false;
+
 function mostrarCabecera() {
   const despertado = estaDespertado();
   const puntos = despertado ? puntosGlobal() : 0;
   const indice = despertado ? Math.min(7, Math.floor(puntos / 100)) : null;
   document.documentElement.style.setProperty("--acento", colorDeRango(indice));
 
+  // Cabecera: escudo, nombre, rango y PL. Al tocarla se abre tu ficha.
   const dentro = puntos >= 700 ? 1 : (puntos % 100) / 100;
   const radio = 38, vuelta = 2 * Math.PI * radio;
-  let html = '<div class="cabecera"><div class="anillo">' +
+  document.getElementById("cabeceraHoy").innerHTML =
+    '<button type="button" class="cabecera" id="botonFicha" aria-expanded="' + fichaAbierta + '"><div class="anillo">' +
     '<svg class="aro" viewBox="0 0 84 84"><circle cx="42" cy="42" r="' + radio + '" class="aro-fondo"/>' +
     (dentro > 0 ? '<circle cx="42" cy="42" r="' + radio + '" class="aro-avance" stroke-dasharray="' + (vuelta * dentro).toFixed(1) + ' 999" transform="rotate(-90 42 42)"/>' : "") + "</svg>" +
-    galon(despertado ? indice : 0, despertado ? "" : "apagado") + "</div><div>" +
-    '<p class="cab-nombre">' + tratamiento() + " " + datos.perfil.nombre + "</p>" +
+    galon(despertado ? indice : 0, despertado ? "" : "apagado") + "</div><div class=\"cab-textos\">" +
+    '<p class="cab-nombre">' + tratamiento() + " " + esc(datos.perfil.nombre) + "</p>" +
     '<p class="cab-rango">' + (despertado ? nombreRango(puntos) : "Iniciado") + "</p>" +
-    '<p class="cab-pl">' + datos.pl + " PL</p></div></div>";
+    '<p class="cab-pl">' + datos.pl + " PL · 🔥 " + (datos.moribunda ? datos.rachaGuardada : datos.racha) + "</p>" +
+    '<p class="cab-ver">' + (fichaAbierta ? "Ocultar mi ficha ▴" : "Ver mi ficha ▾") + "</p></div></button>";
 
-  const frase = FRASES[diasEntre("2026-01-01", hoy()) % FRASES.length];
-  html += '<p class="frase-dia">' + frase.replace(/\*(.+?)\*/, "<b>$1</b>") + "</p>";
-
+  // La ficha (oculta hasta que tocas el escudo)
+  document.getElementById("fichaHoy").classList.toggle("oculto", !fichaAbierta);
+  let html = "";
   if (!despertado) {
-    html += '<p class="texto-suave">Pruebas completadas: ' + pruebasCompletadas() + " / " + PRUEBAS.length +
-      ". Complétalas para recibir tu rango.</p>";
-  } else if (puntos < 700) {
-    html += '<div class="caja-puzle">' + puzle(puntos);
-    html += htmlProximoCombate();
-    const pieza = piezaMasCercana();
-    if (pieza !== null) {
-      html += '<p class="pieza-falta">' + icono("pieza") + " Récord más cercano: <b>" + pieza.prueba.nombre + "</b> → " +
-        nombreRango(pieza.meta.objetivo) + " con " + textoNecesario(pieza.prueba, pieza.meta.necesario) + "</p>";
+    html += '<p class="texto-suave">Pruebas hechas: <b>' + pruebasCompletadas() + " / " + PRUEBAS.length +
+      "</b>. Cuando las tengas todas recibirás tu rango.</p>";
+  } else {
+    if (puntos < 700) html += puzle(puntos);
+    html += '<div class="atributos">';
+    for (const stat of Object.keys(STATS)) {
+      const p = puntosStat(stat);
+      html += '<div class="atributo"><span class="atributo-nombre">' + STATS[stat] + "</span>" + barraAtributo(p) +
+        galon(Math.min(7, Math.floor(p / 100)), "galon-mini") + "</div>";
     }
     html += "</div>";
+    if (!puedeDesafiar().si) html += htmlProximoCombate();
+    const pieza = piezaMasCercana();
+    if (pieza !== null) {
+      html += '<p class="pieza-falta">' + icono("pieza") + " Récord más cercano: <b>" + pieza.prueba.nombre + "</b> con " +
+        textoNecesario(pieza.prueba, pieza.meta.necesario) + "</p>";
+    }
   }
-  document.getElementById("cabeceraHoy").innerHTML = html;
+  const mes = hoy().slice(0, 7);
+  html += fila("Puntos de Liga", datos.pl + " PL");
+  if (!despertado) html += fila("PL en reserva ❄️", datos.reserva + " PL");
+  html += fila("Penalizaciones este mes", (datos.penalizaciones[mes] || 0) + " / " + MAX_PENALIZACIONES);
+  document.getElementById("fichaContenido").innerHTML = html;
+
+  // Si ya puedes desafiar al guardián, el aviso se ve fuera de la ficha
+  document.getElementById("combateListo").innerHTML = despertado && puedeDesafiar().si ? htmlProximoCombate() : "";
+
+  const frase = FRASES[diasEntre("2026-01-01", hoy()) % FRASES.length];
+  document.getElementById("fraseDia").innerHTML = frase.replace(/\*(.+?)\*/, "<b>$1</b>");
 
   const orden = String(diasEntre(datos.inicio, hoy()) + 1).padStart(4, "0");
   const titulo = document.getElementById("tituloMision");
   titulo.lastChild.textContent = "Misión diaria · Orden Nº " + orden;
 }
+
+document.getElementById("cabeceraHoy").addEventListener("click", function (evento) {
+  if (evento.target.closest("#botonFicha") === null) return;
+  fichaAbierta = !fichaAbierta;
+  mostrarCabecera();
+});
 
 // ----- Paso 9.9.2: expediente del guardián, ascenso y subida de división -----
 function nombreStat(stat) {

@@ -91,12 +91,14 @@
       <div id="estadoAvisos"></div>
       <div id="avisoCopia"></div>
       <div id="cabeceraHoy"></div>
+      <div id="fichaHoy" class="ficha oculto">
+        <p id="estadoTitulo" class="titulo"></p>
+        <div id="fichaContenido"></div>
+        <p id="estadoDatos" class="texto-suave"></p>
+      </div>
       <h1 id="estadoNombre" class="oculto"></h1>
-      <p id="estadoTitulo" class="titulo"></p>
-      <p id="estadoDatos" class="texto-suave"></p>
-      <p id="estadoRango" class="grande oculto"></p>
+      <div id="combateListo"></div>
       <div id="estadoReevaluacion"></div>
-      <div id="estadoRacha"></div>
       <details id="plegableMision" class="plegable plegable-mision" open>
         <summary><span class="prueba orden" id="tituloMision" data-icono="mision">Misión diaria</span><span id="resumenMision" class="plegable-resumen"></span></summary>
         <div id="estadoMision"></div>
@@ -104,6 +106,8 @@
       <button type="button" id="botonEntreno">HE ENTRENADO HOY</button>
       <div id="entrenoHoy"></div>
       <button type="button" id="botonApuntarEntreno" class="secundario">APUNTAR ENTRENO</button>
+      <div id="estadoRacha"></div>
+      <p id="fraseDia" class="frase-dia"></p>
     </section>
 
     <!-- PANTALLA: APUNTAR ENTRENO -->
@@ -149,13 +153,6 @@
       <button type="button" id="botonGuardarEntreno">GUARDAR ENTRENO</button>
       <button type="button" id="botonBorrarEntreno" class="secundario oculto">🗑 BORRAR ENTRENO DE HOY</button>
       <button type="button" id="botonCancelarEntreno" class="enlace">Cancelar</button>
-    </section>
-
-    <!-- PESTAÑA: STATS -->
-    <section id="pantallaStats" class="oculto">
-      <p class="aviso-reciente"></p>
-      <h1 data-icono="stats">Stats</h1>
-      <div id="estadoStats"></div>
     </section>
 
     <!-- PESTAÑA: PRUEBAS -->
@@ -469,7 +466,6 @@
   <!-- BARRA DE PESTAÑAS (abajo) -->
   <nav id="barraPestanas" class="oculto">
     <button type="button" data-pestana="pantallaHoy">🏠<span>Hoy</span></button>
-    <button type="button" data-pestana="pantallaStats">📈<span>Stats</span></button>
     <button type="button" data-pestana="pantallaPruebas">🏆<span>Pruebas</span></button>
     <button type="button" data-pestana="pantallaExpediente">📊<span>Progreso</span></button>
     <button type="button" data-pestana="pantallaEscuadra">👥<span>Escuadra</span></button>

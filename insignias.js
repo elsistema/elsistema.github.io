@@ -121,7 +121,7 @@ function puzle(puntos) {
 
 // Pone los iconos en la barra de pestañas y en los títulos con data-icono
 function ponerIconos() {
-  const nombres = { pantallaHoy: "hoy", pantallaStats: "stats", pantallaPruebas: "pruebas",
+  const nombres = { pantallaHoy: "hoy", pantallaPruebas: "pruebas",
     pantallaExpediente: "progreso", pantallaEscuadra: "escuadra", pantallaCodice: "codice", pantallaAjustes: "ajustes" };
   for (const boton of document.querySelectorAll("#barraPestanas button")) {
     const texto = boton.querySelector("span").outerHTML;
