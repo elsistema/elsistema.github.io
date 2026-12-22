@@ -1598,7 +1598,7 @@ details.mover-descanso .fila-mover { margin-top: 8px; }
 .fila-modo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .fila-modo .modo { margin: 0; }
 .boton-mas-tarde { width: auto; margin: 0; padding: 8px 14px; font-size: 13px; letter-spacing: 0.04em; flex: none; }
-#botonHoyNoPuedo { display: block; margin: 14px auto 2px; }
+#botonHoyNoPuedo, #botonDescansarHoy { display: block; margin: 10px auto 2px; }
 #motivosPausa button.elegido { border-color: var(--acento); color: var(--acento); background: color-mix(in srgb, var(--acento) 14%, transparent); }
 #botonCerrarPausa { display: block; margin: 6px auto 0; }
 #pruebaCalentamiento details > summary { cursor: pointer; color: var(--suave); list-style: none; }

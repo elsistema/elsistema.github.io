@@ -280,7 +280,8 @@
           <p class="punto">• Si haces algo ese día: +1 día de racha y +1 PL (más los PL del entreno si entrenas).</p>
           <p class="punto">• ¿Te surge un partido? Mueve el descanso desde la misión, ese mismo día. Lo que ya ha pasado no se cambia.</p>
           <p class="punto">• <b>Hoy no puedo</b> (enfermedad, lesión o viaje): al final de la misión. Pausa de 1, 3 o 7 días, sin misiones ni castigos; la racha se congela.</p>
-          <p class="punto">• <b>Perdón:</b> si ayer fallaste por eso, al abrir la app te lo pregunta y te quita el castigo. Máximo 3 al mes.</p>
+          <p class="punto">• <b>Perdón:</b> si ayer fallaste por eso, al abrir la app te lo pregunta y te quita el castigo. Máximo 3 al mes. Si entrenaste y se te olvidó apuntarlo, también te deja decirlo (3 al mes).</p>
+          <p class="punto">• <b>¿Hoy descansas?</b> Si aún no has marcado nada, puedes cambiar hoy por tu próximo descanso de la semana.</p>
           <p class="punto">• <b>Semana de descarga</b> 🌙: 7 días con un 40 % menos de volumen, sin perder la racha. Una cada 4 semanas.</p>
         </details>
         <details><summary>VIII. La racha y la llama</summary>
@@ -343,7 +344,7 @@
         <summary><span class="plegable-titulo">🏋 Mi entreno</span><span class="plegable-resumen">descanso · pausa</span></summary>
         <p class="prueba">😴 Días de descanso (máx. 2)</p>
         <div id="estadoDescanso" class="dias"></div>
-        <p class="texto-suave">Los cambios cuentan desde mañana. Si en tu día de descanso te surge un partido, muévelo ese mismo día desde la misión.</p>
+        <p class="texto-suave">Estos cambios cuentan desde mañana. ¿Quieres descansar hoy? Toca «😴 ¿Hoy descansas?» al final de la misión.</p>
         <p class="prueba">⏸ Pausa</p>
         <button type="button" id="botonPausa" class="secundario"></button>
         <p class="prueba">🌙 Semana de descarga</p>
@@ -425,10 +426,11 @@
   <div id="ventanaPerdon" class="fondo-ventana oculto">
     <div class="ventana-tecnica">
       <p class="modo">⚠ AYER NO CUMPLISTE</p>
-      <h2>¿Estuviste enfermo, lesionado o de viaje?</h2>
+      <h2>¿Qué pasó ayer?</h2>
       <p id="textoPerdon" class="texto-suave"></p>
       <div class="opciones-descanso">
-        <button type="button" id="botonPerdonSi">SÍ, NO PUDE</button>
+        <button type="button" id="botonOlvido">💪 ENTRENÉ, PERO NO LO APUNTÉ</button>
+        <button type="button" id="botonPerdonSi" class="secundario">🤒 ESTUVE ENFERMO, LESIONADO O DE VIAJE</button>
         <button type="button" id="botonPerdonNo" class="secundario">NO, SEGUIMOS 💪</button>
       </div>
     </div>

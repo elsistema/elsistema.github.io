@@ -948,16 +948,20 @@ function perdonesQuedan() {
   return MAX_PERDONES - ((datos.perdones || {})[hoy().slice(0, 7)] || 0);
 }
 
+const MAX_OLVIDOS = 3; // «entrené pero no lo apunté», al mes
+
+function olvidosQuedan() {
+  return MAX_OLVIDOS - ((datos.olvidos || {})[hoy().slice(0, 7)] || 0);
+}
+
 // ¿Hay que preguntar hoy por el fallo de ayer?
 function hayQuePreguntarPerdon() {
   const f = datos.ultimoFallo;
-  return f !== undefined && f !== null && f.dia === sumarDias(hoy(), -1) && perdonesQuedan() > 0;
+  return f !== undefined && f !== null && f.dia === sumarDias(hoy(), -1) && (perdonesQuedan() > 0 || olvidosQuedan() > 0);
 }
 
-// Deshace la penalización de ayer: PL, racha, llama, castigo y la cuenta del mes
-function perdonarAyer() {
-  const f = datos.ultimoFallo;
-  if (!hayQuePreguntarPerdon()) return false;
+// Vuelve a como estabas antes del fallo de ayer
+function deshacerFallo(f) {
   datos.pl = f.pl;
   datos.reserva = f.reserva;
   datos.racha = f.racha;
@@ -966,11 +970,70 @@ function perdonarAyer() {
   datos.castigo = f.castigo;
   datos.titulo = f.titulo;
   datos.penalizaciones[f.dia.slice(0, 7)] = f.penal;
+  datos.ultimoFallo = null;
+}
+
+// Perdón (enfermo, lesionado o de viaje): ayer cuenta como pausa
+function perdonarAyer() {
+  const f = datos.ultimoFallo;
+  if (!hayQuePreguntarPerdon() || perdonesQuedan() <= 0) return false;
+  deshacerFallo(f);
   resultadoDia(f.dia, "pausa");
   if (datos.perdones === undefined) datos.perdones = {};
   const mes = hoy().slice(0, 7);
   datos.perdones[mes] = (datos.perdones[mes] || 0) + 1;
-  datos.ultimoFallo = null;
+  guardar();
+  return true;
+}
+
+// «Entrené pero no lo apunté»: ayer cuenta como día de entreno (racha y PL)
+function entreneAyer() {
+  const f = datos.ultimoFallo;
+  if (!hayQuePreguntarPerdon() || olvidosQuedan() <= 0) return 0;
+  deshacerFallo(f);
+  const registro = datos.dias[f.dia];
+  registro.entreno = true;
+  const ganados = plConRacha(PL_ENTRENO);
+  sumarPL(ganados, f.dia);
+  registro.pagadoEntreno = true;
+  datos.ultimoEntreno = f.dia;
+  completarMision(registro, esDescanso(f.dia));
+  registro.pagadoMision = true;
+  resultadoDia(f.dia, "cumplido");
+  if (datos.olvidos === undefined) datos.olvidos = {};
+  const mes = hoy().slice(0, 7);
+  datos.olvidos[mes] = (datos.olvidos[mes] || 0) + 1;
+  guardar();
+  return ganados;
+}
+
+// ¿Puedes descansar HOY? (no era tu descanso y aún no has marcado nada)
+// Cambia hoy por tu próximo descanso de esta semana o, si te quedan, añade uno (máx. 2 por semana)
+function opcionDescansoHoy() {
+  const fechaHoy = hoy();
+  if (datos.pausa || esDescanso(fechaHoy)) return null;
+  const registro = registroDeHoy();
+  if (registro.entreno || registro.tareas.some(Boolean)) return null;
+  const lunes = lunesDe(fechaHoy);
+  let cuenta = 0;
+  let siguiente = null;
+  for (let i = 0; i < 7; i++) {
+    const d = sumarDias(lunes, i);
+    if (!esDescanso(d)) continue;
+    cuenta++;
+    if (d > fechaHoy && siguiente === null) siguiente = d;
+  }
+  if (siguiente !== null) return { cambia: siguiente };
+  if (cuenta < 2) return { cambia: null };
+  return null;
+}
+
+function descansarHoy() {
+  const opcion = opcionDescansoHoy();
+  if (opcion === null) return false;
+  datos.descansoCambios[hoy()] = true;
+  if (opcion.cambia) datos.descansoCambios[opcion.cambia] = false;
+  registroDeHoy().tareas = registroDeHoy().tareas.map(() => false);
   guardar();
   return true;
 }

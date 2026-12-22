@@ -890,6 +890,11 @@ function mostrarMision() {
   if (pendientes > 0) {
     html += '<p class="texto-suave">⏳ +' + pendientes + " PL a las 00:00.</p>";
   }
+  const opcionDescanso = opcionDescansoHoy();
+  if (opcionDescanso !== null) {
+    html += '<button type="button" id="botonDescansarHoy" class="enlace">😴 ¿Hoy descansas?' +
+      (opcionDescanso.cambia ? " (cambia tu descanso del " + NOMBRES_DIAS_LARGOS[leerFecha(opcionDescanso.cambia).getDay()].toLowerCase() + ")" : "") + "</button>";
+  }
   html += '<button type="button" id="botonHoyNoPuedo" class="enlace">🤒 Hoy no puedo (enfermo, lesión o viaje)</button>';
   caja.innerHTML = html;
   actualizarReloj();
@@ -1674,6 +1679,16 @@ document.getElementById("estadoMision").addEventListener("click", function (even
     document.getElementById("diasPausa").classList.add("oculto");
     document.getElementById("ventanaPausa").classList.remove("oculto");
   }
+  if (evento.target.id === "botonDescansarHoy") {
+    const opcion = opcionDescansoHoy();
+    if (opcion === null) return;
+    const texto = opcion.cambia ? "Hoy pasa a ser tu descanso y el " + fechaBonita(opcion.cambia) + " será un día normal. ¿Seguro?"
+      : "Hoy pasa a ser tu día de descanso. ¿Seguro?";
+    if (confirm(texto) && descansarHoy()) {
+      avisos.push("😴 Hoy descansas. Haz una tarea suave (o entrena) y suma 🔥 +1 día.");
+      mostrarEstado();
+    }
+  }
   if (evento.target.id === "botonVolverPausa") {
     quitarPausa();
     guardar();
@@ -1707,14 +1722,23 @@ document.getElementById("botonCerrarPausa").addEventListener("click", function (
 function preguntarPerdon() {
   if (!hayQuePreguntarPerdon()) return false;
   const quedan = perdonesQuedan();
-  document.getElementById("textoPerdon").textContent = "Si es así, te quitamos el castigo y no pierdes la racha. " +
-    (quedan === 1 ? "Te queda 1 perdón este mes." : "Te quedan " + quedan + " perdones este mes.");
+  const olvidos = olvidosQuedan();
+  document.getElementById("textoPerdon").textContent = "Si entrenaste o no pudiste, no pierdes la racha.";
+  document.getElementById("botonOlvido").classList.toggle("oculto", olvidos <= 0);
+  document.getElementById("botonPerdonSi").classList.toggle("oculto", quedan <= 0);
   document.getElementById("ventanaPerdon").classList.remove("oculto");
   return true;
 }
 
 document.getElementById("botonPerdonSi").addEventListener("click", function () {
   if (perdonarAyer()) avisos.push("🙏 Día de ayer perdonado. Sin castigo y con tu racha. Cuídate.");
+  document.getElementById("ventanaPerdon").classList.add("oculto");
+  mostrarEstado();
+});
+
+document.getElementById("botonOlvido").addEventListener("click", function () {
+  const ganados = entreneAyer();
+  if (ganados > 0) avisos.push("💪 Entreno de ayer apuntado: +" + ganados + " PL y +1 día de racha.");
   document.getElementById("ventanaPerdon").classList.add("oculto");
   mostrarEstado();
 });
