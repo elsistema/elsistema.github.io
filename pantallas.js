@@ -177,6 +177,8 @@ function abrirPaso(p) {
   document.getElementById("pruebaStat").textContent = STATS[prueba.stat];
   document.getElementById("pruebaNombre").innerHTML = prueba.nombre + botonTecnica(prueba.id);
   document.getElementById("pruebaInstrucciones").textContent = prueba.instrucciones;
+  const figura = document.getElementById("pruebaFigura");
+  figura.classList.toggle("oculto", !dibujarFigura(figura, prueba.id));
   document.getElementById("pruebaCalentamiento").innerHTML =
     modo === "corregir" ? "" : "<details><summary>🔥 Calienta antes (ver cómo)</summary>" + prueba.calentamiento + "</details>";
 
@@ -1150,11 +1152,14 @@ document.addEventListener("click", function (evento) {
   const tecnica = TECNICA[boton.dataset.tecnica];
   document.getElementById("tecnicaTitulo").textContent = tecnica.titulo;
   document.getElementById("tecnicaTexto").textContent = tecnica.texto;
+  const figura = document.getElementById("tecnicaFigura");
+  figura.classList.toggle("oculto", !dibujarFigura(figura, boton.dataset.tecnica));
   document.getElementById("ventanaTecnica").classList.remove("oculto");
 });
 
 document.getElementById("botonCerrarTecnica").addEventListener("click", function () {
   document.getElementById("ventanaTecnica").classList.add("oculto");
+  document.getElementById("tecnicaFigura").innerHTML = ""; // para la animación
 });
 
 // Elegir días de descanso

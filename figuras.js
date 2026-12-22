@@ -1,0 +1,212 @@
+// =====================================================
+// MUÑEQUITOS: un muñeco gris que hace cada ejercicio (sin imágenes: líneas)
+// De lado: c cabeza, n hombro, e codo, w mano, p cadera, k rodilla, f pie.
+// De frente o de espaldas: s/s2 hombros y e2,w2,k2,f2 del otro lado. b = disco de la barra.
+// Cada figura tiene 2 o más posturas y va y vuelve entre ellas (o en bucle).
+// =====================================================
+const LADO = [["w", "e", "n", "p", "k", "f"]];
+const FRENTE = [["w", "e", "s", "s2", "e2", "w2"], ["n", "p"], ["f", "k", "p", "k2", "f2"]];
+const OTRA_PIERNA = [["p", "k2", "f2"]];
+const OTRO_BRAZO = [["n", "e2", "w2"]];
+const SILLA = [[12, 66, 32, 66], [14, 66, 14, 90], [30, 66, 30, 90], [14, 66, 14, 44]];
+const MESA = [[8, 60, 32, 60], [12, 60, 12, 90], [28, 60, 28, 90]];
+
+// Posturas que se repiten
+const DE_PIE = { c: [50, 19], n: [50, 28], e: [50, 40], w: [50, 52], p: [50, 54], k: [50, 72], f: [50, 90] };
+const DE_PIE_FRENTE = { c: [50, 19], n: [50, 28], s: [43, 29], s2: [57, 29], e: [41, 40], w: [40, 51], e2: [59, 40], w2: [60, 51],
+  p: [50, 54], k: [47, 72], f: [46, 90], k2: [53, 72], f2: [54, 90] };
+const FLEX_ARRIBA = { c: [21, 58], n: [30, 64], e: [29, 76], w: [29, 88], p: [57, 74], k: [72, 80], f: [87, 87] };
+const FLEX_ABAJO = { c: [20, 78], n: [29, 82], e: [38, 76], w: [31, 88], p: [57, 84], k: [72, 86], f: [87, 87] };
+const SENT_ARRIBA = { c: [50, 19], n: [50, 28], e: [61, 29], w: [73, 29], p: [50, 54], k: [50, 72], f: [50, 90] };
+const SENT_ABAJO = { c: [61, 42], n: [57, 50], e: [68, 50], w: [80, 50], p: [42, 71], k: [59, 75], f: [50, 90] };
+const SENT_SALTO = { c: [50, 9], n: [50, 18], e: [59, 12], w: [65, 2], p: [50, 44], k: [50, 62], f: [50, 78] };
+const ZANCADA = { c: [48, 37], n: [48, 46], e: [42, 57], w: [48, 68], p: [48, 72], k: [66, 72], f: [66, 90], k2: [38, 86], f2: [24, 88] };
+const ZANCADA_PIE = { c: [50, 19], n: [50, 28], e: [43, 40], w: [50, 52], p: [50, 54], k: [50, 72], f: [50, 90], k2: [50, 72], f2: [50, 90] };
+const SALTO_A = { c: [41, 42], n: [36, 50], e: [26, 56], w: [17, 61], p: [24, 69], k: [38, 75], f: [30, 90] };
+const SALTO_M = { c: [58, 22], n: [52, 30], e: [62, 31], w: [72, 29], p: [44, 52], k: [58, 60], f: [52, 74] };
+const SALTO_B = { c: [82, 44], n: [76, 51], e: [84, 58], w: [90, 66], p: [64, 70], k: [80, 75], f: [72, 90] };
+const PUENTE_ABAJO = { c: [17, 83], n: [26, 87], e: [36, 88], w: [47, 88], p: [50, 87], k: [64, 72], f: [72, 88] };
+const PUENTE_ARRIBA = { c: [17, 83], n: [26, 87], e: [36, 88], w: [47, 88], p: [50, 72], k: [66, 70], f: [72, 88] };
+
+const FIGURAS = {
+  // ---------- PRUEBAS ----------
+  cajon: { props: [[80, 90, 80, 74], [80, 74, 94, 74], [94, 74, 94, 90]],
+    poses: [{ c: [34, 54], n: [35, 63], e: [43, 73], w: [52, 78], p: [36, 88], k: [56, 88], f: [77, 87] },
+            { c: [58, 69], n: [51, 74], e: [63, 79], w: [75, 81], p: [36, 88], k: [56, 88], f: [77, 87] }] },
+  hombros: { // con un palo: de delante, por encima de la cabeza, hasta la espalda
+    poses: [{ ...DE_PIE, e: [58, 39], w: [66, 49] }, { ...DE_PIE, e: [52, 16], w: [53, 4] }, { ...DE_PIE, e: [42, 38], w: [35, 48] }] },
+  salto: { bucle: true, poses: [DE_PIE, SALTO_A, SALTO_M, SALTO_B] },
+  sentadilla: { // con barra (el disco se ve de lado)
+    poses: [{ ...DE_PIE, e: [41, 34], w: [46, 28], b: [44, 29] }, { ...SENT_ABAJO, e: [47, 56], w: [52, 51], b: [51, 50] }] },
+  banca: { props: [[22, 72, 76, 72], [28, 72, 28, 90], [70, 72, 70, 90]],
+    poses: [{ c: [24, 63], n: [33, 67], e: [33, 55], w: [33, 43], b: [33, 43], p: [59, 67], k: [74, 60], f: [82, 88] },
+            { c: [24, 63], n: [33, 67], e: [42, 72], w: [36, 60], b: [36, 60], p: [59, 67], k: [74, 60], f: [82, 88] }] },
+  muerto: { poses: [{ c: [63, 46], n: [56, 52], e: [55, 64], w: [54, 76], b: [54, 83], p: [37, 64], k: [56, 74], f: [50, 90] },
+                    { ...DE_PIE, w: [50, 52], b: [50, 53] }], radioDisco: 7 },
+  dominadas: { lineas: FRENTE, props: [[20, 12, 80, 12], [24, 12, 24, 4], [76, 12, 76, 4]], // vista de espaldas
+    poses: [{ c: [50, 27], n: [50, 34], s: [42, 35], s2: [58, 35], e: [36, 24], w: [32, 12], e2: [64, 24], w2: [68, 12],
+              p: [50, 62], k: [47, 76], f: [46, 88], k2: [53, 76], f2: [54, 88] },
+            { c: [50, 6], n: [50, 14], s: [41, 16], s2: [59, 16], e: [27, 24], w: [32, 12], e2: [73, 24], w2: [68, 12],
+              p: [50, 42], k: [47, 56], f: [46, 68], k2: [53, 56], f2: [54, 68] }] },
+  flexiones: { poses: [FLEX_ARRIBA, FLEX_ABAJO] },
+  cooper: { lejos: OTRA_PIERNA.concat(OTRO_BRAZO), vel: 0.8,
+    poses: [{ c: [53, 19], n: [51, 28], e: [44, 37], w: [40, 47], e2: [57, 36], w2: [64, 30], p: [48, 54], k: [58, 66], f: [55, 84], k2: [42, 70], f2: [32, 78] },
+            { c: [53, 19], n: [51, 28], e: [57, 36], w: [64, 30], e2: [44, 37], w2: [40, 47], p: [48, 54], k: [42, 70], f: [32, 78], k2: [58, 66], f2: [55, 84] }] },
+  bulgara: { props: SILLA, lejos: OTRA_PIERNA,
+    poses: [{ c: [47, 17], n: [46, 26], e: [46, 38], w: [46, 50], p: [46, 52], k: [55, 70], f: [60, 90], k2: [38, 66], f2: [29, 66] },
+            { c: [47, 35], n: [46, 44], e: [46, 56], w: [46, 68], p: [44, 70], k: [62, 72], f: [60, 90], k2: [40, 86], f2: [29, 66] }] },
+  fondos: { props: SILLA,
+    poses: [{ c: [33, 35], n: [32, 44], e: [31, 55], w: [30, 66], p: [36, 68], k: [56, 78], f: [76, 88] },
+            { c: [35, 49], n: [34, 58], e: [24, 61], w: [30, 66], p: [37, 81], k: [57, 86], f: [76, 88] }] },
+  puente: { lejos: [["p", "k2", "f2"]], // a una pierna: la otra estirada en el aire
+    poses: [{ ...PUENTE_ABAJO, k2: [64, 78], f2: [80, 70] }, { ...PUENTE_ARRIBA, k2: [67, 66], f2: [83, 60] }] },
+  plancha: { vel: 0.4, // boca abajo, codos bajo los hombros y antebrazos hacia delante
+    poses: [{ c: [22, 67], n: [31, 72], e: [31, 88], w: [17, 88], p: [58, 75], k: [72, 81], f: [87, 87] },
+            { c: [22, 68], n: [31, 72], e: [31, 88], w: [17, 88], p: [58, 77], k: [72, 82], f: [87, 87] }] },
+
+  // ---------- MISIÓN: EMPUJE ----------
+  triceps: { poses: [{ ...FLEX_ARRIBA, e: [33, 76], w: [35, 88] }, { ...FLEX_ABAJO, e: [42, 77], w: [35, 88] }] },
+  pica: { poses: [{ c: [28, 74], n: [34, 67], e: [31, 77], w: [28, 88], p: [53, 50], k: [65, 69], f: [76, 88] },
+                  { c: [28, 82], n: [36, 75], e: [43, 79], w: [28, 88], p: [55, 56], k: [66, 72], f: [76, 88] }] },
+  abiertas: { poses: [{ ...FLEX_ARRIBA, e: [25, 76], w: [24, 88] }, { ...FLEX_ABAJO, e: [32, 74], w: [24, 88] }] },
+  lentas: { vel: 0.35, poses: [FLEX_ARRIBA, FLEX_ABAJO] },
+  rodillas: { poses: [{ c: [21, 58], n: [30, 64], e: [29, 76], w: [29, 88], p: [54, 76], k: [68, 88], f: [80, 76] },
+                      { c: [20, 78], n: [29, 82], e: [38, 76], w: [31, 88], p: [54, 85], k: [68, 88], f: [80, 76] }] },
+  inclinadas: { props: MESA,
+    poses: [{ c: [26, 34], n: [32, 40], e: [28, 50], w: [24, 60], p: [56, 62], k: [70, 75], f: [84, 88] },
+            { c: [27, 46], n: [33, 52], e: [37, 48], w: [24, 60], p: [57, 68], k: [71, 78], f: [84, 88] }] },
+  toques: { lejos: [["n", "e2", "w2"]], // en plancha, una mano toca el hombro contrario
+    poses: [{ ...FLEX_ARRIBA, e2: [29, 76], w2: [29, 88] }, { ...FLEX_ARRIBA, e: [38, 76], w: [31, 66], e2: [29, 76], w2: [29, 88] }] },
+  fondosfacil: { props: SILLA,
+    poses: [{ c: [33, 35], n: [32, 44], e: [31, 55], w: [30, 66], p: [36, 68], k: [54, 66], f: [56, 88] },
+            { c: [35, 49], n: [34, 58], e: [24, 61], w: [30, 66], p: [37, 80], k: [55, 74], f: [56, 88] }] },
+
+  // ---------- MISIÓN: PIERNAS ----------
+  sentadillas: { poses: [SENT_ARRIBA, SENT_ABAJO] },
+  rapidas: { vel: 1.1, poses: [SENT_ARRIBA, SENT_ABAJO] },
+  zancadas: { lejos: OTRA_PIERNA, poses: [ZANCADA_PIE, ZANCADA] },
+  zancadasatras: { lejos: OTRA_PIERNA,
+    poses: [ZANCADA_PIE, { c: [36, 37], n: [36, 46], e: [30, 57], w: [36, 68], p: [36, 72], k: [52, 72], f: [52, 90], k2: [26, 86], f2: [12, 88] }] },
+  zancadasalto: { lejos: OTRA_PIERNA,
+    poses: [ZANCADA, { c: [48, 19], n: [48, 28], e: [42, 40], w: [48, 50], p: [48, 54], k: [56, 66], f: [54, 82], k2: [42, 68], f2: [36, 82] },
+            { ...ZANCADA, k: [38, 86], f: [24, 88], k2: [66, 72], f2: [66, 90] }] },
+  hipthrust: { poses: [PUENTE_ABAJO, PUENTE_ARRIBA] },
+  sumo: { lineas: FRENTE,
+    poses: [{ c: [50, 19], n: [50, 28], s: [43, 29], s2: [57, 29], e: [42, 40], w: [48, 44], e2: [58, 40], w2: [52, 44],
+              p: [50, 54], k: [40, 72], f: [36, 90], k2: [60, 72], f2: [64, 90] },
+            { c: [50, 34], n: [50, 43], s: [43, 44], s2: [57, 44], e: [42, 55], w: [48, 59], e2: [58, 55], w2: [52, 59],
+              p: [50, 69], k: [34, 72], f: [36, 90], k2: [66, 72], f2: [64, 90] }] },
+  silla: { props: SILLA,
+    poses: [{ c: [46, 19], n: [46, 28], e: [57, 29], w: [69, 29], p: [46, 54], k: [47, 72], f: [48, 90] },
+            { c: [47, 35], n: [43, 43], e: [54, 44], w: [66, 44], p: [32, 64], k: [49, 68], f: [48, 90] }] },
+  sillarapida: { props: SILLA, vel: 1.1,
+    poses: [{ c: [46, 19], n: [46, 28], e: [57, 29], w: [69, 29], p: [46, 54], k: [47, 72], f: [48, 90] },
+            { c: [47, 35], n: [43, 43], e: [54, 44], w: [66, 44], p: [32, 64], k: [49, 68], f: [48, 90] }] },
+  pared: { props: [[16, 8, 16, 90]], vel: 0.3,
+    poses: [{ c: [24, 37], n: [22, 46], e: [32, 56], w: [40, 68], p: [22, 72], k: [40, 72], f: [40, 90] },
+            { c: [24, 38], n: [22, 46], e: [32, 57], w: [40, 69], p: [22, 72], k: [40, 72], f: [40, 90] }] },
+  sentsalto: { poses: [SENT_ABAJO, SENT_SALTO] },
+  rana: { bucle: true, poses: [SALTO_A, SALTO_M, SALTO_B] },
+  escalon: { props: [[56, 78, 88, 78], [56, 78, 56, 90], [88, 78, 88, 90]], lejos: OTRA_PIERNA,
+    poses: [{ c: [40, 19], n: [40, 28], e: [40, 40], w: [40, 52], p: [40, 54], k: [40, 72], f: [40, 90], k2: [41, 72], f2: [42, 90] },
+            { c: [52, 15], n: [50, 24], e: [48, 36], w: [50, 48], p: [48, 50], k: [60, 60], f: [62, 78], k2: [44, 70], f2: [42, 90] },
+            { c: [66, 7], n: [66, 16], e: [66, 28], w: [66, 40], p: [66, 42], k: [66, 60], f: [66, 78], k2: [67, 60], f2: [69, 78] }] },
+
+  // ---------- MISIÓN: CORE ----------
+  hollow: { vel: 0.4, // boca arriba: brazos estirados atrás y piernas en el aire
+    poses: [{ c: [25, 79], n: [33, 83], e: [21, 80], w: [9, 77], p: [52, 87], k: [66, 83], f: [81, 79] },
+            { c: [25, 77], n: [33, 81], e: [21, 77], w: [9, 73], p: [52, 87], k: [66, 82], f: [81, 76] }] },
+  lateral: { lejos: OTRO_BRAZO, vel: 0.4, // de lado, apoyado en un antebrazo y el otro brazo arriba
+    poses: [{ c: [24, 57], n: [31, 64], e: [31, 88], w: [40, 88], e2: [31, 52], w2: [31, 40], p: [58, 74], k: [72, 80], f: [87, 87] },
+            { c: [24, 58], n: [31, 64], e: [31, 88], w: [40, 88], e2: [31, 52], w2: [31, 40], p: [58, 77], k: [72, 82], f: [87, 87] }] },
+  superman: { // boca abajo, levanta brazos y piernas
+    poses: [{ c: [20, 84], n: [28, 87], e: [17, 87], w: [6, 87], p: [56, 87], k: [70, 87], f: [86, 87] },
+            { c: [20, 80], n: [29, 85], e: [18, 81], w: [7, 77], p: [56, 88], k: [70, 85], f: [85, 80] }] },
+  deadbug: { lejos: OTRA_PIERNA.concat(OTRO_BRAZO), // boca arriba: brazo y pierna contrarios se estiran
+    poses: [{ c: [21, 84], n: [30, 86], e: [30, 75], w: [30, 63], e2: [31, 75], w2: [31, 63], p: [56, 86], k: [57, 72], f: [71, 72], k2: [56, 72], f2: [70, 72] },
+            { c: [21, 84], n: [30, 86], e: [19, 82], w: [8, 79], e2: [31, 75], w2: [31, 63], p: [56, 86], k: [57, 72], f: [71, 72], k2: [72, 83], f2: [88, 81] }] },
+  climbers: { lejos: OTRA_PIERNA, vel: 1.1, // en plancha, rodillas al pecho alternando
+    poses: [{ ...FLEX_ARRIBA, k: [45, 80], f: [56, 86], k2: [72, 80], f2: [87, 87] },
+            { ...FLEX_ARRIBA, k: [72, 80], f: [87, 87], k2: [45, 80], f2: [56, 86] }] },
+
+  // ---------- MISIÓN: CARDIO ----------
+  burpees: { bucle: true, vel: 0.5,
+    poses: [{ c: [56, 19], n: [56, 28], e: [56, 40], w: [56, 52], p: [56, 54], k: [56, 72], f: [56, 90] },
+            { c: [38, 53], n: [43, 61], e: [37, 74], w: [34, 88], p: [62, 70], k: [46, 74], f: [56, 90] },
+            { c: [26, 59], n: [34, 64], e: [34, 76], w: [34, 88], p: [60, 74], k: [74, 80], f: [88, 87] },
+            { c: [38, 53], n: [43, 61], e: [37, 74], w: [34, 88], p: [62, 70], k: [46, 74], f: [56, 90] },
+            { c: [56, 9], n: [56, 18], e: [47, 13], w: [41, 3], p: [56, 44], k: [56, 62], f: [56, 80] }] },
+  burpeesuave: { bucle: true, vel: 0.5,
+    poses: [{ c: [56, 19], n: [56, 28], e: [56, 40], w: [56, 52], p: [56, 54], k: [56, 72], f: [56, 90] },
+            { c: [38, 53], n: [43, 61], e: [37, 74], w: [34, 88], p: [62, 70], k: [46, 74], f: [56, 90] },
+            { c: [26, 59], n: [34, 64], e: [34, 76], w: [34, 88], p: [60, 74], k: [74, 80], f: [88, 87] },
+            { c: [38, 53], n: [43, 61], e: [37, 74], w: [34, 88], p: [62, 70], k: [46, 74], f: [56, 90] }] },
+  jacks: { lineas: FRENTE, vel: 1.1,
+    poses: [DE_PIE_FRENTE, { ...DE_PIE_FRENTE, e: [37, 18], w: [34, 7], e2: [63, 18], w2: [66, 7], k: [42, 72], f: [36, 90], k2: [58, 72], f2: [64, 90] }] },
+  jackssuave: { lineas: FRENTE,
+    poses: [DE_PIE_FRENTE, { ...DE_PIE_FRENTE, e: [37, 18], w: [34, 7], e2: [63, 18], w2: [66, 7], k2: [59, 72], f2: [68, 90] }] },
+
+  // ---------- MISIÓN: MOVILIDAD ----------
+  movcadera: { // bisagra de cadera: espalda recta, cadera atrás
+    poses: [DE_PIE, { c: [76, 48], n: [68, 50], e: [66, 62], w: [65, 72], p: [44, 56], k: [50, 72], f: [50, 90] }] },
+  movhombros: { lineas: FRENTE, vel: 0.5, // círculos de brazos
+    poses: [DE_PIE_FRENTE, { ...DE_PIE_FRENTE, e: [36, 29], w: [24, 29], e2: [64, 29], w2: [76, 29] },
+            { ...DE_PIE_FRENTE, e: [39, 17], w: [37, 5], e2: [61, 17], w2: [63, 5] }] },
+  movtobillos: { lejos: OTRA_PIERNA, vel: 0.5, // de rodillas, lleva la rodilla de delante por encima del pie
+    poses: [{ c: [42, 37], n: [42, 46], e: [50, 56], w: [58, 66], p: [42, 72], k: [60, 72], f: [60, 90], k2: [40, 88], f2: [26, 88] },
+            { c: [49, 35], n: [48, 44], e: [56, 55], w: [65, 68], p: [48, 70], k: [67, 74], f: [60, 90], k2: [42, 88], f2: [26, 88] }] },
+  estiramientos: { lineas: FRENTE, vel: 0.4, // brazos arriba e inclinarse a un lado
+    poses: [{ ...DE_PIE_FRENTE, e: [41, 18], w: [41, 6], e2: [59, 18], w2: [59, 6] },
+            { ...DE_PIE_FRENTE, c: [42, 21], n: [45, 30], s: [38, 33], s2: [51, 28], e: [32, 22], w: [26, 11], e2: [51, 19], w2: [45, 8] }] },
+  isquios: { vel: 0.4, // sentado, piernas estiradas: llega a los pies
+    poses: [{ c: [34, 54], n: [35, 63], e: [43, 73], w: [52, 78], p: [36, 88], k: [56, 88], f: [77, 87] },
+            { c: [58, 69], n: [51, 74], e: [63, 79], w: [75, 82], p: [36, 88], k: [56, 88], f: [77, 87] }] }
+};
+
+// Dibuja el muñeco de un ejercicio dentro de una caja (y lo anima mientras se vea)
+function dibujarFigura(caja, id) {
+  caja.innerHTML = "";
+  const fig = FIGURAS[id];
+  if (fig === undefined) return false;
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  // Recorta el dibujo a su altura (los de suelo no necesitan tanto hueco arriba)
+  let arriba = 90;
+  for (const pose of fig.poses) for (const k in pose) arriba = Math.min(arriba, pose[k][1] - (k === "c" ? 8 : 4));
+  for (const l of fig.props || []) arriba = Math.min(arriba, l[1] - 4, l[3] - 4);
+  arriba = Math.min(arriba, 52); // nunca demasiado aplastado
+  svg.setAttribute("viewBox", "0 " + arriba + " 100 " + (94 - arriba));
+  svg.setAttribute("class", "figura");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = '<line x1="4" y1="90.5" x2="96" y2="90.5" class="suelo"/>' +
+    (fig.props || []).map(l => '<line x1="' + l[0] + '" y1="' + l[1] + '" x2="' + l[2] + '" y2="' + l[3] + '" class="prop"/>').join("") +
+    '<path class="lejos"/><path class="cuerpo"/><circle r="6" class="cabeza"/>' +
+    (fig.poses[0].b ? '<circle r="' + (fig.radioDisco || 5) + '" class="disco"/>' : "");
+  caja.appendChild(svg);
+  const cuerpo = svg.querySelector(".cuerpo"), lejos = svg.querySelector(".lejos");
+  const cabeza = svg.querySelector(".cabeza"), disco = svg.querySelector(".disco");
+  const poses = fig.poses, tramos = poses.length - 1;
+  const duracion = (tramos * 1.6) / (fig.vel || 0.7); // segundos de una ida
+  const inicio = performance.now();
+  const suave = x => (1 - Math.cos(Math.PI * x)) / 2;
+
+  function pintar(ahora) {
+    if (!svg.isConnected) return;
+    let t = ((ahora - inicio) / 1000) / duracion;
+    let u;
+    if (fig.bucle) { t = t % 1.25; u = Math.min(1, t); }            // ida y pausa al final
+    else { t = t % 2; u = t < 1 ? t : 2 - t; }                       // ida y vuelta
+    const pos = u * tramos, i = Math.min(tramos - 1, Math.floor(pos)), x = suave(pos - i);
+    const A = poses[i], B = poses[i + 1];
+    const P = k => { const a = A[k] || B[k], b = B[k] || a; return (a[0] + (b[0] - a[0]) * x) + " " + (a[1] + (b[1] - a[1]) * x); };
+    const trazo = lineas => lineas.map(ks => "M" + ks.map(P).join(" L")).join(" ");
+    cuerpo.setAttribute("d", trazo(fig.lineas || LADO));
+    lejos.setAttribute("d", fig.lejos ? trazo(fig.lejos) : "");
+    const c = P("c").split(" ");
+    cabeza.setAttribute("cx", c[0]); cabeza.setAttribute("cy", c[1]);
+    if (disco) { const b = P("b").split(" "); disco.setAttribute("cx", b[0]); disco.setAttribute("cy", b[1]); }
+    requestAnimationFrame(pintar);
+  }
+  pintar(inicio); // la primera postura se ve al momento
+  return true;
+}

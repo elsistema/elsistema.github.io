@@ -1604,3 +1604,15 @@ details.mover-descanso .fila-mover { margin-top: 8px; }
 #pruebaCalentamiento details > summary { cursor: pointer; color: var(--suave); list-style: none; }
 #pruebaCalentamiento details > summary::-webkit-details-marker { display: none; }
 #pruebaCalentamiento details[open] > summary { margin-bottom: 6px; }
+
+/* ----- 10.24: muñequitos de los ejercicios ----- */
+.caja-figura { max-width: 220px; margin: 6px auto 10px; background: rgba(255, 255, 255, 0.03); border-radius: 16px; }
+.caja-figura.pequena { max-width: 160px; }
+.figura { display: block; width: 100%; height: auto; }
+.figura .cuerpo, .figura .lejos { fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.figura .cuerpo { stroke: #9ca3af; }
+.figura .lejos { stroke: #5b6070; }
+.figura .cabeza { fill: #9ca3af; }
+.figura .disco { fill: none; stroke: #6b6b78; stroke-width: 3; }
+.figura .suelo { stroke: #3a3a44; stroke-width: 1.5; }
+.figura .prop { stroke: #6b6b78; stroke-width: 3; stroke-linecap: round; }
