@@ -168,8 +168,8 @@ function abrirPaso(p) {
   };
   document.getElementById("pruebaModo").textContent = titulos[modo];
   let contador = "Prueba " + (p + 1) + " de " + lista.length;
-  if (modo === "despertar") contador = "Llevas " + pruebasCompletadas() + " de " + PRUEBAS.length + " · puedes hacerlas en varios días";
-  document.getElementById("avisoNivel").classList.toggle("oculto", modo !== "despertar");
+  if (modo === "despertar") contador = pruebasCompletadas() + " de " + PRUEBAS.length + " hechas · sin prisa";
+  document.getElementById("avisoNivel").classList.add("oculto"); // el botón «Más tarde» de arriba ya lo dice
   if (modo === "examen") contador += " · Para golpear: " + textoMarcaGuardian(prueba, combate.escalon);
   if (modo === "record") contador = "Marca actual: " + textoMarca(prueba);
   if (modo === "corregir") contador = "Solo para errores al escribir. No da ni quita PL.";
@@ -178,16 +178,16 @@ function abrirPaso(p) {
   document.getElementById("pruebaNombre").innerHTML = prueba.nombre + botonTecnica(prueba.id);
   document.getElementById("pruebaInstrucciones").textContent = prueba.instrucciones;
   document.getElementById("pruebaCalentamiento").innerHTML =
-    modo === "corregir" ? "" : "🔥 <b>Calienta antes:</b> " + prueba.calentamiento;
+    modo === "corregir" ? "" : "<details><summary>🔥 Calienta antes (ver cómo)</summary>" + prueba.calentamiento + "</details>";
 
   const campos = document.getElementById("pruebaCampos");
   if (prueba.tipo === "peso") {
     // De 3 a 10 repeticiones, también en combate
     const minimo = modo === "examen" ? REPS_COMBATE : REPS_MINIMAS;
     campos.innerHTML =
-      '<input id="campoKg" type="number" min="1" step="0.5" inputmode="decimal" placeholder="Peso de la barra y discos (kg), NO tu peso" required>' +
+      '<input id="campoKg" type="number" min="1" step="0.5" inputmode="decimal" placeholder="Kg de barra y discos" required>' +
       '<input id="campoReps" type="number" min="' + minimo + '" max="10" placeholder="Repeticiones (' + minimo + ' a 10)" required>' +
-      '<p class="nota-prueba">⚖ <b>¿Pesas lo mismo que la última vez?</b> Tu marca se calcula con tu peso corporal. Si ha cambiado, corrígelo aquí:</p>' +
+      '<p class="nota-prueba">⚖ Tu peso hoy (si ha cambiado):</p>' +
       '<input id="campoPesoCorporal" type="number" min="30" max="250" step="0.1" inputmode="decimal" placeholder="Tu peso corporal hoy (kg)" required>';
     document.getElementById("campoPesoCorporal").value = datos.perfil.peso;
     if (marca !== undefined) {
@@ -198,10 +198,7 @@ function abrirPaso(p) {
   } else if (esCajon) {
     // El teclado del móvil no tiene signo menos: se elige con dos botones
     campos.innerHTML =
-      '<div class="nota-prueba">❗ <b>¿Cómo se apunta?</b> Mira dónde quedan tus dedos respecto a la punta de los pies:' +
-      "<br>• <b>No llegas</b> a la punta → pulsa «No llego» y escribe los cm que te faltan (ej.: te faltan 5 cm → No llego + 5)." +
-      "<br>• <b>Llegas justo</b> a la punta → pulsa «Llego» y escribe 0." +
-      "<br>• <b>Pasas</b> de la punta → pulsa «Llego» y escribe los cm que pasas (ej.: pasas 8 cm → Llego + 8).</div>" +
+      '<p class="nota-prueba">¿Llegas a la punta de los pies? Elige y escribe los cm que te faltan o que pasas.</p>' +
       '<div class="signo">' +
       '<label><input type="radio" name="signo" value="-1" required> No llego</label>' +
       '<label><input type="radio" name="signo" value="1"> Llego</label>' +
@@ -233,6 +230,7 @@ function abrirPaso(p) {
   atras.classList.toggle("oculto", modo === "record" || modo === "corregir");
   saltar.classList.toggle("oculto", modo !== "despertar");
   document.getElementById("botonMasTardeArriba").classList.toggle("oculto", modo !== "despertar");
+  masTarde.classList.toggle("oculto", modo === "despertar"); // en las pruebas iniciales ya está arriba
   if (modo === "despertar") atras.classList.add("oculto");
   document.getElementById("botonSiguiente").textContent =
     { record: "GUARDAR RÉCORD", corregir: "GUARDAR CORRECCIÓN" }[modo] || "SIGUIENTE";

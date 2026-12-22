@@ -1601,3 +1601,6 @@ details.mover-descanso .fila-mover { margin-top: 8px; }
 #botonHoyNoPuedo { display: block; margin: 14px auto 2px; }
 #motivosPausa button.elegido { border-color: var(--acento); color: var(--acento); background: color-mix(in srgb, var(--acento) 14%, transparent); }
 #botonCerrarPausa { display: block; margin: 6px auto 0; }
+#pruebaCalentamiento details > summary { cursor: pointer; color: var(--suave); list-style: none; }
+#pruebaCalentamiento details > summary::-webkit-details-marker { display: none; }
+#pruebaCalentamiento details[open] > summary { margin-bottom: 6px; }

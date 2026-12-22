@@ -27,14 +27,14 @@ const STATS = {
 const TODAS_LAS_PRUEBAS = [  {
     id: "cajon", stat: "movilidad", nombre: "Sit and reach (cajón)",
     tipo: "normal", unidad: "cm", edad: false, lugar: "ambos",
-    instrucciones: "Sentado, piernas estiradas y pies contra un cajón o escalón. Estírate hacia delante. 0 = punta de los pies. Lee abajo cómo apuntarlo.",
+    instrucciones: "Sentado, piernas estiradas y pies contra un cajón o escalón. Estírate hacia delante todo lo que puedas.",
     calentamiento: "5 min de movimiento suave (caminar, círculos de cadera y brazos). Estira despacio, sin rebotes.",
     marcas: { h: [-20, -10, -5, 0, 5, 10, 15, 20], m: [-15, -5, 0, 5, 10, 15, 20, 25] }
   },
   {
     id: "hombros", stat: "movilidad", nombre: "Pase de hombros con pica",
     tipo: "menos", unidad: "cm", edad: false, lugar: "ambos",
-    instrucciones: "Con una pica o palo de escoba, pasa los brazos rectos por encima de la cabeza hasta la espalda. Escribe los cm entre tus manos con el agarre más estrecho que consigas.",
+    instrucciones: "Con un palo, pasa los brazos rectos por encima de la cabeza hasta la espalda. Escribe los cm entre tus manos (lo más juntas posible).",
     calentamiento: "5 min de movimiento suave (caminar, círculos de cadera y brazos). Estira despacio, sin rebotes.",
     marcas: { h: [150, 120, 105, 90, 80, 70, 60, 50], m: [140, 110, 95, 80, 70, 60, 50, 40] }
   },
@@ -48,21 +48,21 @@ const TODAS_LAS_PRUEBAS = [  {
   {
     id: "sentadilla", stat: "fuerza", nombre: "Sentadilla",
     tipo: "peso", unidad: "kg", edad: true, lugar: "gimnasio",
-    instrucciones: "Elige un peso con el que hagas entre 3 y 10 repeticiones. Escribe el peso que levantas (barra + discos), NO tu peso corporal, y cuántas repeticiones hiciste.",
+    instrucciones: "Un peso que muevas de 3 a 10 veces. Escribe el peso de la barra y discos (no el tuyo) y las repeticiones.",
     calentamiento: "5 min de cardio suave. Luego haz series de aproximación (series cortas y cada vez más pesadas, sin cansarte): 10 reps con la barra sola, 5 reps con la mitad del peso final, 3 reps con el 70 % y 1-2 reps con el 85 %. Descansa 2-3 min antes de la serie de verdad.",
     marcas: { h: [0, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.4], m: [0, 0.5, 0.75, 1, 1.2, 1.4, 1.6, 1.9] }
   },
   {
     id: "bulgara", stat: "fuerza", nombre: "Sentadilla búlgara",
     tipo: "normal", unidad: "reps", edad: true, lugar: "casa",
-    instrucciones: "Pie de atrás apoyado en una silla. Máximo de repeticiones seguidas con la pierna más débil. Escribe ese número.",
+    instrucciones: "Pie de atrás en una silla. Máximo seguido con la pierna más débil.",
     calentamiento: "5 min de movimiento suave y 1 serie fácil de 8-10 repeticiones del ejercicio. Descansa 2 min.",
     marcas: { h: [0, 5, 10, 15, 20, 25, 30, 40], m: [0, 3, 7, 11, 15, 20, 25, 32] }
   },
   {
     id: "banca", stat: "fuerza", nombre: "Press banca",
     tipo: "peso", unidad: "kg", edad: true, lugar: "gimnasio",
-    instrucciones: "Elige un peso con el que hagas entre 3 y 10 repeticiones. Escribe el peso que levantas (barra + discos), NO tu peso corporal, y cuántas repeticiones hiciste. Si entrenas solo, hazlo con 5-10 repeticiones y deja siempre 1 repetición en la recámara (no llegues al punto de no poder subir la barra).",
+    instrucciones: "Un peso que muevas de 3 a 10 veces. Escribe el peso de la barra y discos (no el tuyo) y las repeticiones. Si entrenas solo, deja siempre 1 repetición en la recámara.",
     calentamiento: "5 min de cardio suave. Luego haz series de aproximación (series cortas y cada vez más pesadas, sin cansarte): 10 reps con la barra sola, 5 reps con la mitad del peso final, 3 reps con el 70 % y 1-2 reps con el 85 %. Descansa 2-3 min antes de la serie de verdad.",
     marcas: { h: [0, 0.5, 0.75, 1, 1.2, 1.4, 1.6, 1.85], m: [0, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.25] }
   },
@@ -76,35 +76,35 @@ const TODAS_LAS_PRUEBAS = [  {
   {
     id: "muerto", stat: "fuerza", nombre: "Peso muerto",
     tipo: "peso", unidad: "kg", edad: true, lugar: "gimnasio",
-    instrucciones: "Elige un peso con el que hagas entre 3 y 10 repeticiones. Escribe el peso que levantas (barra + discos), NO tu peso corporal, y cuántas repeticiones hiciste.",
+    instrucciones: "Un peso que muevas de 3 a 10 veces. Escribe el peso de la barra y discos (no el tuyo) y las repeticiones.",
     calentamiento: "5 min de cardio suave. Luego haz series de aproximación (series cortas y cada vez más pesadas, sin cansarte): 10 reps con la barra sola, 5 reps con la mitad del peso final, 3 reps con el 70 % y 1-2 reps con el 85 %. Descansa 2-3 min antes de la serie de verdad.",
     marcas: { h: [0, 1, 1.25, 1.5, 1.85, 2.15, 2.5, 2.9], m: [0, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.4] }
   },
   {
     id: "puente", stat: "fuerza", nombre: "Puente de glúteo a una pierna",
     tipo: "normal", unidad: "reps", edad: true, lugar: "casa",
-    instrucciones: "Tumbado boca arriba, una pierna estirada en el aire. Sube la cadera con la otra hasta alinear rodilla, cadera y hombro. Máximo seguido con la pierna más débil.",
+    instrucciones: "Boca arriba, una pierna en el aire. Sube la cadera con la otra. Máximo seguido con la pierna más débil.",
     calentamiento: "5 min de movimiento suave y 1 serie fácil de 8-10 repeticiones del ejercicio. Descansa 2 min.",
     marcas: { h: [0, 8, 12, 18, 25, 32, 40, 50], m: [0, 8, 12, 18, 25, 32, 40, 50] }
   },
   {
     id: "dominadas", stat: "control", nombre: "Dominadas estrictas",
     tipo: "normal", unidad: "reps", edad: true, lugar: "gimnasio",
-    instrucciones: "Sin balanceo ni kipping (impulso con la cadera, típico del CrossFit), barbilla por encima de la barra y brazos estirados abajo. Escribe el máximo de repeticiones seguidas.",
+    instrucciones: "Sin balanceo: barbilla por encima de la barra y brazos estirados abajo. Máximo seguido.",
     calentamiento: "Círculos de brazos, 10 flexiones fáciles y 20 s colgado de la barra. Descansa 2 min.",
     marcas: { h: [0, 1, 5, 10, 15, 20, 25, 30], m: [0, 1, 2, 4, 7, 10, 13, 17] }
   },
   {
     id: "plancha", stat: "control", nombre: "Plancha",
     tipo: "normal", unidad: "s", edad: true, lugar: "casa",
-    instrucciones: "Apoyado en antebrazos y puntas de los pies, cuerpo recto. Aguanta todo lo que puedas y escribe los segundos.",
+    instrucciones: "Antebrazos y puntas de los pies, cuerpo recto. Escribe los segundos que aguantas.",
     calentamiento: "Círculos de brazos y cadera, y 15 s de plancha suave. Descansa 2 min.",
     marcas: { h: [0, 30, 60, 90, 120, 150, 180, 240], m: [0, 20, 45, 75, 105, 135, 165, 210] }
   },
   {
     id: "flexiones", stat: "control", nombre: "Flexiones",
     tipo: "normal", unidad: "reps", edad: true, lugar: "ambos",
-    instrucciones: "Manos algo más abiertas que los hombros y cuerpo recto de la cabeza a los talones. Cada flexión: baja hasta que el pecho quede a un puño del suelo y sube hasta estirar del todo los brazos. Hazlas seguidas, sin parar a descansar. Cuando no puedas hacer una bien, para. Escribe cuántas has hecho bien.",
+    instrucciones: "Cuerpo recto, baja hasta un puño del suelo y sube del todo. Seguidas, sin parar. Escribe cuántas haces bien.",
     calentamiento: "Círculos de brazos y muñecas y 5 flexiones suaves. Descansa 2 min.",
     marcas: { h: [0, 10, 20, 30, 45, 60, 75, 90], m: [0, 3, 8, 15, 25, 35, 45, 60] }
   },
