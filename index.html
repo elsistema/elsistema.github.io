@@ -61,7 +61,7 @@
 
     <!-- PANTALLA 2: UNA PRUEBA (despertar, récord, examen o reevaluación) -->
     <section id="pantallaPrueba" class="oculto">
-      <p id="pruebaModo" class="modo"></p>
+      <div class="fila-modo"><p id="pruebaModo" class="modo"></p><button type="button" id="botonMasTardeArriba" class="secundario boton-mas-tarde oculto">⏭ Más tarde</button></div>
       <p id="avisoNivel" class="aviso-nivel oculto">💡 Una a una y sin prisa. Si hoy no te viene bien, sáltala o déjala para otro día: lo que hagas se guarda.</p>
       <p id="ultimoResultado" class="aviso"></p>
       <p id="pruebaContador" class="texto-suave"></p>
@@ -278,12 +278,13 @@
           <p class="punto">• Hasta <b>2 días de descanso</b> por semana, sin castigo. Ese día la misión es solo movilidad, y es opcional.</p>
           <p class="punto">• Si haces algo ese día: +1 día de racha y +1 PL (más los PL del entreno si entrenas).</p>
           <p class="punto">• ¿Te surge un partido? Mueve el descanso desde la misión, ese mismo día. Lo que ya ha pasado no se cambia.</p>
-          <p class="punto">• <b>Pausa</b> (lesión, enfermedad o viaje): sin misiones ni castigos.</p>
+          <p class="punto">• <b>Hoy no puedo</b> (enfermedad, lesión o viaje): al final de la misión. Pausa de 1, 3 o 7 días, sin misiones ni castigos; la racha se congela.</p>
+          <p class="punto">• <b>Perdón:</b> si ayer fallaste por eso, al abrir la app te lo pregunta y te quita el castigo. Máximo 3 al mes.</p>
           <p class="punto">• <b>Semana de descarga</b> 🌙: 7 días con un 40 % menos de volumen, sin perder la racha. Una cada 4 semanas.</p>
         </details>
         <details><summary>VIII. La racha y la llama</summary>
           <p class="relato">Dentro de cada guerrero arde una llama. Crece cada día que cumples.</p>
-          <p class="punto">• La racha son los días seguidos cumpliendo. Cuanto más dura, más PL ganas: de ×1 a <b>×2</b> desde los 90 días.</p>
+          <p class="punto">• La racha son los días seguidos cumpliendo. Cuanto más dura, más PL ganas: de PL normales a <b>el doble (+100 %)</b> desde los 90 días.</p>
           <p class="punto">• Los días de descanso no la apagan.</p>
         </details>
         <details><summary>IX. Los Puntos de Liga (PL)</summary>
@@ -297,7 +298,7 @@
           <p class="punto">• En Zona de Castigo, con 1 tarea hecha no te castigan otra vez, pero solo saliendo de ella vuelves a sumar.</p>
           <p class="punto">• 7 fallos en un mes: −100 PL, la llama se apaga y el título «Caído», que se quita con 14 días seguidos cumpliendo.</p>
           <p class="punto">• Más de 10 días sin entrenar: −5 PL al día.</p>
-          <p class="punto">• Si no abres la app varios días, solo cuentan 3 fallos. Si vas a faltar, activa la pausa.</p>
+          <p class="punto">• Si no abres la app varios días, solo cuentan 3 fallos. Si vas a faltar, pulsa «Hoy no puedo».</p>
         </details>
         <details><summary>XI. Rivales y guardianes</summary>
           <p class="relato">Antiguos guerreros que custodian cada peldaño. No te odian: solo no dejan pasar a nadie que no lo merezca.</p>
@@ -396,6 +397,41 @@
     </section>
   </main>
   <div id="fichaAmigo" class="oculto"></div>
+
+  <!-- VENTANA: hoy no puedo -->
+  <div id="ventanaPausa" class="fondo-ventana oculto">
+    <div class="ventana-tecnica">
+      <p class="modo">⏸ HOY NO PUEDO</p>
+      <h2>¿Qué te pasa?</h2>
+      <div id="motivosPausa" class="opciones-descanso">
+        <button type="button" data-motivo="enfermedad" class="secundario">🤒 Estoy enfermo</button>
+        <button type="button" data-motivo="lesion" class="secundario">🩹 Tengo una lesión</button>
+        <button type="button" data-motivo="viaje" class="secundario">✈ Estoy de viaje</button>
+      </div>
+      <div id="diasPausa" class="oculto">
+        <p class="texto-suave">¿Cuánto tiempo? Sin misiones ni castigos, y tu racha se queda congelada.</p>
+        <div class="opciones-descanso">
+          <button type="button" data-dias="1">Solo hoy</button>
+          <button type="button" data-dias="3">3 días</button>
+          <button type="button" data-dias="7">1 semana</button>
+        </div>
+      </div>
+      <button type="button" id="botonCerrarPausa" class="enlace">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- VENTANA: perdón del fallo de ayer -->
+  <div id="ventanaPerdon" class="fondo-ventana oculto">
+    <div class="ventana-tecnica">
+      <p class="modo">⚠ AYER NO CUMPLISTE</p>
+      <h2>¿Estuviste enfermo, lesionado o de viaje?</h2>
+      <p id="textoPerdon" class="texto-suave"></p>
+      <div class="opciones-descanso">
+        <button type="button" id="botonPerdonSi">SÍ, NO PUDE</button>
+        <button type="button" id="botonPerdonNo" class="secundario">NO, ME LO MEREZCO</button>
+      </div>
+    </div>
+  </div>
 
   <!-- VENTANA: novedades (sale una sola vez) -->
   <div id="ventanaNovedades" class="fondo-ventana oculto">

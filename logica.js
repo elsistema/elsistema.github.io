@@ -832,7 +832,7 @@ function revisarDias() {
   let dia = sumarDias(datos.ultimoDiaRevisado, 1);
 
   while (diasEntre(dia, fechaHoy) > 0) {
-    if (!datos.pausa) {
+    if (!enPausa(dia)) {
       // Decaimiento: demasiados días sin entrenar
       if (diasEntre(datos.ultimoEntreno, dia) > DIAS_SIN_ENTRENO) {
         sumarPL(-PL_DECAIMIENTO, dia);
@@ -900,6 +900,12 @@ function revisarDias() {
     if (fecha < sumarDias(fechaHoy, -60)) delete datos.descansoCambios[fecha];
   }
 
+  // «Hoy no puedo»: la pausa con fecha se quita sola
+  if (datos.pausa && datos.pausaHasta && fechaHoy >= datos.pausaHasta) {
+    quitarPausa();
+    avisos.push("▶ Se acabó tu pausa. ¡Bienvenido de vuelta!");
+  }
+
   if (perdonados > 0) {
     datos.moribunda = false;
     datos.rachaGuardada = 0;
@@ -913,6 +919,62 @@ function revisarDias() {
   guardar();
 }
 
+// ¿Estaba ese día en pausa? (la de «Hoy no puedo» tiene fecha de fin)
+function enPausa(dia) {
+  return datos.pausa && (!datos.pausaHasta || dia < datos.pausaHasta);
+}
+
+// Pausa desde hoy: dias = 1 (solo hoy), 3, 7… o null (hasta que la quites)
+function ponerPausa(dias, motivo) {
+  datos.pausa = true;
+  datos.pausaHasta = dias ? sumarDias(hoy(), dias) : null;
+  datos.pausaMotivo = motivo || "";
+  guardar();
+}
+
+function quitarPausa() {
+  datos.pausa = false;
+  datos.pausaHasta = null;
+  datos.pausaMotivo = "";
+  datos.ultimoEntreno = hoy();
+}
+
+// =====================================================
+// PERDÓN: si ayer fallaste por estar enfermo, lesionado o de viaje
+// =====================================================
+const MAX_PERDONES = 3; // al mes
+
+function perdonesQuedan() {
+  return MAX_PERDONES - ((datos.perdones || {})[hoy().slice(0, 7)] || 0);
+}
+
+// ¿Hay que preguntar hoy por el fallo de ayer?
+function hayQuePreguntarPerdon() {
+  const f = datos.ultimoFallo;
+  return f !== undefined && f !== null && f.dia === sumarDias(hoy(), -1) && perdonesQuedan() > 0;
+}
+
+// Deshace la penalización de ayer: PL, racha, llama, castigo y la cuenta del mes
+function perdonarAyer() {
+  const f = datos.ultimoFallo;
+  if (!hayQuePreguntarPerdon()) return false;
+  datos.pl = f.pl;
+  datos.reserva = f.reserva;
+  datos.racha = f.racha;
+  datos.moribunda = f.moribunda;
+  datos.rachaGuardada = f.rachaGuardada;
+  datos.castigo = f.castigo;
+  datos.titulo = f.titulo;
+  datos.penalizaciones[f.dia.slice(0, 7)] = f.penal;
+  resultadoDia(f.dia, "pausa");
+  if (datos.perdones === undefined) datos.perdones = {};
+  const mes = hoy().slice(0, 7);
+  datos.perdones[mes] = (datos.perdones[mes] || 0) + 1;
+  datos.ultimoFallo = null;
+  guardar();
+  return true;
+}
+
 // Apunta cómo acabó un día (para el calendario de la racha)
 function resultadoDia(dia, resultado) {
   if (datos.dias[dia] === undefined) datos.dias[dia] = { tareas: [], completada: false, entreno: false };
@@ -921,6 +983,9 @@ function resultadoDia(dia, resultado) {
 
 // Una misión no cumplida: penalización, castigo y llama
 function fallarMision(dia) {
+  // Foto de cómo estabas antes, por si luego se perdona el día
+  datos.ultimoFallo = { dia: dia, pl: datos.pl, reserva: datos.reserva, racha: datos.racha, moribunda: datos.moribunda,
+    rachaGuardada: datos.rachaGuardada, castigo: datos.castigo, titulo: datos.titulo, penal: datos.penalizaciones[dia.slice(0, 7)] || 0 };
   sumarPL(-PL_PENALIZACION, dia);
   if (datos.moribunda) {
     // Segunda oportunidad perdida: la llama se apaga

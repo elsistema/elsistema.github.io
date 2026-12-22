@@ -232,6 +232,7 @@ function abrirPaso(p) {
   atras.disabled = (p === 0);
   atras.classList.toggle("oculto", modo === "record" || modo === "corregir");
   saltar.classList.toggle("oculto", modo !== "despertar");
+  document.getElementById("botonMasTardeArriba").classList.toggle("oculto", modo !== "despertar");
   if (modo === "despertar") atras.classList.add("oculto");
   document.getElementById("botonSiguiente").textContent =
     { record: "GUARDAR RÉCORD", corregir: "GUARDAR CORRECCIÓN" }[modo] || "SIGUIENTE";
@@ -499,6 +500,9 @@ document.getElementById("botonAtras").addEventListener("click", function () {
 // MÁS TARDE / CANCELAR / HUIR
 document.getElementById("botonMasTarde").addEventListener("click", function () {
   mostrarEstado();
+});
+document.getElementById("botonMasTardeArriba").addEventListener("click", function () {
+  document.getElementById("botonMasTarde").click();
 });
 
 // Al terminar una tanda de pruebas
@@ -794,12 +798,21 @@ function mostrarEstado() {
   if (pestanaActual === "pantallaEscuadra") mostrarEscuadra();
 }
 
+// La llama en porcentaje, sin decimales: ×1,35 → «+35 % PL»
+function textoExtraLlama(x) {
+  const extra = Math.round((x - 1) * 100);
+  return extra > 0 ? "+" + extra + " % PL" : "PL normales";
+}
+
 function mostrarMision() {
   const caja = document.getElementById("estadoMision");
   const botonEntreno = document.getElementById("botonEntreno");
 
   if (datos.pausa) {
-    caja.innerHTML = '<p class="texto-suave">⏸ Modo pausa activo. No hay misiones ni penalizaciones.</p>';
+    const motivo = { enfermedad: "🤒 Enfermo", lesion: "🩹 Lesionado", viaje: "✈ De viaje" }[datos.pausaMotivo] || "⏸ En pausa";
+    const hasta = datos.pausaHasta ? " hasta el " + fechaBonita(sumarDias(datos.pausaHasta, -1)) + " incluido" : "";
+    caja.innerHTML = '<p class="texto-suave">' + motivo + hasta + ". Sin misiones ni castigos; tu racha te espera. Recupérate.</p>" +
+      '<button type="button" id="botonVolverPausa" class="secundario">YA PUEDO VOLVER</button>';
     botonEntreno.classList.add("oculto");
     plegarMision(false, false, false, 0, 0);
     document.getElementById("resumenMision").textContent = "⏸ en pausa";
@@ -877,6 +890,7 @@ function mostrarMision() {
   if (pendientes > 0) {
     html += '<p class="texto-suave">⏳ +' + pendientes + " PL a las 00:00.</p>";
   }
+  html += '<button type="button" id="botonHoyNoPuedo" class="enlace">🤒 Hoy no puedo (enfermo, lesión o viaje)</button>';
   caja.innerHTML = html;
   actualizarReloj();
   // La misión entera solo se pliega cuando ya no queda ninguna tarea
@@ -927,14 +941,14 @@ function mostrarRacha() {
   let html = '<div class="racha">' + dibujarLlama(llama, datos.moribunda);
   html += '<div class="racha-dias">' + dias + (dias === 1 ? " día" : " días") + "</div>";
   html += '<div class="racha-nombre">' + llama.nombre + "</div>";
-  html += '<div class="multiplicador">PL ×' + nivelLlama(datos.racha).x.toLocaleString("es-ES") + "</div>";
+  html += '<div class="multiplicador">' + textoExtraLlama(nivelLlama(datos.racha).x) + "</div>";
   if (datos.moribunda) {
     html += '<p class="moribunda">💀 Llama moribunda: completa la Zona de Castigo para salvar tus ' + dias + " días.</p>";
   } else if (siguiente !== undefined) {
     const anterior = llama.desde;
     const progreso = Math.round((dias - anterior) / (siguiente.desde - anterior) * 100);
     html += '<div class="barra"><div style="width: ' + progreso + '%"></div></div>';
-    html += '<p class="texto-suave">' + (siguiente.desde - dias === 1 ? "Falta 1 día" : "Faltan " + (siguiente.desde - dias) + " días") + " para " + siguiente.nombre + " (×" + siguiente.x.toLocaleString("es-ES") + ")</p>";
+    html += '<p class="texto-suave">' + (siguiente.desde - dias === 1 ? "Falta 1 día" : "Faltan " + (siguiente.desde - dias) + " días") + " para " + siguiente.nombre + " (" + textoExtraLlama(siguiente.x) + ")</p>";
   }
   html += "</div>";
   caja.innerHTML = html;
@@ -1166,12 +1180,11 @@ document.getElementById("estadoDescanso").addEventListener("click", function (ev
 document.getElementById("botonPausa").addEventListener("click", function () {
   if (!datos.pausa) {
     if (confirm("La pausa es para lesión, enfermedad o viaje. No tendrás misiones, penalizaciones ni PL. ¿Activar?")) {
-      datos.pausa = true;
+      ponerPausa(null, "");
     }
   } else {
     revisarDias(); // los días en pausa no cuentan
-    datos.pausa = false;
-    datos.ultimoEntreno = hoy();
+    quitarPausa();
   }
   guardar();
   mostrarEstado();
@@ -1647,6 +1660,69 @@ function comprobarSubida(stat, antes) {
 }
 
 // =====================================================
+// «HOY NO PUEDO»: pausa rápida desde la misión
+// =====================================================
+let motivoPausa = "";
+
+document.getElementById("estadoMision").addEventListener("click", function (evento) {
+  if (evento.target.id === "botonHoyNoPuedo") {
+    motivoPausa = "";
+    document.querySelectorAll("#motivosPausa button").forEach(b => b.classList.remove("elegido"));
+    document.getElementById("diasPausa").classList.add("oculto");
+    document.getElementById("ventanaPausa").classList.remove("oculto");
+  }
+  if (evento.target.id === "botonVolverPausa") {
+    quitarPausa();
+    guardar();
+    mostrarEstado();
+  }
+});
+
+document.getElementById("motivosPausa").addEventListener("click", function (evento) {
+  const boton = evento.target.closest("[data-motivo]");
+  if (boton === null) return;
+  motivoPausa = boton.dataset.motivo;
+  document.querySelectorAll("#motivosPausa button").forEach(b => b.classList.toggle("elegido", b === boton));
+  document.getElementById("diasPausa").classList.remove("oculto");
+});
+
+document.getElementById("diasPausa").addEventListener("click", function (evento) {
+  const boton = evento.target.closest("[data-dias]");
+  if (boton === null) return;
+  ponerPausa(Number(boton.dataset.dias), motivoPausa);
+  document.getElementById("ventanaPausa").classList.add("oculto");
+  mostrarEstado();
+});
+
+document.getElementById("botonCerrarPausa").addEventListener("click", function () {
+  document.getElementById("ventanaPausa").classList.add("oculto");
+});
+
+// =====================================================
+// PERDÓN: al abrir la app, si ayer fallaste
+// =====================================================
+function preguntarPerdon() {
+  if (!hayQuePreguntarPerdon()) return false;
+  const quedan = perdonesQuedan();
+  document.getElementById("textoPerdon").textContent = "Si es así, te quitamos el castigo y no pierdes la racha. " +
+    (quedan === 1 ? "Te queda 1 perdón este mes." : "Te quedan " + quedan + " perdones este mes.");
+  document.getElementById("ventanaPerdon").classList.remove("oculto");
+  return true;
+}
+
+document.getElementById("botonPerdonSi").addEventListener("click", function () {
+  if (perdonarAyer()) avisos.push("🙏 Día de ayer perdonado. Sin castigo y con tu racha. Cuídate.");
+  document.getElementById("ventanaPerdon").classList.add("oculto");
+  mostrarEstado();
+});
+
+document.getElementById("botonPerdonNo").addEventListener("click", function () {
+  datos.ultimoFallo = null;
+  guardar();
+  document.getElementById("ventanaPerdon").classList.add("oculto");
+});
+
+// =====================================================
 // NOVEDADES: se enseñan UNA sola vez a quien ya usaba la app
 // =====================================================
 const NOVEDADES = "diseno-10.23";
@@ -1674,7 +1750,7 @@ if (datos.perfil === null) {
   revisarDias();
   sonidosDelDia(avisos.length > 0, false);
   mostrarEstado();
-  mostrarNovedades();
+  if (!preguntarPerdon()) mostrarNovedades();
 }
 document.getElementById("entrarRegistro").innerHTML = formularioCuenta(true);
 if (sesion && sesion.usuario.id) comprobarNube();
