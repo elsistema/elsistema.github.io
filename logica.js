@@ -650,6 +650,10 @@ function esLigera(registro, fecha) {
 }
 
 // Qué casillas cuentan: en misión ligera solo core, movilidad y punto débil (las 3 últimas)
+// 10.26: has entrenado y además has hecho las 5 tareas → PL extra
+function hizoLasCinco(registro, fecha) {
+  return esLigera(registro, fecha) && !esDescanso(fecha) && [0, 1, 2, 3, 4].every(i => registro.tareas[i]);
+}
 function tareasQueCuentan(registro, fecha) {
   if (esDescanso(fecha)) return [3, 4]; // día de descanso: solo la recuperación (movilidad y estiramiento)
   return esLigera(registro, fecha) ? [2, 3, 4] : [0, 1, 2, 3, 4];
@@ -781,6 +785,7 @@ function plPendientes() {
   const casillas = casillasCompletas(registro, hoy());
   if (!registro.pagadoMision) {
     if (casillas) total += esDescanso(hoy()) ? PL_DESCANSO : plConRacha(PL_MISION);
+    if (hizoLasCinco(registro, hoy())) total += plConRacha(PL_EXTRA_ENTRENO);
     else if (nivel === "suficiente") total += PL_SUFICIENTE;
     else if (nivel === "parcial") total += PL_PARCIAL;
   }
@@ -864,6 +869,11 @@ function revisarDias() {
             const ganados = descanso ? PL_DESCANSO : plConRacha(PL_MISION);
             sumarPL(ganados, dia);
             avisos.push((descanso ? "😴🔥 " + fechaBonita(dia) + ": descanso activo, +" : "✔ " + fechaBonita(dia) + ": misión completada, +") + ganados + " PL.");
+            if (hizoLasCinco(registro, dia)) {
+              const extra = plConRacha(PL_EXTRA_ENTRENO);
+              sumarPL(extra, dia);
+              avisos.push("💥 " + fechaBonita(dia) + ": entreno + las 5 tareas, +" + extra + " PL extra.");
+            }
           } else if (descanso) {
             avisos.push("😴🔥 " + fechaBonita(dia) + ": descanso activo, +1 día de racha.");
           }

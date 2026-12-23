@@ -837,7 +837,8 @@ function mostrarMision() {
   }
   const ligera = !descansoHoy && esLigera(registro, hoy());
   if (ligera) {
-    html += '<p class="aviso-mision">💪 Has entrenado: el día ya cuenta 🔥. Estas 3 tareas son un extra (+' + plConRacha(PL_MISION) + " PL si las haces todas).</p>";
+    html += '<p class="aviso-mision">💪 Has entrenado: el día ya cuenta 🔥. Tareas extra: 3 → +' + plConRacha(PL_MISION) +
+      " PL · las 5 → +" + (plConRacha(PL_MISION) + plConRacha(PL_EXTRA_ENTRENO)) + " PL.</p>";
   }
   if (descargaActiva() && !datos.castigo) {
     html += '<p class="aviso-mision">🌙 SEMANA DE DESCARGA · día ' + diaDescarga() + " de " + DESCARGA_DIAS + ": 40 % menos de volumen.</p>";
@@ -845,12 +846,14 @@ function mostrarMision() {
 
   // Pendientes a la vista; las hechas pasan a su propio apartado plegable
   const cuentan = tareasQueCuentan(registro, hoy());
+  // Con entreno: las 3 de siempre y, además, las 2 de fuerza como extra (10.26)
+  const visibles = ligera ? cuentan.concat([0, 1]) : cuentan;
   const htmlTarea = i => '<div class="tarea"><label><input type="checkbox" data-tarea="' + i + '"' + (registro.tareas[i] ? " checked" : "") + "> " +
     tareas[i].texto + "</label>" +
     (tareas[i].segundos > 0 && !registro.tareas[i] ? '<button type="button" class="boton-crono" data-crono="' + i + '" aria-label="Cronómetro">⏱</button>' : "") +
     botonTecnica(tareas[i].tec) + "</div>";
-  const marcadas = cuentan.filter(i => registro.tareas[i]);
-  for (const i of cuentan) if (!registro.tareas[i]) html += htmlTarea(i);
+  const marcadas = visibles.filter(i => registro.tareas[i]);
+  for (const i of visibles) if (!registro.tareas[i]) html += htmlTarea(i);
   if (marcadas.length > 0) {
     html += '<details class="tareas-hechas"' + (hechasAbiertas ? " open" : "") + "><summary>✔ Hechas (" + marcadas.length + ")</summary>" +
       marcadas.map(htmlTarea).join("") + "</details>";
@@ -863,6 +866,10 @@ function mostrarMision() {
   const todas = casillasCompletas(registro, hoy());
   if (nivel === "completa" && descansoHoy) {
     html += '<p class="hecho descanso-hecho">✔ Descanso activo: hoy cuenta 🔥</p>';
+  } else if (nivel === "completa" && ligera && hizoLasCinco(registro, hoy())) {
+    html += '<p class="hecho">💥 Entreno + las 5 tareas: día completo</p>';
+  } else if (nivel === "completa" && ligera && todas) {
+    html += '<p class="hecho">✔ 3 extra hechas. Haz las 2 que quedan y +' + plConRacha(PL_EXTRA_ENTRENO) + " PL más.</p>";
   } else if (nivel === "completa" && ligera && !todas) {
     html += '<p class="hecho">✔ Día cumplido con tu entreno</p>';
   } else if (nivel === "completa") {
@@ -902,7 +909,8 @@ function mostrarMision() {
   recolocarCronoTarea(registro);
   actualizarReloj();
   // La misión entera solo se pliega cuando ya no queda ninguna tarea
-  plegarMision(cuentan.every(i => registro.tareas[i]), nivel === "completa", descansoHoy, hechas, total);
+  plegarMision(visibles.every(i => registro.tareas[i]), nivel === "completa", descansoHoy,
+    visibles.filter(i => registro.tareas[i]).length, visibles.length);
 
   if (registro.entreno) {
     botonEntreno.textContent = "✔ ENTRENO MARCADO (pulsa para quitarlo)";

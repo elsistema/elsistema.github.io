@@ -346,6 +346,7 @@ const RIVALES = [
 // PUNTOS DE LIGA (PL) Y REGLAS
 // =====================================================
 const PL_MISION = 5;
+const PL_EXTRA_ENTRENO = 5; // 10.26: si entrenas y además haces las 5 tareas
 const PL_DESCANSO = 1;          // recuperación en tu día de descanso: 1 PL fijo (y +1 día de racha)
 const PL_ENTRENO = 20;
 const PL_RECORD = 10;
