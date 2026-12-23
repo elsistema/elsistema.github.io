@@ -1616,3 +1616,9 @@ details.mover-descanso .fila-mover { margin-top: 8px; }
 .figura .disco { fill: none; stroke: #6b6b78; stroke-width: 3; }
 .figura .suelo { stroke: #3a3a44; stroke-width: 1.5; }
 .figura .prop { stroke: #6b6b78; stroke-width: 3; stroke-linecap: round; }
+
+/* ----- 10.25: cronómetro en las tareas de tiempo ----- */
+.boton-crono { width: auto; margin: 0 0 0 4px; padding: 0 6px; border: none; color: var(--acento); font-size: 18px; letter-spacing: 0; }
+.boton-crono.abierto { filter: drop-shadow(0 0 6px var(--acento)); }
+.crono-tarea { margin: 0 0 10px; }
+.tarea { align-items: center; }

@@ -704,7 +704,9 @@ function misionDeHoy() {
     if (i === 4 && !descansoHoy) {
       texto = "⭐ " + texto + " (punto débil: " + STATS[debil] + ")";
     }
-    tareas.push({ texto: texto, tec: ejercicio.tec });
+    // Tareas de tiempo: los segundos, para su cronómetro
+    const segundos = ejercicio.base === 2 ? Math.round(cantidad * 60 / 5) * 5 : ejercicio.base === 3 ? Math.round(cantidad) * 60 : 0;
+    tareas.push({ texto: texto, tec: ejercicio.tec, segundos: segundos });
   }
   return tareas;
 }

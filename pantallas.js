@@ -846,7 +846,9 @@ function mostrarMision() {
   // Pendientes a la vista; las hechas pasan a su propio apartado plegable
   const cuentan = tareasQueCuentan(registro, hoy());
   const htmlTarea = i => '<div class="tarea"><label><input type="checkbox" data-tarea="' + i + '"' + (registro.tareas[i] ? " checked" : "") + "> " +
-    tareas[i].texto + "</label>" + botonTecnica(tareas[i].tec) + "</div>";
+    tareas[i].texto + "</label>" +
+    (tareas[i].segundos > 0 && !registro.tareas[i] ? '<button type="button" class="boton-crono" data-crono="' + i + '" aria-label="Cronómetro">⏱</button>' : "") +
+    botonTecnica(tareas[i].tec) + "</div>";
   const marcadas = cuentan.filter(i => registro.tareas[i]);
   for (const i of cuentan) if (!registro.tareas[i]) html += htmlTarea(i);
   if (marcadas.length > 0) {
@@ -897,6 +899,7 @@ function mostrarMision() {
   }
   html += '<button type="button" id="botonHoyNoPuedo" class="enlace">🤒 Hoy no puedo (enfermo, lesión o viaje)</button>';
   caja.innerHTML = html;
+  recolocarCronoTarea(registro);
   actualizarReloj();
   // La misión entera solo se pliega cuando ya no queda ninguna tarea
   plegarMision(cuentan.every(i => registro.tareas[i]), nivel === "completa", descansoHoy, hechas, total);
@@ -1666,6 +1669,52 @@ function comprobarSubida(stat, antes) {
   vibrar([60, 40, 60]);
   setTimeout(function () { aviso.className = "oculto"; }, 2600);
 }
+
+// =====================================================
+// CRONÓMETRO DE LAS TAREAS DE TIEMPO (plancha, movilidad…)
+// Al acabar la cuenta atrás, la tarea se marca sola
+// =====================================================
+let cronoTarea = null; // { i, caja }
+
+function cerrarCronoTarea() {
+  if (cronoTarea !== null) cronoTarea.caja.remove();
+  cronoTarea = null;
+}
+
+// La misión se vuelve a dibujar a menudo: el cronómetro abierto vuelve a su sitio sin pararse
+function recolocarCronoTarea(registro) {
+  if (cronoTarea === null) return;
+  const boton = document.querySelector('#estadoMision [data-crono="' + cronoTarea.i + '"]');
+  if (boton === null || registro.tareas[cronoTarea.i] || cronoTarea.dia !== hoy()) { cerrarCronoTarea(); return; }
+  boton.closest(".tarea").after(cronoTarea.caja);
+  boton.classList.add("abierto");
+}
+
+document.getElementById("estadoMision").addEventListener("click", function (evento) {
+  const boton = evento.target.closest("[data-crono]");
+  if (boton === null) return;
+  const i = Number(boton.dataset.crono);
+  const abierto = cronoTarea !== null && cronoTarea.i === i;
+  cerrarCronoTarea();
+  document.querySelectorAll("#estadoMision .boton-crono.abierto").forEach(b => b.classList.remove("abierto"));
+  if (abierto) return;
+  const tarea = misionDeHoy()[i];
+  const caja = document.createElement("div");
+  caja.className = "crono crono-tarea";
+  boton.closest(".tarea").after(caja);
+  boton.classList.add("abierto");
+  cronoTarea = { i: i, caja: caja, dia: hoy() };
+  crearCrono(caja, tarea.segundos, {
+    alTerminar: function () {
+      const registro = registroDeHoy();
+      registro.tareas[i] = true;
+      guardar();
+      cerrarCronoTarea();
+      sonar(nivelMision(registro) === "completa" ? "mision" : "click");
+      mostrarEstado();
+    }
+  });
+});
 
 // =====================================================
 // «HOY NO PUEDO»: pausa rápida desde la misión
