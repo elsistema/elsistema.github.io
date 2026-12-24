@@ -154,14 +154,45 @@ const FIGURAS = {
     poses: [DE_PIE_FRENTE, { ...DE_PIE_FRENTE, e: [37, 18], w: [34, 7], e2: [63, 18], w2: [66, 7], k2: [59, 72], f2: [68, 90] }] },
 
   // ---------- MISIÓN: MOVILIDAD ----------
-  movcadera: { // bisagra de cadera: espalda recta, cadera atrás
-    poses: [DE_PIE, { c: [76, 48], n: [68, 50], e: [66, 62], w: [65, 72], p: [44, 56], k: [50, 72], f: [50, 90] }] },
-  movhombros: { lineas: FRENTE, vel: 0.5, // círculos de brazos
-    poses: [DE_PIE_FRENTE, { ...DE_PIE_FRENTE, e: [36, 29], w: [24, 29], e2: [64, 29], w2: [76, 29] },
-            { ...DE_PIE_FRENTE, e: [39, 17], w: [37, 5], e2: [61, 17], w2: [63, 5] }] },
-  movtobillos: { lejos: OTRA_PIERNA, vel: 0.5, // de rodillas, lleva la rodilla de delante por encima del pie
-    poses: [{ c: [42, 37], n: [42, 46], e: [50, 56], w: [58, 66], p: [42, 72], k: [60, 72], f: [60, 90], k2: [40, 88], f2: [26, 88] },
-            { c: [49, 35], n: [48, 44], e: [56, 55], w: [65, 68], p: [48, 70], k: [67, 74], f: [60, 90], k2: [42, 88], f2: [26, 88] }] },
+  movcadera: { secuencia: [
+    { nombre: "Bisagra de pie", vel: 0.6, // espalda recta, cadera atrás
+      poses: [DE_PIE, { c: [76, 48], n: [68, 50], e: [66, 62], w: [65, 72], p: [44, 56], k: [50, 72], f: [50, 90] }] },
+    { nombre: "Isquios sentado", vel: 0.6, lejos: OTRA_PIERNA, // una pierna estirada y la otra doblada
+      poses: [{ c: [34, 54], n: [35, 63], e: [43, 73], w: [52, 78], p: [36, 88], k: [56, 88], f: [77, 87], k2: [48, 74], f2: [52, 88] },
+              { c: [58, 69], n: [51, 74], e: [63, 79], w: [75, 82], p: [36, 88], k: [56, 88], f: [77, 87], k2: [48, 74], f2: [52, 88] }] },
+    { nombre: "Paloma", vel: 0.5, lejos: OTRA_PIERNA, // pierna de delante doblada, la de atrás estirada; baja la cadera
+      poses: [{ c: [28, 56], n: [35, 64], e: [33, 76], w: [31, 88], p: [56, 74], k: [40, 86], f: [56, 89], k2: [72, 84], f2: [90, 88] },
+              { c: [30, 62], n: [37, 70], e: [34, 79], w: [31, 88], p: [55, 83], k: [40, 87], f: [56, 89], k2: [72, 87], f2: [90, 89] }] },
+    { nombre: "Círculos de cadera", vel: 0.8, lejos: OTRA_PIERNA, // a cuatro patas: la rodilla dibuja círculos
+      poses: [{ c: [26, 61], n: [35, 66], e: [35, 77], w: [35, 88], p: [60, 66], k: [60, 88], f: [78, 88], k2: [60, 88], f2: [78, 88] },
+              { c: [26, 61], n: [35, 66], e: [35, 77], w: [35, 88], p: [60, 66], k: [60, 88], f: [78, 88], k2: [72, 70], f2: [88, 78] },
+              { c: [26, 61], n: [35, 66], e: [35, 77], w: [35, 88], p: [60, 66], k: [60, 88], f: [78, 88], k2: [50, 74], f2: [66, 80] }] }
+  ] },
+  movhombros: { secuencia: [
+    { nombre: "Pase de hombros con palo", vel: 0.8,
+      poses: [{ ...DE_PIE, e: [58, 39], w: [66, 49] }, { ...DE_PIE, e: [52, 16], w: [53, 4] }, { ...DE_PIE, e: [42, 38], w: [35, 48] }] },
+    { nombre: "Gato-vaca", vel: 0.5, lineas: [["w", "e", "n", "m", "p", "k", "f"]], // espalda arriba (gato) y abajo (vaca)
+      poses: [{ c: [30, 75], n: [35, 66], m: [48, 55], e: [35, 77], w: [35, 88], p: [60, 66], k: [60, 88], f: [78, 88] },
+              { c: [25, 57], n: [35, 66], m: [48, 73], e: [35, 77], w: [35, 88], p: [60, 66], k: [60, 88], f: [78, 88] }] },
+    { nombre: "Rotación de espalda", vel: 0.8, lejos: OTRO_BRAZO, // tumbado de lado: abre el brazo como un libro
+      poses: [{ c: [18, 82], n: [28, 85], e: [40, 85], w: [52, 85], p: [54, 86], k: [68, 80], f: [82, 86], e2: [40, 87], w2: [52, 87] },
+              { c: [18, 82], n: [28, 85], e: [29, 72], w: [30, 59], p: [54, 86], k: [68, 80], f: [82, 86], e2: [40, 87], w2: [52, 87] },
+              { c: [17, 80], n: [28, 84], e: [16, 84], w: [5, 86], p: [54, 86], k: [68, 80], f: [82, 86], e2: [40, 87], w2: [52, 87] }] },
+    { nombre: "Colgarte de una barra", vel: 0.5, lineas: FRENTE, props: [[28, 7, 72, 7]], // brazos estirados, hombros relajados
+      poses: [{ c: [50, 25], n: [50, 34], s: [43, 35], s2: [57, 35], e: [41, 21], w: [40, 8], e2: [59, 21], w2: [60, 8], p: [50, 60], k: [48, 75], f: [47, 87], k2: [52, 75], f2: [53, 87] },
+              { c: [50, 29], n: [50, 37], s: [44, 34], s2: [56, 34], e: [42, 21], w: [40, 8], e2: [58, 21], w2: [60, 8], p: [50, 63], k: [48, 77], f: [47, 89], k2: [52, 77], f2: [53, 89] }] }
+  ] },
+  movtobillos: { secuencia: [
+    { nombre: "Rodilla a la pared", vel: 0.6, lejos: OTRA_PIERNA, props: [[84, 8, 84, 90]], // sin levantar el talón
+      poses: [{ c: [56, 19], n: [56, 28], e: [68, 34], w: [82, 36], p: [54, 54], k: [64, 72], f: [68, 90], k2: [48, 72], f2: [40, 90] },
+              { c: [62, 21], n: [61, 30], e: [72, 36], w: [82, 36], p: [58, 56], k: [80, 72], f: [68, 90], k2: [50, 73], f2: [40, 90] }] },
+    { nombre: "Sentadilla profunda", vel: 0.5, // baja todo lo que puedas, talones en el suelo
+      poses: [{ c: [61, 42], n: [57, 50], e: [68, 50], w: [80, 50], p: [42, 71], k: [59, 75], f: [50, 90] },
+              { c: [62, 52], n: [57, 60], e: [68, 62], w: [80, 62], p: [44, 84], k: [62, 75], f: [50, 90] }] },
+    { nombre: "Zancada baja", vel: 0.5, lejos: OTRA_PIERNA, // rodilla de atrás en el suelo; cadera hacia delante
+      poses: [{ c: [42, 37], n: [42, 46], e: [50, 56], w: [58, 66], p: [42, 72], k: [60, 72], f: [60, 90], k2: [40, 88], f2: [26, 88] },
+              { c: [49, 35], n: [48, 44], e: [56, 55], w: [65, 68], p: [48, 70], k: [67, 74], f: [60, 90], k2: [42, 88], f2: [26, 88] }] }
+  ] },
   // Los 7 estiramientos, uno detrás de otro (cada uno con su nombre)
   estiramientos: { secuencia: [
     { nombre: "Cuello", lineas: FRENTE, vel: 0.6,
