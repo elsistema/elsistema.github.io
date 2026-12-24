@@ -1622,3 +1622,4 @@ details.mover-descanso .fila-mover { margin-top: 8px; }
 .boton-crono.abierto { filter: drop-shadow(0 0 6px var(--acento)); }
 .crono-tarea { margin: 0 0 10px; }
 .tarea { align-items: center; }
+.figura-paso { margin: 0; padding: 0 0 8px; text-align: center; font-size: 14px; color: var(--texto-suave, #9ca3af); }

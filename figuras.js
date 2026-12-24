@@ -162,9 +162,25 @@ const FIGURAS = {
   movtobillos: { lejos: OTRA_PIERNA, vel: 0.5, // de rodillas, lleva la rodilla de delante por encima del pie
     poses: [{ c: [42, 37], n: [42, 46], e: [50, 56], w: [58, 66], p: [42, 72], k: [60, 72], f: [60, 90], k2: [40, 88], f2: [26, 88] },
             { c: [49, 35], n: [48, 44], e: [56, 55], w: [65, 68], p: [48, 70], k: [67, 74], f: [60, 90], k2: [42, 88], f2: [26, 88] }] },
-  estiramientos: { lineas: FRENTE, vel: 0.4, // brazos arriba e inclinarse a un lado
-    poses: [{ ...DE_PIE_FRENTE, e: [41, 18], w: [41, 6], e2: [59, 18], w2: [59, 6] },
-            { ...DE_PIE_FRENTE, c: [42, 21], n: [45, 30], s: [38, 33], s2: [51, 28], e: [32, 22], w: [26, 11], e2: [51, 19], w2: [45, 8] }] },
+  // Los 7 estiramientos, uno detrás de otro (cada uno con su nombre)
+  estiramientos: { secuencia: [
+    { nombre: "Cuello", lineas: FRENTE, vel: 0.6,
+      poses: [DE_PIE_FRENTE, { ...DE_PIE_FRENTE, c: [41, 23], e: [33, 16], w: [47, 12] }] }, // la mano ayuda a inclinar la cabeza
+    { nombre: "Hombro", lineas: FRENTE, vel: 0.6, // brazo cruzado por delante del pecho
+      poses: [DE_PIE_FRENTE, { ...DE_PIE_FRENTE, e: [52, 32], w: [64, 32], e2: [64, 40], w2: [57, 33] }] },
+    { nombre: "Pecho", vel: 0.6, props: [[22, 8, 22, 90]], // palma en la pared, gira el cuerpo
+      poses: [{ ...DE_PIE, e: [37, 28], w: [24, 27] }, { ...DE_PIE, c: [54, 19], n: [53, 28], e: [39, 29], w: [24, 27] }] },
+    { nombre: "Espalda", vel: 0.6, // de cuatro patas a sentarse en los talones
+      poses: [{ c: [26, 61], n: [35, 66], e: [35, 77], w: [35, 88], p: [60, 66], k: [60, 88], f: [78, 88] },
+              { c: [35, 80], n: [43, 77], e: [30, 82], w: [17, 87], p: [70, 76], k: [56, 88], f: [76, 89] }] },
+    { nombre: "Isquios", vel: 0.6, // de pie, baja las manos hacia los pies
+      poses: [DE_PIE, { c: [70, 78], n: [64, 71], e: [60, 80], w: [55, 89], p: [46, 54], k: [50, 72], f: [50, 90] }] },
+    { nombre: "Cuádriceps", vel: 0.6, lejos: OTRA_PIERNA, // coge el pie y llévalo al culo
+      poses: [{ ...DE_PIE, k2: [50, 72], f2: [50, 90] }, { ...DE_PIE, e: [45, 42], w: [39, 56], k2: [51, 73], f2: [38, 57] }] },
+    { nombre: "Gemelos", vel: 0.6, lejos: OTRA_PIERNA, props: [[84, 8, 84, 90]], // manos en la pared, pierna atrás estirada
+      poses: [{ c: [58, 20], n: [57, 29], e: [68, 30], w: [80, 30], p: [52, 55], k: [56, 73], f: [58, 90], k2: [46, 73], f2: [40, 90] },
+              { c: [64, 24], n: [62, 33], e: [71, 38], w: [80, 33], p: [50, 58], k: [58, 74], f: [58, 90], k2: [38, 75], f2: [26, 90] }] }
+  ] },
   isquios: { vel: 0.4, // sentado, piernas estiradas: llega a los pies
     poses: [{ c: [34, 54], n: [35, 63], e: [43, 73], w: [52, 78], p: [36, 88], k: [56, 88], f: [77, 87] },
             { c: [58, 69], n: [51, 74], e: [63, 79], w: [75, 82], p: [36, 88], k: [56, 88], f: [77, 87] }] }
@@ -175,13 +191,50 @@ function dibujarFigura(caja, id) {
   caja.innerHTML = "";
   const fig = FIGURAS[id];
   if (fig === undefined) return false;
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  // Recorta el dibujo a su altura (los de suelo no necesitan tanto hueco arriba)
+  if (fig.secuencia) return dibujarSecuencia(caja, fig.secuencia);
+  return pintarMuneco(caja, fig);
+}
+
+// Varios ejercicios seguidos: cada uno hace su movimiento 2 veces, con su nombre debajo
+function dibujarSecuencia(caja, partes) {
+  // Mismo encuadre para todos, para que el muñeco no salte de tamaño
+  let arriba = 90;
+  for (const parte of partes) arriba = Math.min(arriba, alturaFigura(parte));
+  const dibujo = document.createElement("div");
+  const nombre = document.createElement("p");
+  nombre.className = "figura-paso";
+  caja.append(dibujo, nombre);
+  let n = 0;
+  function siguiente() {
+    if (!caja.isConnected || !caja.contains(dibujo)) return;
+    const parte = partes[n % partes.length];
+    pintarMuneco(dibujo, parte, arriba);
+    nombre.textContent = (n % partes.length + 1) + "/" + partes.length + " · " + parte.nombre;
+    n++;
+    setTimeout(siguiente, duracionIda(parte) * 2000 + 600); // una ida y vuelta (y un respiro)
+  }
+  siguiente();
+  return true;
+}
+
+function duracionIda(fig) {
+  return ((fig.poses.length - 1) * 1.6) / (fig.vel || 0.7);
+}
+
+// Hasta dónde llega el dibujo por arriba (los de suelo no necesitan tanto hueco)
+function alturaFigura(fig) {
   let arriba = 90;
   for (const pose of fig.poses) for (const k in pose) arriba = Math.min(arriba, pose[k][1] - (k === "c" ? 8 : 4));
   for (const l of fig.props || []) arriba = Math.min(arriba, l[1] - 4, l[3] - 4);
-  arriba = Math.min(arriba, 52); // nunca demasiado aplastado
+  return Math.min(arriba, 52); // nunca demasiado aplastado
+}
+
+function pintarMuneco(caja, fig, arribaFijo) {
+  caja.innerHTML = "";
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  // Recorta el dibujo a su altura (los de suelo no necesitan tanto hueco arriba)
+  const arriba = arribaFijo !== undefined ? arribaFijo : alturaFigura(fig);
   svg.setAttribute("viewBox", "0 " + arriba + " 100 " + (94 - arriba));
   svg.setAttribute("class", "figura");
   svg.setAttribute("aria-hidden", "true");
@@ -193,7 +246,7 @@ function dibujarFigura(caja, id) {
   const cuerpo = svg.querySelector(".cuerpo"), lejos = svg.querySelector(".lejos");
   const cabeza = svg.querySelector(".cabeza"), disco = svg.querySelector(".disco");
   const poses = fig.poses, tramos = poses.length - 1;
-  const duracion = (tramos * 1.6) / (fig.vel || 0.7); // segundos de una ida
+  const duracion = duracionIda(fig); // segundos de una ida
   const inicio = performance.now();
   const suave = x => (1 - Math.cos(Math.PI * x)) / 2;
 
