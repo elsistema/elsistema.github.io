@@ -1623,3 +1623,9 @@ details.mover-descanso .fila-mover { margin-top: 8px; }
 .crono-tarea { margin: 0 0 10px; }
 .tarea { align-items: center; }
 .figura-paso { margin: 0; padding: 0 0 8px; text-align: center; font-size: 14px; color: var(--texto-suave, #9ca3af); }
+
+/* ===== 10.28: avisos ===== */
+#cajaAvisos { margin-bottom: 8px; }
+.hora-avisos { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; color: var(--suave); font-size: 0.9rem; }
+.hora-avisos select { width: auto; padding: 6px 10px; }
+#ventanaAvisos button { margin-top: 8px; }

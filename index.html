@@ -331,6 +331,7 @@
           <p class="punto">• <b>Clasificación</b> por PL ganados esta semana (empieza el lunes) o este mes. Los castigos no restan aquí.</p>
           <p class="punto">• Toca a alguien para ver su Placa. El <b>muro</b> enseña vuestras hazañas.</p>
           <p class="punto">• <b>Borrar la cuenta</b> o leer la privacidad: en Ajustes → Cuenta y Ayuda.</p>
+          <p class="punto">• <b>Avisos al móvil</b> 🔔 (con cuenta): vienen activados. Solo te avisan si a tu hora aún no has cumplido el día, si alguien de tu escuadra te adelanta (máx. 1 al día) o si ya puedes retar a un guardián. Hora y apagado en Ajustes → Avisos. En iPhone, con la app añadida a la pantalla de inicio.</p>
         </details>
       </div>
       <button type="button" id="botonVerPrologo" class="secundario">VER EL PRÓLOGO OTRA VEZ</button>
@@ -375,6 +376,10 @@
         <button type="button" id="botonDescargarCopia" class="secundario">DESCARGAR COPIA</button>
         <button type="button" id="botonRestaurarCopia" class="secundario">RESTAURAR COPIA</button>
         <input type="file" id="archivoCopia" accept=".json,application/json" class="oculto">
+      </details>
+      <details class="plegable grupo-ajustes">
+        <summary><span class="plegable-titulo">🔔 Avisos</span><span class="plegable-resumen" id="resumenAvisos"></span></summary>
+        <div id="cajaAvisos"></div>
       </details>
       <details class="plegable grupo-ajustes">
         <summary><span class="plegable-titulo">🔊 Sonidos</span><span class="plegable-resumen"></span></summary>
@@ -437,6 +442,16 @@
   </div>
 
   <!-- VENTANA: novedades (sale una sola vez) -->
+  <div id="ventanaAvisos" class="fondo-ventana oculto">
+    <div class="ventana-tecnica ventana-novedades">
+      <p class="modo">🔔 AVISOS</p>
+      <h2>¿Te aviso si se te olvida?</h2>
+      <p class="texto-suave">Solo si a las 20:00 aún no has cumplido el día. Nada de spam. Puedes cambiar la hora o quitarlos en Ajustes → Avisos.</p>
+      <button type="button" id="botonAvisosSi">🔔 SÍ, AVÍSAME</button>
+      <button type="button" id="botonAvisosNo" class="secundario">AHORA NO</button>
+    </div>
+  </div>
+
   <div id="ventanaNovedades" class="fondo-ventana oculto">
     <div class="ventana-tecnica ventana-novedades">
       <p class="modo">✨ NUEVO DISEÑO ✨</p>

@@ -228,6 +228,7 @@ async function subir() {
   nube.pendiente = false;
   nube.ultimaSubida = ahora;
   guardarNube();
+  actualizarEstadoAvisos();
   if (pestanaActual === "pantallaAjustes") mostrarCuenta();
 }
 
@@ -678,11 +679,13 @@ document.addEventListener("click", async function (evento) {
       aviso.textContent = "✔ Contraseña cambiada.";
     } else if (objetivo.id === "botonCerrarSesion") {
       if (!confirm("¿Cerrar sesión? Tus datos se quedan en este móvil y en la nube.")) return;
+      if (configAvisos.activo) await desactivarAvisos(true);
       await cerrarSesion();
       mostrarAjustes();
     } else if (objetivo.id === "botonBorrarCuenta") {
       if (!confirm("¿BORRAR TU CUENTA?\n\nSe borran de la nube tus datos, tu placa, tu escuadra y tu muro. No se puede deshacer.")) return;
       if (prompt("Para confirmar, escribe BORRAR") !== "BORRAR") return;
+      if (configAvisos.activo) await desactivarAvisos(true);
       await borrarCuenta();
       if (confirm("Cuenta borrada de la nube.\n\n¿Borrar también los datos de este móvil?\n(ACEPTAR: borrar todo · CANCELAR: seguir usando la app sin cuenta)")) {
         localStorage.removeItem(CLAVE);
@@ -720,3 +723,245 @@ document.addEventListener("click", async function (evento) {
     return cambiarContrasena(nueva).then(() => { alert("✔ Contraseña cambiada. Ya estás dentro."); return comprobarNube(); });
   }).catch(e => alert(e.message));
 })();
+
+// =====================================================
+// AVISOS AL MÓVIL (notificaciones) · 10.28: vienen activados de fábrica
+// El móvil siempre pregunta una vez «¿Permitir notificaciones?» (es su norma).
+// Si ya lo permitiste, la app se apunta sola; si no, te lo ofrece con un toque.
+// Cada hora, la función «avisos» de Supabase mira a quién le toca y le manda su aviso.
+// Esta clave es PÚBLICA (la secreta solo está en Supabase).
+// =====================================================
+const VAPID_PUBLICA = "BAF91ZEjaH-M2X1r537DDet4qcTD12YDXulK7IKHK16mK5nEmxu4y3IP4EYQUzWhSdyW49e8xEGeqC4_Mues8cs";
+const CLAVE_AVISOS = "vencexAvisos";
+const HORA_AVISO = 20;
+const DIAS_ENTRE_PREGUNTAS = 3; // si dices «Ahora no», vuelve a ofrecerlo a los 3 días
+
+// quiere: tú quieres avisos (sí de fábrica) · activo: este móvil está apuntado de verdad
+let configAvisos = Object.assign({ quiere: true, activo: false, hora: HORA_AVISO, endpoint: null, preguntado: null },
+  JSON.parse(localStorage.getItem(CLAVE_AVISOS) || "{}"));
+
+function guardarConfigAvisos() {
+  localStorage.setItem(CLAVE_AVISOS, JSON.stringify(configAvisos));
+}
+
+function avisosPosibles() {
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+
+function esIphone() {
+  return /iPhone|iPad|iPod/.test(navigator.userAgent);
+}
+
+function appInstalada() {
+  return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+}
+
+function puedeTenerAvisos() {
+  return avisosPosibles() && !(esIphone() && !appInstalada()) && !!sesion && !!datos.consentimiento;
+}
+
+// La clave pública viene en "base64url": el navegador la quiere en bytes
+function bytesDeClave(texto) {
+  const relleno = "=".repeat((4 - texto.length % 4) % 4);
+  const binario = atob((texto + relleno).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(binario, c => c.charCodeAt(0));
+}
+
+// Resumen de hoy para que el servidor sepa si avisarte (no se manda nada más de tus datos)
+function resumenAvisos() {
+  const fecha = hoy();
+  const registro = datos.dias[fecha];
+  const cumplido = registro !== undefined && nivelMision(registro, fecha) === "completa";
+  const cuentan = tareasQueCuentan(registro, fecha);
+  const quedan = cumplido ? 0 : cuentan.filter(i => !(registro && registro.tareas && registro.tareas[i])).length;
+  // Días de descanso de los próximos 7 días (ya con los cambios: «¿Hoy descansas?», moverlo…)
+  const descanso = [];
+  for (let i = 0; i < 7; i++) {
+    const d = sumarDias(fecha, i);
+    if (esDescanso(d)) descanso.push(leerFecha(d).getDay());
+  }
+  let combate = false;
+  try { combate = puedeDesafiar().si; } catch (e) { combate = false; }
+  return { fecha: fecha, total: cuentan.length, quedan: quedan, racha: datos.racha || 0, examen: combate,
+    descanso: descanso, pausa: enPausa(fecha) };
+}
+
+function zonaHoraria() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Madrid"; } catch (e) { return "Europe/Madrid"; }
+}
+
+async function guardarSuscripcion(suscripcion) {
+  const j = suscripcion.toJSON();
+  await peticion("/rest/v1/notificaciones", {
+    metodo: "POST",
+    cuerpo: { usuario: sesion.usuario.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth,
+      hora: configAvisos.hora, zona: zonaHoraria(), estado: resumenAvisos(), actualizado: new Date().toISOString() },
+    cabeceras: { Prefer: "resolution=merge-duplicates,return=minimal" }
+  });
+  configAvisos.endpoint = j.endpoint;
+  configAvisos.activo = true;
+  configAvisos.quiere = true;
+  guardarConfigAvisos();
+}
+
+async function apuntarEsteMovil() {
+  const registro = await navigator.serviceWorker.ready;
+  let suscripcion = await registro.pushManager.getSubscription();
+  if (!suscripcion) {
+    suscripcion = await registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytesDeClave(VAPID_PUBLICA) });
+  }
+  if (suscripcion.endpoint !== configAvisos.endpoint || !configAvisos.activo) await guardarSuscripcion(suscripcion);
+  else await actualizarEstadoAvisos();
+}
+
+async function activarAvisos() {
+  if (!sesion || !datos.consentimiento) throw new Error("Para recibir avisos necesitas tu cuenta (Ajustes → Cuenta).");
+  const permiso = await Notification.requestPermission();
+  if (permiso !== "granted") {
+    throw new Error("El móvil no ha dado permiso. Para activarlo: en los ajustes del navegador o del móvil, permite las notificaciones de vencexfit.com.");
+  }
+  await apuntarEsteMovil();
+}
+
+// soloEsteMovil = true (al cerrar sesión): se quita de este móvil, pero sigues queriendo avisos
+async function desactivarAvisos(soloEsteMovil) {
+  if (sesion && sesion.usuario.id) {
+    try {
+      await peticion("/rest/v1/notificaciones?usuario=eq." + sesion.usuario.id, { metodo: "DELETE", cabeceras: { Prefer: "return=minimal" } });
+    } catch (e) { /* si no hay conexión, el servidor la borrará solo cuando el móvil la rechace */ }
+  }
+  try {
+    const registro = await navigator.serviceWorker.getRegistration();
+    const suscripcion = registro && await registro.pushManager.getSubscription();
+    if (suscripcion) await suscripcion.unsubscribe();
+  } catch (e) { /* nada */ }
+  configAvisos.activo = false;
+  configAvisos.endpoint = null;
+  if (!soloEsteMovil) configAvisos.quiere = false;
+  guardarConfigAvisos();
+}
+
+async function cambiarHoraAvisos(hora) {
+  configAvisos.hora = hora;
+  guardarConfigAvisos();
+  if (configAvisos.activo && sesion) {
+    await peticion("/rest/v1/notificaciones?usuario=eq." + sesion.usuario.id, {
+      metodo: "PATCH", cuerpo: { hora: hora, zona: zonaHoraria(), actualizado: new Date().toISOString() }, cabeceras: { Prefer: "return=minimal" }
+    });
+  }
+}
+
+// Se llama cada vez que se sube la copia: así el servidor sabe si ya has cumplido hoy
+async function actualizarEstadoAvisos() {
+  if (!configAvisos.activo || !sesion) return;
+  try {
+    await peticion("/rest/v1/notificaciones?usuario=eq." + sesion.usuario.id, {
+      metodo: "PATCH", cuerpo: { estado: resumenAvisos(), zona: zonaHoraria(), actualizado: new Date().toISOString() }, cabeceras: { Prefer: "return=minimal" }
+    });
+  } catch (e) { /* se intentará en la próxima subida */ }
+}
+
+function ventanaAbierta() {
+  return document.querySelector(".fondo-ventana:not(.oculto)") !== null;
+}
+
+// Al abrir la app: se apunta sola si ya diste permiso; si no, te lo ofrece (cada 3 días como mucho)
+async function revisarAvisos() {
+  if (!configAvisos.quiere || !puedeTenerAvisos()) return;
+  if (Notification.permission === "granted") {
+    try { await apuntarEsteMovil(); } catch (e) { /* sin conexión: otra vez será */ }
+    return;
+  }
+  if (configAvisos.activo) { configAvisos.activo = false; configAvisos.endpoint = null; guardarConfigAvisos(); }
+  if (Notification.permission !== "default") return; // bloqueado: se explica en Ajustes
+  if (configAvisos.preguntado && configAvisos.preguntado > sumarDias(hoy(), -DIAS_ENTRE_PREGUNTAS)) return;
+  if (!estaDespertado() || ventanaAbierta()) return;
+  document.getElementById("ventanaAvisos").classList.remove("oculto");
+}
+
+function selectorHora() {
+  let html = '<label class="hora-avisos">Hora del aviso: <select id="horaAvisos">';
+  for (let h = 7; h <= 23; h++) {
+    html += '<option value="' + h + '"' + (h === configAvisos.hora ? " selected" : "") + ">" + String(h).padStart(2, "0") + ":00</option>";
+  }
+  return html + "</select></label>";
+}
+
+function pintarAvisos() {
+  const caja = document.getElementById("cajaAvisos");
+  if (!caja) return;
+  const resumen = document.getElementById("resumenAvisos");
+  const queRecibes = '<p class="texto-suave">Solo te avisamos si a tu hora <b>aún no has cumplido el día</b>, si alguien de tu escuadra <b>te adelanta</b> (máx. 1 al día) o si <b>ya puedes retar a un guardián</b>. Ni en tu descanso ni en pausa.</p>';
+  const ponResumen = t => { if (resumen) resumen.textContent = t; };
+  if (!avisosPosibles() || (esIphone() && !appInstalada())) {
+    ponResumen("");
+    caja.innerHTML = esIphone()
+      ? '<p class="texto-suave">📱 En iPhone, los avisos solo funcionan con la app instalada: abre vencexfit.com en <b>Safari</b> → botón <b>Compartir</b> → «Añadir a pantalla de inicio», y ábrela desde el icono (iOS 16.4 o más nuevo).</p>'
+      : '<p class="texto-suave">Este navegador no permite avisos. Prueba con Chrome y la app añadida a la pantalla de inicio.</p>';
+    return;
+  }
+  if (!sesion || !datos.consentimiento) {
+    ponResumen("");
+    caja.innerHTML = '<p class="texto-suave">Para recibir avisos necesitas tu cuenta (en ☁ Cuenta).</p>';
+    return;
+  }
+  if (Notification.permission === "denied") {
+    ponResumen("bloqueados");
+    caja.innerHTML = '<p class="texto-suave">🔕 El móvil tiene bloqueados los avisos de Vencex. Para activarlos: en los ajustes del navegador o del móvil, permite las notificaciones de vencexfit.com y vuelve aquí.</p>';
+    return;
+  }
+  if (configAvisos.activo) {
+    ponResumen("activados · " + String(configAvisos.hora).padStart(2, "0") + ":00");
+    caja.innerHTML = '<p>🔔 <b>Avisos activados</b> en este móvil.</p>' + selectorHora() + queRecibes +
+      '<button type="button" id="botonDesactivarAvisos" class="secundario">QUITAR AVISOS</button><p id="mensajeAvisos" class="texto-suave"></p>';
+  } else {
+    ponResumen(configAvisos.quiere ? "falta permiso" : "quitados");
+    caja.innerHTML = (configAvisos.quiere ? '<p class="texto-suave">Falta que el móvil dé permiso (un toque):</p>' : "") + queRecibes + selectorHora() +
+      '<button type="button" id="botonActivarAvisos">🔔 ACTIVAR AVISOS</button><p id="mensajeAvisos" class="texto-suave"></p>';
+  }
+}
+
+document.addEventListener("click", async function (evento) {
+  const id = evento.target.id;
+  if (id === "botonAvisosSi" || id === "botonAvisosNo") {
+    document.getElementById("ventanaAvisos").classList.add("oculto");
+    configAvisos.preguntado = hoy();
+    guardarConfigAvisos();
+    if (id === "botonAvisosSi") {
+      try { await activarAvisos(); sonar("mision"); avisos.push("🔔 Avisos activados. Te avisaremos a las " + String(configAvisos.hora).padStart(2, "0") + ":00 si se te olvida."); }
+      catch (e) { avisos.push("🔕 " + e.message); }
+      mostrarEstado();
+    }
+    return;
+  }
+  if (id !== "botonActivarAvisos" && id !== "botonDesactivarAvisos") return;
+  const mensaje = document.getElementById("mensajeAvisos");
+  evento.target.disabled = true;
+  try {
+    if (id === "botonActivarAvisos") {
+      if (mensaje) mensaje.textContent = "Activando…";
+      await activarAvisos();
+      sonar("mision");
+    } else {
+      await desactivarAvisos();
+      sonar("click");
+    }
+    pintarAvisos();
+  } catch (e) {
+    evento.target.disabled = false;
+    if (mensaje) mensaje.textContent = "✖ " + e.message;
+  }
+});
+
+document.addEventListener("change", async function (evento) {
+  if (evento.target.id !== "horaAvisos") return;
+  const mensaje = document.getElementById("mensajeAvisos");
+  try {
+    await cambiarHoraAvisos(Number(evento.target.value));
+    pintarAvisos();
+    const m = document.getElementById("mensajeAvisos");
+    if (m && configAvisos.activo) m.textContent = "✔ Te avisaremos a las " + String(configAvisos.hora).padStart(2, "0") + ":00.";
+  } catch (e) {
+    if (mensaje) mensaje.textContent = "✖ " + e.message;
+  }
+});
