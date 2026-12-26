@@ -1813,7 +1813,7 @@ document.getElementById("botonPerdonNo").addEventListener("click", function () {
 // =====================================================
 // NOVEDADES: se enseñan UNA sola vez a quien ya usaba la app
 // =====================================================
-const NOVEDADES = "diseno-10.23";
+const NOVEDADES = "novedades-10.29";
 
 function mostrarNovedades() {
   if (datos.novedadesVistas === NOVEDADES) return;
