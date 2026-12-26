@@ -74,6 +74,18 @@ function campo(i, clave, texto, valor) {
     '" data-campo="' + clave + '" value="' + valor + '"></label>';
 }
 
+// Una serie de un ejercicio con series distintas (cada una con sus reps y su peso)
+function campoSerie(i, j, clave, texto, valor) {
+  return '<label class="mini">' + texto + '<input type="number" min="0" step="any" inputmode="decimal" data-i="' + i +
+    '" data-serie="' + j + '" data-campo="' + clave + '" value="' + (valor === undefined ? "" : valor) + '"></label>';
+}
+
+// Las series de un ejercicio: las distintas una a una, o todas iguales (series × reps × kg)
+function seriesDe(ej) {
+  if (Array.isArray(ej.detalle) && ej.detalle.length > 0) return ej.detalle;
+  return [{ reps: ej.reps, kg: ej.kg }];
+}
+
 function pintarEntreno() {
   // Tipo de entreno
   let html = "";
@@ -127,9 +139,18 @@ function pintarEntreno() {
       html += '<div class="fila">' + campo(i, "min", "Minutos", ej.min) + campo(i, "km", "Km", ej.km);
       if (CON_NIVEL.includes(ej.nombre)) html += campo(i, "nivel", "Nivel", ej.nivel || "");
       html += "</div>";
+    } else if (Array.isArray(ej.detalle)) {
+      // Series distintas: cada una con sus reps y su peso
+      ej.detalle.forEach(function (serie, j) {
+        html += '<div class="fila fila-serie"><span class="num-serie">' + (j + 1) + ".ª</span>" +
+          campoSerie(i, j, "reps", "Reps", serie.reps) + campoSerie(i, j, "kg", "Kg", serie.kg) +
+          '<button type="button" class="boton-mini" data-quitar-serie="' + i + "-" + j + '" aria-label="Quitar serie">✕</button></div>';
+      });
+      html += '<button type="button" class="enlace" data-anadir-serie="' + i + '">＋ Añadir serie</button>';
     } else {
       html += '<div class="fila">' + campo(i, "series", "Series", ej.series) + campo(i, "reps", "Reps", ej.reps) +
-        campo(i, "kg", "Kg", ej.kg) + "</div>";
+        campo(i, "kg", "Kg", ej.kg) + "</div>" +
+        '<button type="button" class="enlace" data-detalle="' + i + '">⚖ ¿Peso o reps distintos en cada serie?</button>';
     }
     html += "</div>";
   });
@@ -172,7 +193,9 @@ document.getElementById("entrenoTipoOtro").addEventListener("input", function (e
 document.getElementById("entrenoEjercicios").addEventListener("input", function (evento) {
   const objetivo = evento.target;
   if (objetivo.dataset.campo === undefined) return;
-  borrador.ejercicios[Number(objetivo.dataset.i)][objetivo.dataset.campo] = objetivo.value;
+  const ej = borrador.ejercicios[Number(objetivo.dataset.i)];
+  if (objetivo.dataset.serie !== undefined) ej.detalle[Number(objetivo.dataset.serie)][objetivo.dataset.campo] = objetivo.value;
+  else ej[objetivo.dataset.campo] = objetivo.value;
 });
 
 document.getElementById("entrenoEjercicios").addEventListener("change", function (evento) {
@@ -189,6 +212,30 @@ document.getElementById("entrenoEjercicios").addEventListener("change", function
 });
 
 document.getElementById("entrenoEjercicios").addEventListener("click", function (evento) {
+  const d = evento.target.dataset;
+  // Pasar a series distintas: empieza con las que tenías escritas
+  if (d.detalle !== undefined) {
+    const ej = borrador.ejercicios[Number(d.detalle)];
+    const n = Math.min(10, Math.max(1, Math.round(Number(ej.series)) || 3));
+    ej.detalle = Array.from({ length: n }, () => ({ reps: ej.reps, kg: ej.kg }));
+    pintarEntreno();
+    return;
+  }
+  if (d.anadirSerie !== undefined) {
+    const ej = borrador.ejercicios[Number(d.anadirSerie)];
+    const ultima = ej.detalle[ej.detalle.length - 1] || { reps: "", kg: "" };
+    ej.detalle.push({ reps: ultima.reps, kg: ultima.kg });
+    pintarEntreno();
+    return;
+  }
+  if (d.quitarSerie !== undefined) {
+    const [i, j] = d.quitarSerie.split("-").map(Number);
+    const ej = borrador.ejercicios[i];
+    ej.detalle.splice(j, 1);
+    if (ej.detalle.length === 0) delete ej.detalle; // vuelve a series iguales
+    pintarEntreno();
+    return;
+  }
   const quitar = evento.target.dataset.quitar;
   if (quitar === undefined) return;
   borrador.ejercicios.splice(Number(quitar), 1);
@@ -216,6 +263,17 @@ document.getElementById("botonGuardarEntreno").addEventListener("click", functio
   borrador.ejercicios = borrador.ejercicios
     .map(ej => Object.assign(ej, { nombre: ej.nombre.trim() }))
     .filter(ej => ej.nombre !== "");
+  // Series distintas: quita las vacías; series = cuántas hay; reps y kg = la mejor (para récords y versiones viejas)
+  for (const ej of borrador.ejercicios) {
+    if (!Array.isArray(ej.detalle)) continue;
+    ej.detalle = ej.detalle.filter(s => String(s.reps || "") !== "" || String(s.kg || "") !== "");
+    if (ej.detalle.length === 0) { delete ej.detalle; continue; }
+    ej.series = String(ej.detalle.length);
+    const valor = s => Number(s.kg) > 0 && Number(s.reps) > 0 ? 100000 + maximoEstimado(Number(s.kg), Math.min(Number(s.reps), 10)) : Number(s.reps) || 0;
+    const mejor = ej.detalle.reduce((a, s) => valor(s) > valor(a) ? s : a, ej.detalle[0]);
+    ej.reps = mejor.reps;
+    ej.kg = mejor.kg;
+  }
   const hayWod = borrador.tipos.includes("wod") && borrador.wod.nombre.trim() !== "";
   const sinMinutos = Object.keys(borrador.deportes).filter(id => !(Number(borrador.deportes[id]) > 0));
   if (sinMinutos.length > 0) {
@@ -290,6 +348,9 @@ function textoEjercicio(ej) {
     return ej.nombre + (partes.length ? ": " + partes.join(", ") : "");
   }
   let texto = ej.nombre;
+  if (Array.isArray(ej.detalle) && ej.detalle.length > 0) {
+    return texto + ": " + ej.detalle.map(s => (s.reps || "?") + (s.kg ? " × " + s.kg + " kg" : "")).join(" · ");
+  }
   if (ej.series || ej.reps) texto += ": " + (ej.series || "?") + " × " + (ej.reps || "?");
   if (ej.kg) texto += " × " + ej.kg + " kg";
   return texto;
@@ -336,7 +397,8 @@ function mostrarHistorialEntrenos() {
   // Mejores marcas: máximo estimado con peso, más repeticiones sin peso, más km en cardio
   const mejores = {};
   for (const fecha of fechas) {
-    for (const ej of datos.entrenos[fecha].ejercicios) {
+    // Cada serie cuenta por separado (con series distintas, la de más peso puede ser el récord)
+    for (const original of datos.entrenos[fecha].ejercicios) for (const ej of (esCardio(original.nombre) ? [original] : seriesDe(original).map(s => Object.assign({}, original, s)))) {
       let valor, texto;
       if (esCardio(ej.nombre)) {
         if (!ej.km) continue;

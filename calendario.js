@@ -5,6 +5,9 @@ const ICONOS_DIA = { cumplido: "🔥", parcial: "🟠", fallado: "💀", descans
 const NOMBRES_MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio",
   "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 let mesCalendario = null; // "2026-12"
+let diaElegido = null;    // el día que estás mirando en el calendario
+const TEXTOS_DIA = { cumplido: "🔥 Cumplido", parcial: "🟠 A medias", fallado: "💀 No cumplido", descanso: "😴 Descanso",
+  pausa: "⏸ En pausa", ausente: "⚫ Sin abrir la app" };
 
 // Cómo acabó un día (o null si no hay datos)
 function estadoDia(fecha) {
@@ -60,12 +63,71 @@ function mostrarCalendario() {
       if (fecha > hoy()) icono = "😴"; // tus próximos descansos, para organizarte
     }
     if (cuenta[estado] !== undefined) cuenta[estado]++;
-    html += '<div class="' + clase + '"><span>' + d + "</span>" + icono + "</div>";
+    const conDatos = fecha <= hoy() && (datos.dias[fecha] !== undefined || datos.entrenos[fecha] !== undefined);
+    if (conDatos) clase += " cal-tocable";
+    if (fecha === diaElegido) clase += " cal-elegido";
+    html += '<div class="' + clase + '"' + (conDatos ? ' data-fecha="' + fecha + '" role="button" tabindex="0"' : "") +
+      "><span>" + d + "</span>" + icono + "</div>";
   }
   document.getElementById("calendario").innerHTML = html;
+  pintarDetalleDia();
   document.getElementById("calendarioResumen").textContent =
     "Este mes: " + cuenta.cumplido + " 🔥 · " + cuenta.parcial + " 🟠 · " + cuenta.fallado + " 💀 · " + cuenta.descanso + " 😴";
 }
+
+// Lo que hiciste un día: cómo acabó, las tareas, si entrenaste y el entreno apuntado
+function pintarDetalleDia() {
+  const caja = document.getElementById("calendarioDetalle");
+  if (diaElegido === null || diaElegido.slice(0, 7) !== mesCalendario) { caja.classList.add("oculto"); return; }
+  const fecha = diaElegido;
+  const registro = datos.dias[fecha];
+  const entreno = datos.entrenos[fecha];
+  const estado = estadoDia(fecha);
+  let html = '<p class="cal-detalle-titulo">' + fechaBonita(fecha) + '<button type="button" class="boton-mini" id="cerrarDetalleDia" aria-label="Cerrar">✕</button></p>';
+  if (estado === "hoy" || estado === "hoyParcial") html += '<p class="texto-suave">⏳ Hoy (aún en juego)</p>';
+  else if (estado === "hoyCumplido") html += '<p class="texto-suave">🔥 Hoy: ya cuenta</p>';
+  else if (TEXTOS_DIA[estado]) html += '<p class="texto-suave">' + TEXTOS_DIA[estado] + "</p>";
+  if (registro !== undefined) {
+    if (registro.entreno) html += "<p>💪 Entrenaste</p>";
+    const marcadas = (registro.tareas || []).filter(Boolean).length;
+    if (Array.isArray(registro.textos) && registro.textos.length > 0) {
+      html += '<p class="cal-detalle-sub">Misión (' + marcadas + " de " + registro.textos.length + ")</p>";
+      registro.textos.forEach(function (texto, i) {
+        html += '<p class="' + (registro.tareas[i] ? "cal-hecha" : "cal-no-hecha") + '">' + (registro.tareas[i] ? "✔ " : "✗ ") + esc(texto) + "</p>";
+      });
+    } else if (marcadas > 0) {
+      html += "<p>✔ Misión: " + marcadas + (marcadas === 1 ? " tarea hecha" : " tareas hechas") + "</p>";
+    } else if (!registro.entreno) {
+      html += '<p class="texto-suave">No marcaste nada.</p>';
+    }
+  }
+  if (entreno !== undefined) {
+    const tipos = nombresTipos(entreno);
+    html += '<p class="cal-detalle-sub">📝 Entreno apuntado' + (tipos ? ": " + esc(tipos) : "") + "</p>";
+    for (const ej of entreno.ejercicios) html += "<p>• " + esc(textoEjercicio(ej)) + "</p>";
+    if (entreno.wod && entreno.wod.nombre) {
+      html += "<p>⏱ WOD " + esc(entreno.wod.nombre) + (entreno.wod.resultado ? ": " + esc(entreno.wod.resultado) : "") +
+        " (" + (entreno.wod.rx === "rx" ? "Rx" : "escalado") + ")</p>";
+    }
+    if (entreno.nota) html += '<p class="texto-suave">🗒 ' + esc(entreno.nota) + "</p>";
+  }
+  caja.innerHTML = html;
+  caja.classList.remove("oculto");
+}
+
+document.getElementById("calendario").addEventListener("click", function (evento) {
+  const dia = evento.target.closest("[data-fecha]");
+  if (dia === null) return;
+  diaElegido = diaElegido === dia.dataset.fecha ? null : dia.dataset.fecha;
+  mostrarCalendario();
+  if (diaElegido !== null) document.getElementById("calendarioDetalle").scrollIntoView({ block: "nearest", behavior: "smooth" });
+});
+
+document.getElementById("calendarioDetalle").addEventListener("click", function (evento) {
+  if (evento.target.id !== "cerrarDetalleDia") return;
+  diaElegido = null;
+  mostrarCalendario();
+});
 
 function cambiarMes(salto) {
   const [anio, mes] = mesCalendario.split("-").map(Number);

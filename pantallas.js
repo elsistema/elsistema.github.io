@@ -822,6 +822,9 @@ function mostrarMision() {
 
   const registro = registroDeHoy();
   const tareas = misionDeHoy();
+  // Se guardan las tareas del día, para poder verlas luego en el calendario
+  const textos = tareas.map(t => t.texto);
+  if (JSON.stringify(registro.textos) !== JSON.stringify(textos)) { registro.textos = textos; guardar(); }
   let html = "";
 
 

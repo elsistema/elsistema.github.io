@@ -174,10 +174,12 @@ const FIGURAS = {
     { nombre: "Gato-vaca", vel: 0.5, lineas: [["w", "e", "n", "m", "p", "k", "f"]], // espalda arriba (gato) y abajo (vaca)
       poses: [{ c: [30, 75], n: [35, 66], m: [48, 55], e: [35, 77], w: [35, 88], p: [60, 66], k: [60, 88], f: [78, 88] },
               { c: [25, 57], n: [35, 66], m: [48, 73], e: [35, 77], w: [35, 88], p: [60, 66], k: [60, 88], f: [78, 88] }] },
-    { nombre: "Rotación de espalda", vel: 0.8, lejos: OTRO_BRAZO, // tumbado de lado: abre el brazo como un libro
-      poses: [{ c: [18, 82], n: [28, 85], e: [40, 85], w: [52, 85], p: [54, 86], k: [68, 80], f: [82, 86], e2: [40, 87], w2: [52, 87] },
-              { c: [18, 82], n: [28, 85], e: [29, 72], w: [30, 59], p: [54, 86], k: [68, 80], f: [82, 86], e2: [40, 87], w2: [52, 87] },
-              { c: [17, 80], n: [28, 84], e: [16, 84], w: [5, 86], p: [54, 86], k: [68, 80], f: [82, 86], e2: [40, 87], w2: [52, 87] }] },
+    { nombre: "Rotación de espalda (vista desde arriba)", vel: 0.45, sinSuelo: true, lejos: OTRO_BRAZO,
+      props: [[6, 18, 94, 18], [94, 18, 94, 84], [94, 84, 6, 84], [6, 84, 6, 18]], // la esterilla, vista desde arriba
+      // tumbado de lado, rodillas dobladas delante; el brazo de arriba se abre hasta el otro lado
+      poses: [{ c: [18, 50], n: [29, 52], e: [36, 63], w: [44, 73], p: [60, 52], k: [66, 70], f: [84, 71], e2: [34, 64], w2: [40, 75] },
+              { c: [18, 49], n: [29, 50], e: [32, 47], w: [34, 44], p: [60, 52], k: [66, 70], f: [84, 71], e2: [34, 64], w2: [40, 75] },
+              { c: [17, 46], n: [28, 47], e: [34, 35], w: [41, 25], p: [60, 52], k: [66, 70], f: [84, 71], e2: [34, 64], w2: [40, 75] }] },
     { nombre: "Colgarte de una barra", vel: 0.5, lineas: FRENTE, props: [[28, 7, 72, 7]], // brazos estirados, hombros relajados
       poses: [{ c: [50, 25], n: [50, 34], s: [43, 35], s2: [57, 35], e: [41, 21], w: [40, 8], e2: [59, 21], w2: [60, 8], p: [50, 60], k: [48, 75], f: [47, 87], k2: [52, 75], f2: [53, 87] },
               { c: [50, 29], n: [50, 37], s: [44, 34], s2: [56, 34], e: [42, 21], w: [40, 8], e2: [58, 21], w2: [60, 8], p: [50, 63], k: [48, 77], f: [47, 89], k2: [52, 77], f2: [53, 89] }] }
@@ -269,7 +271,7 @@ function pintarMuneco(caja, fig, arribaFijo) {
   svg.setAttribute("viewBox", "0 " + arriba + " 100 " + (94 - arriba));
   svg.setAttribute("class", "figura");
   svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = '<line x1="4" y1="90.5" x2="96" y2="90.5" class="suelo"/>' +
+  svg.innerHTML = (fig.sinSuelo ? "" : '<line x1="4" y1="90.5" x2="96" y2="90.5" class="suelo"/>') +
     (fig.props || []).map(l => '<line x1="' + l[0] + '" y1="' + l[1] + '" x2="' + l[2] + '" y2="' + l[3] + '" class="prop"/>').join("") +
     '<path class="lejos"/><path class="cuerpo"/><circle r="6" class="cabeza"/>' +
     (fig.poses[0].b ? '<circle r="' + (fig.radioDisco || 5) + '" class="disco"/>' : "");
