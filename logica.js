@@ -710,7 +710,8 @@ function misionDeHoy() {
     }
     // Tareas de tiempo: los segundos, para su cronómetro
     const segundos = ejercicio.base === 2 ? Math.round(cantidad * 60 / 5) * 5 : ejercicio.base === 3 ? Math.round(cantidad) * 60 : 0;
-    tareas.push({ texto: texto, tec: ejercicio.tec, segundos: segundos });
+    // «por lado» (plancha lateral): el cronómetro se hace 2 veces, una por lado
+    tareas.push({ texto: texto, tec: ejercicio.tec, segundos: segundos, lados: /por lado/.test(ejercicio.nombre) ? 2 : 1 });
   }
   return tareas;
 }

@@ -1711,21 +1711,34 @@ document.getElementById("estadoMision").addEventListener("click", function (even
   document.querySelectorAll("#estadoMision .boton-crono.abierto").forEach(b => b.classList.remove("abierto"));
   if (abierto) return;
   const tarea = misionDeHoy()[i];
+  const lados = tarea.lados || 1;
+  // Caja: un letrero («Lado 1 de 2») y el cronómetro debajo
   const caja = document.createElement("div");
-  caja.className = "crono crono-tarea";
+  caja.className = "crono-tarea";
+  const letrero = document.createElement("p");
+  letrero.className = "crono-lado";
+  const reloj = document.createElement("div");
+  reloj.className = "crono";
+  caja.append(letrero, reloj);
   boton.closest(".tarea").after(caja);
   boton.classList.add("abierto");
   cronoTarea = { i: i, caja: caja, dia: hoy() };
-  crearCrono(caja, tarea.segundos, {
-    alTerminar: function () {
-      const registro = registroDeHoy();
-      registro.tareas[i] = true;
-      guardar();
-      cerrarCronoTarea();
-      sonar(nivelMision(registro) === "completa" ? "mision" : "click");
-      mostrarEstado();
-    }
-  });
+  function empezarLado(lado) {
+    letrero.textContent = lados > 1 ? (lado === 1 ? "Lado 1 de " + lados : "✔ Lado " + (lado - 1) + " hecho. Ahora el lado " + lado + " de " + lados) : "";
+    letrero.classList.toggle("oculto", lados === 1);
+    crearCrono(reloj, tarea.segundos, {
+      alTerminar: function () {
+        if (lado < lados) { setTimeout(() => empezarLado(lado + 1), 0); return; } // falta el otro lado
+        const registro = registroDeHoy();
+        registro.tareas[i] = true;
+        guardar();
+        cerrarCronoTarea();
+        sonar(nivelMision(registro) === "completa" ? "mision" : "click");
+        mostrarEstado();
+      }
+    });
+  }
+  empezarLado(1);
 });
 
 // =====================================================
