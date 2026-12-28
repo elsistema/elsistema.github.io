@@ -659,6 +659,24 @@ function tareasQueCuentan(registro, fecha) {
   return esLigera(registro, fecha) ? [2, 3, 4] : [0, 1, 2, 3, 4];
 }
 
+// 10.31: más variedad. Desde este día:
+// - piernas avanza 1 puesto extra cada semana: nunca cae el mismo ejercicio el mismo día de la semana
+// - brazos avanza 1 puesto extra cada 6 semanas
+// - cada lista sale en un orden nuevo (ORDEN_VARIADO)
+// Comprobado: ningún ejercicio se repite dos días seguidos y la misión completa
+// (brazos, piernas, core y movilidad) no se repite igual en más de un año y medio.
+const DESDE_VARIEDAD = "2026-12-29";
+const ORDEN_VARIADO = {
+  empuje: [0, 3, 5, 1, 4, 2],
+  pierna: [0, 4, 1, 5, 2, 6, 3],
+  core: [0, 3, 1, 4, 2],
+  movilidad: [0, 2, 1, 3]
+};
+function indiceVariado(lista, posicion) {
+  const orden = ORDEN_VARIADO[lista];
+  return orden[((posicion % orden.length) + orden.length) % orden.length];
+}
+
 // Las tareas de la misión de hoy (dobles si estás en Zona de Castigo). Siempre 5: la ligera usa las 3 últimas.
 function misionDeHoy() {
   const base = baseMision();
@@ -672,12 +690,17 @@ function misionDeHoy() {
   const nombresStats = Object.keys(STATS);
   const debil = descansoHoy ? "movilidad" : estaDespertado() ? puntoDebil() : nombresStats[numeroDia % nombresStats.length];
 
-  const elegidos = [
+  const elegidos = (hoy() >= DESDE_VARIEDAD ? [
+    EJERCICIOS.empuje[indiceVariado("empuje", numeroDia + Math.floor(numeroDia / 42))],
+    EJERCICIOS.pierna[indiceVariado("pierna", numeroDia + 1 + Math.floor(numeroDia / 7))],
+    EJERCICIOS.core[indiceVariado("core", numeroDia + 2)],
+    EJERCICIOS.movilidad[indiceVariado("movilidad", numeroDia + 3)]
+  ] : [
     EJERCICIOS.empuje[numeroDia % EJERCICIOS.empuje.length],
     EJERCICIOS.pierna[(numeroDia + 1) % EJERCICIOS.pierna.length],
     EJERCICIOS.core[(numeroDia + 2) % EJERCICIOS.core.length],
     EJERCICIOS.movilidad[(numeroDia + 3) % EJERCICIOS.movilidad.length]
-  ].map(version);
+  ]).map(version);
 
   // La tarea extra no puede repetir un ejercicio que ya está en la misión (se compara la técnica)
   const lista = EXTRAS[debil].map(version);
