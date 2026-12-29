@@ -540,7 +540,10 @@ document.getElementById("escuadraContenido").addEventListener("submit", async fu
       await mostrarEscuadra();
       document.getElementById("avisoAmigo").textContent = "✔ Añadido a tu escuadra.";
     } else {
-      aviso.textContent = resultado === "eres_tu" ? "Ese es tu propio código." : "No existe ningún código así. Revísalo.";
+      aviso.textContent = resultado === "eres_tu" ? "Ese es tu propio código."
+        : resultado === "espera" ? "Demasiados intentos. Prueba dentro de un rato."
+        : resultado === "lleno" ? "Tu escuadra ya está llena (máximo 50)."
+        : "No existe ningún código así. Revísalo.";
     }
   } catch (e) {
     aviso.textContent = e.message;
