@@ -31,6 +31,21 @@ function guardarNube() {
 }
 
 // Para escribir en pantalla textos de otras personas sin peligro
+// ¿Tiene esto forma de copia de Vencex? (así un archivo o una nube trucados no rompen la app)
+function copiaValida(c) {
+  const objeto = v => v === undefined || v === null || (typeof v === "object" && !Array.isArray(v));
+  const numero = v => typeof v === "number" && Number.isFinite(v);
+  if (!c || typeof c !== "object" || !c.perfil || typeof c.perfil !== "object") return false;
+  const p = c.perfil;
+  if (typeof p.nombre !== "string" || p.nombre.length > 40) return false;
+  if (!numero(Number(p.edad)) || !numero(Number(p.peso))) return false;
+  if (![c.dias, c.entrenos, c.plDias, c.plMes, c.marcas].every(objeto)) return false;
+  if (c.plDias && !Object.values(c.plDias).every(numero)) return false;
+  if (c.plMes && !Object.values(c.plMes).every(numero)) return false;
+  if (c.misEjercicios !== undefined && !(Array.isArray(c.misEjercicios) && c.misEjercicios.every(n => typeof n === "string" && n.length <= 80))) return false;
+  return JSON.stringify(c).length < 3000000;
+}
+
 function esc(texto) {
   return String(texto === undefined || texto === null ? "" : texto)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -72,7 +87,7 @@ function traducirError(json, estado) {
   const original = json ? (json.msg || json.message || json.error_description || json.error || "") : "";
   const codigo = json ? (json.error_code || json.code || "") : "";
   if (/invalid login credentials/i.test(original) || codigo === "invalid_credentials") return "Email o contraseña incorrectos.";
-  if (/already registered|already exists/i.test(original) || codigo === "user_already_exists") return "Ya existe una cuenta con ese email. Pulsa ENTRAR.";
+  if (/already registered|already exists/i.test(original) || codigo === "user_already_exists") return "No se ha podido crear la cuenta. Si ya tienes una, pulsa ENTRAR.";
   if (/password/i.test(original) && /(6|short|weak)/i.test(original)) return "La contraseña debe tener al menos 6 caracteres.";
   if (/email.*invalid|invalid.*email|validate email/i.test(original) || codigo === "email_address_invalid") return "Ese email no es válido.";
   if (estado === 429 || /rate limit/i.test(original)) return "Demasiados intentos seguidos. Espera unos minutos.";
@@ -114,7 +129,10 @@ function cerrarSesionLocal() {
 // ----- Cuenta -----
 async function crearCuenta(email, contrasena) {
   const json = await peticion("/auth/v1/signup", { metodo: "POST", cuerpo: { email: email, password: contrasena }, conSesion: false });
-  if (!json || !json.access_token) throw new Error("Cuenta creada. Mira tu correo para confirmarla y luego pulsa ENTRAR.");
+  if (!json || !json.access_token) {
+    esperarEnlace(); // el enlace del correo solo vale en este móvil y durante 1 hora
+    throw new Error("Cuenta creada. Mira tu correo para confirmarla y luego pulsa ENTRAR.");
+  }
   aceptarSesion(json);
   return alEntrar();
 }
@@ -126,7 +144,18 @@ async function entrar(email, contrasena) {
   return alEntrar();
 }
 
+// Seguridad: un enlace con «#access_token=…» solo se acepta si ESTE móvil pidió un correo
+// en la última hora. Así nadie puede mandarte un enlace que te meta en SU cuenta.
+const CLAVE_ESPERA_ENLACE = "vencexEsperaEnlace";
+function esperarEnlace() { localStorage.setItem(CLAVE_ESPERA_ENLACE, String(Date.now())); }
+function enlaceEsperado() {
+  const desde = Number(localStorage.getItem(CLAVE_ESPERA_ENLACE));
+  localStorage.removeItem(CLAVE_ESPERA_ENLACE);
+  return desde > 0 && Date.now() - desde < 60 * 60 * 1000;
+}
+
 async function recordarContrasena(email) {
+  esperarEnlace();
   await peticion("/auth/v1/recover", { metodo: "POST", cuerpo: { email: email }, conSesion: false });
 }
 
@@ -180,6 +209,7 @@ async function alEntrar() {
 }
 
 function cargarCopiaNube(copia) {
+  if (!copiaValida(copia.datos)) { nubeLista = true; return; } // copia rara: no se carga
   localStorage.setItem(CLAVE, JSON.stringify(copia.datos));
   nube.version = copia.actualizado;
   nube.pendiente = false;
@@ -212,14 +242,14 @@ async function subir() {
   const placa = resumenPlaca();
   await peticion("/rest/v1/perfiles?id=eq." + id, {
     metodo: "PATCH",
-    cuerpo: { nombre: datos.perfil.nombre, placa: placa, pl_semana: plDeSemana(placa), pl_mes: plDeMes(placa), actualizado: ahora },
+    cuerpo: { nombre: String(datos.perfil.nombre).slice(0, 24), placa: placa, pl_semana: plDeSemana(placa), pl_mes: plDeMes(placa), actualizado: ahora },
     cabeceras: { Prefer: "return=minimal" }
   });
   if (nube.muro.length > 0) {
     const enviar = nube.muro.slice();
     await peticion("/rest/v1/actividad", {
       metodo: "POST",
-      cuerpo: enviar.map(a => ({ usuario: id, tipo: a.tipo, texto: a.texto, creado: a.creado })),
+      cuerpo: enviar.map(a => ({ usuario: id, tipo: a.tipo, texto: String(a.texto).slice(0, 200) })), // la hora la pone el servidor
       cabeceras: { Prefer: "return=minimal" }
     });
     nube.muro = nube.muro.slice(enviar.length);
@@ -261,8 +291,10 @@ const CLAVE_INVITACION = "eliteInvitacion";
 (function () {
   const codigo = new URLSearchParams(location.search).get("amigo");
   if (!codigo) return;
-  localStorage.setItem(CLAVE_INVITACION, codigo.trim().toUpperCase());
   history.replaceState(null, "", location.pathname + location.hash);
+  const limpio = codigo.trim().toUpperCase();
+  if (!/^ELT-[A-Z0-9]{3,12}$/.test(limpio)) return; // un código raro no se guarda
+  localStorage.setItem(CLAVE_INVITACION, limpio);
 })();
 
 function invitacionPendiente() {
@@ -273,6 +305,12 @@ function invitacionPendiente() {
 async function anadirAmigoPendiente() {
   const codigo = invitacionPendiente();
   if (!codigo || !sesion || !datos.consentimiento) return;
+  if (!/^ELT-[A-Z0-9]{3,12}$/.test(codigo)) { localStorage.removeItem(CLAVE_INVITACION); return; }
+  // Nunca se añade a nadie sin preguntar (un enlace no debe meter a un desconocido en tu escuadra)
+  if (!confirm("Te han invitado a una escuadra con el código " + codigo + ".\n\n¿Añadirlo a tu escuadra? Verá tu rango y tus PL.")) {
+    localStorage.removeItem(CLAVE_INVITACION);
+    return;
+  }
   try {
     const resultado = await peticion("/rest/v1/rpc/anadir_amigo", { metodo: "POST", cuerpo: { codigo_amigo: codigo } });
     localStorage.removeItem(CLAVE_INVITACION);
@@ -317,11 +355,17 @@ function lunesDeEstaSemana() {
   return sumarDias(hoy(), -((dia + 6) % 7));
 }
 
+// Lo que llega de otros usuarios se trata como dato, nunca como HTML: los PL solo pueden ser números
+function numeroSeguro(valor) {
+  const n = Number(valor);
+  return Number.isFinite(n) ? Math.max(0, Math.min(100000, Math.round(n))) : 0;
+}
+
 function plDeSemana(placa) {
   const lunes = lunesDeEstaSemana();
   let total = 0;
   for (const dia of Object.keys(placa.plDias || {})) {
-    if (dia >= lunes && dia <= hoy()) total += placa.plDias[dia];
+    if (dia >= lunes && dia <= hoy()) total += numeroSeguro(placa.plDias[dia]);
   }
   return total;
 }
@@ -331,13 +375,13 @@ function plSemanaPasada(placa) {
   const domingo = sumarDias(lunesDeEstaSemana(), -1);
   let total = 0;
   for (const dia of Object.keys(placa.plDias || {})) {
-    if (dia >= lunes && dia <= domingo) total += placa.plDias[dia];
+    if (dia >= lunes && dia <= domingo) total += numeroSeguro(placa.plDias[dia]);
   }
   return total;
 }
 
 function plDeMes(placa) {
-  return (placa.plMes || {})[hoy().slice(0, 7)] || 0;
+  return numeroSeguro((placa.plMes || {})[hoy().slice(0, 7)]);
 }
 
 // Lo que pasa en tu escalada sale en el muro de tus amigos
@@ -405,7 +449,7 @@ function pintarEscuadra() {
   if (ordenClasificacion === "semana") {
     const pasada = escuadra.perfiles.map(p => ({ p: p, pl: plSemanaPasada(p.placa || {}) })).sort((a, b) => b.pl - a.pl);
     if (amigos.length > 0 && pasada[0] && pasada[0].pl > 0) {
-      html += '<p class="semana-pasada">🏆 La semana pasada ganó <b>' + esc(pasada[0].p.nombre || "Sin nombre") + "</b> con " + pasada[0].pl + " PL.</p>";
+      html += '<p class="semana-pasada">🏆 La semana pasada ganó <b>' + esc(pasada[0].p.nombre || "Sin nombre") + "</b> con " + esc(pasada[0].pl) + " PL.</p>";
     }
     if (leerFecha(hoy()).getDay() === 1) {
       html += '<p class="texto-suave">Hoy empieza una semana nueva: todos a 0. Lo que hiciste el domingo cuenta para la semana pasada.</p>';
@@ -417,10 +461,10 @@ function pintarEscuadra() {
     const medalla = ["🥇", "🥈", "🥉"][i] || (i + 1) + ".";
     html += '<button type="button" class="fila-liga' + (fila.p.id === escuadra.yo ? " yo" : "") + '" data-amigo="' + esc(fila.p.id) + '">' +
       '<span class="pos">' + medalla + "</span>" +
-      (placa.indice !== null && placa.indice !== undefined ? galon(placa.indice, "galon-mini") : "") +
+      (Number.isInteger(placa.indice) && placa.indice >= 0 && placa.indice <= 7 ? galon(placa.indice, "galon-mini") : "") +
       '<span class="quien"><b>' + esc(fila.p.nombre || "Sin nombre") + "</b><small>" + esc(placa.tratamiento || "Iniciado") + " · " + esc(placa.rango || "Iniciado") +
       (placa.racha ? " · 🔥" + esc(placa.racha) : "") + "</small></span>" +
-      '<span class="pl">' + fila.pl + " PL</span></button>";
+      '<span class="pl">' + esc(fila.pl) + " PL</span></button>";
   });
   html += "</div>";
   html += '<p class="texto-suave">Cuentan los PL ganados (no los perdidos). La semana empieza el lunes. Toca a alguien para ver su Placa.</p>';
@@ -708,10 +752,21 @@ document.addEventListener("click", async function (evento) {
     setTimeout(() => alert("El enlace del correo ha caducado o ya se usó. Pide otro desde Ajustes → Cuenta."), 500);
     return;
   }
+  if (!enlaceEsperado()) {
+    setTimeout(() => alert("Ese enlace no se ha pedido desde este móvil, así que no se usa.\n\nSi eres tú, pide uno nuevo desde Ajustes → Cuenta y ábrelo en este mismo móvil."), 500);
+    return;
+  }
+  const sesionAnterior = sesion;
   sesion = { usuario: { id: null, email: "" } };
   aceptarSesion({ access_token: p.get("access_token"), refresh_token: p.get("refresh_token"),
     expires_at: p.get("expires_at"), expires_in: p.get("expires_in") });
   peticion("/auth/v1/user").then(function (usuario) {
+    // Última comprobación: que veas con qué cuenta vas a entrar
+    if (!confirm("¿Entrar con la cuenta " + usuario.email + "?")) {
+      sesion = sesionAnterior;
+      if (sesion) guardarSesion(); else localStorage.removeItem(CLAVE_SESION);
+      return;
+    }
     sesion.usuario = { id: usuario.id, email: usuario.email };
     guardarSesion();
     if (p.get("type") !== "recovery") return comprobarNube();

@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <!-- Seguridad: solo se ejecuta el código de Vencex y solo se habla con Supabase -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://zggwlvnofohsrsjoqnaw.supabase.co; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vencex</title>
   <link rel="stylesheet" href="estilos.css">
@@ -37,7 +40,7 @@
       <h1>Registro</h1>
       <p class="texto-suave">El Mando necesita conocerte.</p>
       <form id="formRegistro">
-        <input id="nombre" type="text" placeholder="Tu nombre" required>
+        <input id="nombre" type="text" placeholder="Tu nombre" maxlength="24" required>
         <input id="edad" type="number" min="10" max="100" placeholder="Edad" required>
         <input id="peso" type="number" min="30" max="250" step="0.1" placeholder="Peso corporal (kg)" required>
         <p class="texto-suave">Tus baremos</p>
@@ -538,11 +541,6 @@
   <script src="logros.js"></script>
   <script src="nube.js"></script>
   <script src="pantallas.js"></script>
-  <script>
-    // Activa el modo sin internet (solo funciona cuando la app está publicada)
-    if ("serviceWorker" in navigator && location.protocol === "https:") {
-      navigator.serviceWorker.register("sw.js");
-    }
-  </script>
+  <script src="registro-sw.js"></script>
 </body>
 </html>

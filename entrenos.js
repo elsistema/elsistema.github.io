@@ -53,7 +53,7 @@ function opcionesEjercicio(elegido) {
     }
   }
   const resto = Object.keys(CATALOGO).filter(g => !gruposElegidos.includes(g));
-  const opcion = nombre => '<option' + (nombre === elegido ? " selected" : "") + ">" + nombre + "</option>";
+  const opcion = nombre => '<option value="' + esc(nombre) + '"' + (nombre === elegido ? " selected" : "") + ">" + esc(nombre) + "</option>";
 
   let html = '<option value="">Elige un ejercicio…</option>';
   for (const grupo of gruposElegidos) {
@@ -71,13 +71,13 @@ function opcionesEjercicio(elegido) {
 
 function campo(i, clave, texto, valor) {
   return '<label class="mini">' + texto + '<input type="number" min="0" step="any" inputmode="decimal" data-i="' + i +
-    '" data-campo="' + clave + '" value="' + valor + '"></label>';
+    '" data-campo="' + clave + '" value="' + esc(valor) + '"></label>';
 }
 
 // Una serie de un ejercicio con series distintas (cada una con sus reps y su peso)
 function campoSerie(i, j, clave, texto, valor) {
   return '<label class="mini">' + texto + '<input type="number" min="0" step="any" inputmode="decimal" data-i="' + i +
-    '" data-serie="' + j + '" data-campo="' + clave + '" value="' + (valor === undefined ? "" : valor) + '"></label>';
+    '" data-serie="' + j + '" data-campo="' + clave + '" value="' + esc(valor === undefined ? "" : valor) + '"></label>';
 }
 
 // Las series de un ejercicio: las distintas una a una, o todas iguales (series × reps × kg)
@@ -122,7 +122,7 @@ function pintarEntreno() {
   document.getElementById("entrenoWod").classList.toggle("oculto", !borrador.tipos.includes("wod"));
   document.getElementById("wodNombre").value = borrador.wod.nombre;
   document.getElementById("wodResultado").value = borrador.wod.resultado;
-  document.querySelector('input[name="wodRx"][value="' + borrador.wod.rx + '"]').checked = true;
+  document.querySelector('input[name="wodRx"][value="' + (borrador.wod.rx === "escalado" ? "escalado" : "rx") + '"]').checked = true;
 
   // Ejercicios
   html = "";
@@ -130,7 +130,7 @@ function pintarEntreno() {
     html += '<div class="ejercicio">';
     html += '<div class="ejercicio-cabeza"><span>' + (i + 1) + ".</span>";
     if (ej.otro) {
-      html += '<input type="text" data-i="' + i + '" data-campo="nombre" placeholder="Nombre del ejercicio" value="' + ej.nombre.replace(/"/g, "&quot;") + '">';
+      html += '<input type="text" data-i="' + i + '" data-campo="nombre" placeholder="Nombre del ejercicio" value="' + esc(ej.nombre) + '">';
     } else {
       html += '<select data-i="' + i + '">' + opcionesEjercicio(ej.nombre) + "</select>";
     }
@@ -384,12 +384,12 @@ function mostrarHistorialEntrenos() {
     const entreno = datos.entrenos[fecha];
     html += '<div class="dia-entreno"><p class="dia-entreno-fecha">' + fechaCorta(fecha) +
       (nombresTipos(entreno) ? " · " + esc(nombresTipos(entreno)) : "") + "</p>";
-    for (const ej of entreno.ejercicios) html += "<p>• " + textoEjercicio(ej) + "</p>";
+    for (const ej of entreno.ejercicios) html += "<p>• " + esc(textoEjercicio(ej)) + "</p>";
     if (entreno.wod.nombre) {
-      html += "<p>⏱ WOD " + entreno.wod.nombre + (entreno.wod.resultado ? ": " + entreno.wod.resultado : "") +
+      html += "<p>⏱ WOD " + esc(entreno.wod.nombre) + (entreno.wod.resultado ? ": " + esc(entreno.wod.resultado) : "") +
         " (" + (entreno.wod.rx === "rx" ? "Rx" : "escalado") + ")</p>";
     }
-    if (entreno.nota) html += '<p class="texto-suave">🗒 ' + entreno.nota + "</p>";
+    if (entreno.nota) html += '<p class="texto-suave">🗒 ' + esc(entreno.nota) + "</p>";
     html += "</div>";
   }
   document.getElementById("historialEntrenos").innerHTML = html;
@@ -421,7 +421,7 @@ function mostrarHistorialEntrenos() {
   const nombres = Object.keys(mejores).sort();
   document.getElementById("mejoresMarcas").innerHTML = nombres.length === 0
     ? '<p class="texto-suave">Aquí saldrá tu mejor marca de cada ejercicio.</p>'
-    : nombres.map(n => fila(n, mejores[n].texto + ' <span class="falta">' + fechaCorta(mejores[n].fecha) + "</span>")).join("");
+    : nombres.map(n => fila(esc(n), esc(mejores[n].texto) + ' <span class="falta">' + fechaCorta(mejores[n].fecha) + "</span>")).join("");
 }
 
 document.getElementById("botonApuntarEntreno").addEventListener("click", abrirEntreno);

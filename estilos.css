@@ -1643,3 +1643,5 @@ details.mover-descanso .fila-mover { margin-top: 8px; }
 .num-serie { min-width: 28px; padding-bottom: 10px; color: var(--suave); }
 .crono-tarea .crono { margin-top: 0; }
 .crono-lado { margin: 0 0 6px; text-align: center; color: var(--acento); font-weight: 600; }
+/* Seguridad: un nombre larguísimo no rompe la pantalla */
+.quien b, .entrada-muro, .cal-detalle, #estadoAvisos p { overflow-wrap: anywhere; }

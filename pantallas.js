@@ -741,7 +741,7 @@ function mostrarEstado() {
   // Avisos del Mando (los 5 últimos)
   let htmlAvisos = "";
   for (const aviso of avisos.slice(-5)) {
-    htmlAvisos += "<p>" + aviso + "</p>";
+    htmlAvisos += "<p>" + esc(aviso) + "</p>";
   }
   document.getElementById("estadoAvisos").innerHTML = htmlAvisos;
 
@@ -1266,7 +1266,7 @@ document.getElementById("archivoCopia").addEventListener("change", function (eve
   lector.onload = function () {
     try {
       const copia = JSON.parse(lector.result);
-      if (!copia.perfil) throw new Error("no es una copia");
+      if (!copiaValida(copia)) throw new Error("no es una copia");
       if (confirm("¿Restaurar la copia de " + copia.perfil.nombre + "? Se sustituirán los datos actuales.")) {
         localStorage.setItem(CLAVE, JSON.stringify(copia));
         location.reload();

@@ -127,7 +127,8 @@ function tituloVisible() {
 
 // ----- La Placa (SVG: se ve en la app y se comparte como imagen) -----
 function esc(texto) {
-  return String(texto).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return String(texto === undefined || texto === null ? "" : texto)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 function marcaCorta(prueba) {

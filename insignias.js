@@ -20,7 +20,7 @@ let idGalon = 0;
 
 // Galón del rango i (0 = Hierro … 7 = Maestro)
 function galon(i, clase) {
-  const r = ASPECTO_RANGOS[Math.max(0, Math.min(7, i))];
+  const r = ASPECTO_RANGOS[Math.max(0, Math.min(7, Math.floor(Number(i)) || 0))];
   const id = "gal" + (idGalon++);
   const [m1, m2, m3] = r.metal;
   const arriba = r.alas ? 30 : 12;
