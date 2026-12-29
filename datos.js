@@ -7,7 +7,7 @@ if (window.top !== window.self) {
   try { window.top.location = window.self.location.href; } catch (e) { /* el navegador no deja: la app queda oculta */ }
 }
 
-const VERSION = "10.31";
+const VERSION = "10.32";
 const NOMBRE_APP = "Vencex";
 // Cómo te llama el Mando según tu rango global (antes de las pruebas: Iniciado)
 const TRATAMIENTOS = ["Recluta", "Aspirante", "Luchador", "Guerrero", "Veterano", "Campeón", "Titán", "Leyenda"];
