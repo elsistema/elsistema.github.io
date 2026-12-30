@@ -1932,3 +1932,90 @@ if (invitacionPendiente() && !sesion && datos.perfil) {
   avisos.push("👥 Te han invitado a una escuadra. Crea tu cuenta en Ajustes → Cuenta y te añadirá solo.");
   mostrarEstado();
 }
+
+// ----- Gestos: deslizar el dedo para cambiar de pestaña y botón «atrás» del móvil -----
+const ORDEN_PESTANAS = ["pantallaHoy", "pantallaPruebas", "pantallaExpediente", "pantallaEscuadra", "pantallaAjustes"];
+const PANTALLAS_DE_SALIDA = ["pantallaHoy", "pantallaPrologo", "pantallaRegistro"];
+
+function irAPestana(id, direccion) {
+  avisoReciente = "";
+  pestanaActual = id;
+  mostrarEstado();
+  if (direccion) {
+    const pantalla = document.getElementById(id);
+    pantalla.classList.remove("entra-izq", "entra-der");
+    void pantalla.offsetWidth; // reinicia la animación
+    pantalla.classList.add(direccion > 0 ? "entra-der" : "entra-izq");
+  }
+}
+
+// Un mensajito abajo que se va solo
+function avisoBreve(texto) {
+  let caja = document.getElementById("avisoBreve");
+  if (!caja) {
+    caja = document.createElement("div");
+    caja.id = "avisoBreve";
+    caja.setAttribute("role", "status");
+    document.body.appendChild(caja);
+  }
+  caja.textContent = texto;
+  caja.classList.add("visible");
+  clearTimeout(avisoBreve.temporizador);
+  avisoBreve.temporizador = setTimeout(() => caja.classList.remove("visible"), 2200);
+}
+
+// ¿El dedo empezó en algo que se mueve en horizontal por sí mismo? (deslizadores, campos, listas que se desplazan)
+function gestoPropio(elemento) {
+  for (let e = elemento; e && e !== document.body; e = e.parentElement) {
+    if (e.matches("input, textarea, select, svg.radar, .sin-deslizar")) return true;
+    if (e.scrollWidth > e.clientWidth + 4 && getComputedStyle(e).overflowX !== "visible") return true;
+  }
+  return false;
+}
+
+let toqueInicio = null;
+document.addEventListener("touchstart", function (evento) {
+  if (evento.touches.length !== 1 || !PESTANAS.includes(pantallaVisible) || gestoPropio(evento.target)) { toqueInicio = null; return; }
+  const t = evento.touches[0];
+  toqueInicio = { x: t.clientX, y: t.clientY, cuando: Date.now() };
+}, { passive: true });
+
+document.addEventListener("touchend", function (evento) {
+  if (toqueInicio === null) return;
+  const t = evento.changedTouches[0];
+  const dx = t.clientX - toqueInicio.x;
+  const dy = t.clientY - toqueInicio.y;
+  const rapido = Date.now() - toqueInicio.cuando < 700;
+  toqueInicio = null;
+  if (!rapido || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+  if (!PESTANAS.includes(pantallaVisible)) return;
+  const actual = ORDEN_PESTANAS.indexOf(pantallaVisible === "pantallaCodice" ? "pantallaAjustes" : pantallaVisible);
+  const siguiente = actual + (dx < 0 ? 1 : -1);
+  if (siguiente < 0 || siguiente >= ORDEN_PESTANAS.length) return;
+  irAPestana(ORDEN_PESTANAS[siguiente], dx < 0 ? 1 : -1);
+}, { passive: true });
+
+// Botón «atrás»: dejamos una marca en el historial; al pulsar atrás vuelve a Hoy en vez de cerrar la app.
+// En Hoy, la primera vez avisa y la segunda sí sale.
+let marcaPuesta = false;
+function ponerMarcaAtras() {
+  if (marcaPuesta) return;
+  history.pushState({ vencex: true }, "", location.pathname + location.search);
+  marcaPuesta = true;
+}
+window.addEventListener("popstate", function () {
+  marcaPuesta = false;
+  const visible = pantallaVisible;
+  if (visible === "pantallaCodice") { irAPestana("pantallaAjustes", -1); ponerMarcaAtras(); return; }
+  if (PESTANAS.includes(visible) && visible !== "pantallaHoy") { irAPestana("pantallaHoy", -1); ponerMarcaAtras(); return; }
+  if (!PANTALLAS_DE_SALIDA.includes(visible)) {
+    // En mitad de una prueba o un combate no te sacamos: se sale con sus botones
+    ponerMarcaAtras();
+    avisoBreve("Usa los botones de la pantalla para salir de aquí");
+    return;
+  }
+  avisoBreve("Pulsa «atrás» otra vez para salir");
+  setTimeout(ponerMarcaAtras, 2500); // si no vuelve a pulsar, recuperamos la protección
+});
+// La marca se pone al primer toque (Chrome no la respeta si se pone sin que hayas tocado la pantalla)
+document.addEventListener("pointerdown", ponerMarcaAtras, { capture: true });

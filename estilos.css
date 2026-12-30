@@ -1709,3 +1709,14 @@ details.mover-descanso .fila-mover { margin-top: 8px; }
 .escuadra-ejemplo .fila-liga { display: flex; align-items: center; gap: 8px; }
 .escuadra-ejemplo-sello { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-weight: 800; letter-spacing: .12em;
   text-transform: uppercase; color: var(--acento); text-shadow: 0 0 18px rgba(0,0,0,.9), 0 0 4px rgba(0,0,0,.9); }
+/* Cambio de pestaña deslizando */
+.entra-der { animation: entra-der .22s ease-out; }
+.entra-izq { animation: entra-izq .22s ease-out; }
+@keyframes entra-der { from { opacity: .3; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@keyframes entra-izq { from { opacity: .3; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .entra-der, .entra-izq { animation: none; } }
+/* Mensajito breve abajo */
+#avisoBreve { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 12px); max-width: 86vw; padding: 10px 16px; border-radius: 999px;
+  background: rgba(20,20,26,.95); border: 1px solid var(--acento); color: var(--texto); font-size: 14px; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; }
+#avisoBreve.visible { opacity: 1; transform: translate(-50%, 0); }
