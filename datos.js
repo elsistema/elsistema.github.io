@@ -2,7 +2,10 @@
 // 1. DATOS DEL JUEGO
 // =====================================================
 // Seguridad: si otra web mete Vencex dentro de un marco (para engañarte y que pulses), se sale del marco
-if (window.top !== window.self) {
+// Única excepción: tu panel personal. La dirección la da el navegador, la otra web no puede falsearla
+const PANELES = ["https://mi-panel-eta-coral.vercel.app", "http://localhost:8137"];
+const EN_TU_PANEL = window.top !== window.self && !!location.ancestorOrigins && [...location.ancestorOrigins].every(o => PANELES.includes(o));
+if (window.top !== window.self && !EN_TU_PANEL) {
   document.documentElement.style.display = "none";
   try { window.top.location = window.self.location.href; } catch (e) { /* el navegador no deja: la app queda oculta */ }
 }
