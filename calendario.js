@@ -39,7 +39,7 @@ function mostrarCalendario() {
   document.getElementById("calendarioSiguiente").disabled = mesCalendario >= hoy().slice(0, 7);
 
   let html = "";
-  for (const letra of ["L", "M", "X", "J", "V", "S", "D"]) html += '<div class="cal-letra">' + letra + "</div>";
+  for (const letra of ({ en: ["M", "T", "W", "T", "F", "S", "S"], fr: ["L", "M", "M", "J", "V", "S", "D"] }[typeof IDIOMA === "string" ? IDIOMA : ""] || ["L", "M", "X", "J", "V", "S", "D"])) html += '<div class="cal-letra">' + letra + "</div>";
 
   // Huecos antes del día 1 (la semana empieza en lunes)
   const primero = new Date(anio, mes - 1, 1).getDay();

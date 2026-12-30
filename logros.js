@@ -217,6 +217,8 @@ function tarjetaSVG(fuentes) {
     s += '<text x="' + x + '" y="' + (y + 21) + '" text-anchor="middle" ' + letra + ' font-size="8.5" letter-spacing="1.5" fill="#9a97a8">' + nombre + "</text>";
   });
   s += '<text x="' + cx + '" y="' + (alto - 14) + '" text-anchor="middle" ' + letra + ' font-size="9" letter-spacing="3" fill="#ffffff" fill-opacity=".4">VENCEXFIT.COM</text>';
+  // En inglés o francés, los textos de la tarjeta también se traducen (la imagen no pasa por la pantalla)
+  if (typeof T === "function") s = s.replace(/(<text[^>]*>)([^<]+)(<\/text>)/g, (m, a, b, c) => a + T(b) + c);
   return s + "</svg>";
 }
 
@@ -274,7 +276,8 @@ function escudoRango(i, c) {
 function nombreCorto(prueba) {
   const cortos = { cajon: "Cajón", hombros: "Hombros", salto: "Salto", sentadilla: "Sentadilla", bulgara: "Búlgara", banca: "Banca",
     fondos: "Fondos", muerto: "Muerto", puente: "Puente", dominadas: "Dominadas", plancha: "Plancha", flexiones: "Flexiones", cooper: "Cooper" };
-  return cortos[prueba.id] || prueba.nombre;
+  const nombre = cortos[prueba.id] || prueba.nombre;
+  return typeof T === "function" ? T(nombre) : nombre;
 }
 
 // Incrusta la letra militar en la imagen (si no hay internet, se usa una letra del sistema)

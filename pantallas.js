@@ -82,7 +82,7 @@ function empezarPrologo() {
 }
 
 function escribirPrologo() {
-  const texto = PROLOGO[pantallaPrologo];
+  const texto = traducirLargo(PROLOGO[pantallaPrologo]);
   const caja = document.getElementById("prologoTexto");
   const ultima = pantallaPrologo === PROLOGO.length - 1;
   document.getElementById("botonPrologo").textContent = ultima ? "ACEPTO" : "SIGUIENTE";
@@ -109,7 +109,7 @@ function terminarPrologo() {
 
 // SIGUIENTE: si aún está escribiendo, enseña el texto entero; si no, pasa a la siguiente
 document.getElementById("botonPrologo").addEventListener("click", function () {
-  const texto = PROLOGO[pantallaPrologo];
+  const texto = traducirLargo(PROLOGO[pantallaPrologo]);
   if (letrasEscritas < texto.length) {
     clearInterval(temporizadorPrologo);
     letrasEscritas = texto.length;
@@ -1564,7 +1564,7 @@ function mostrarCabecera() {
   const radio = 38, vuelta = 2 * Math.PI * radio;
   const frase = FRASES[diasEntre("2026-01-01", hoy()) % FRASES.length];
   document.getElementById("cabeceraHoy").innerHTML =
-    '<p class="frase-dia frase-arriba">' + frase.replace(/\*(.+?)\*/, "<b>$1</b>") + "</p>" +
+    '<p class="frase-dia frase-arriba">' + T(frase).replace(/\*(.+?)\*/, "<b>$1</b>") + "</p>" +
     '<button type="button" class="cabecera tarjeta-cabecera" id="botonFicha" aria-expanded="' + fichaAbierta + '" aria-label="Ver mi ficha"><div class="anillo">' +
     '<svg class="aro" viewBox="0 0 84 84"><circle cx="42" cy="42" r="' + radio + '" class="aro-fondo"/>' +
     (dentro > 0 ? '<circle cx="42" cy="42" r="' + radio + '" class="aro-avance" stroke-dasharray="' + (vuelta * dentro).toFixed(1) + ' 999" transform="rotate(-90 42 42)"/>' : "") + "</svg>" +
@@ -1639,7 +1639,7 @@ function expedienteJefe(escalon) {
   const rival = rivalDeEscalon(escalon);
   const indice = rival.indice;
   const abierto = datos.escalon !== undefined && datos.escalon > escalon;
-  const perfil = rival.perfil.replace(/\[\[(.+?)\]\]/g, abierto ? "$1" : '<span class="tachado">$1</span>');
+  const perfil = T(rival.perfil).replace(/\[\[(.+?)\]\]/g, abierto ? "$1" : '<span class="tachado">$1</span>');
   const meta = rival.guardian ? "GUARDIÁN " + (indice + 1) + "/" + JEFES.length : "RIVAL " + (escalon % 4 + 1) + "/3 · " + RANGOS[indice].toUpperCase();
   const armadura = rival.guardian ? "máxima" : ["ligera", "media", "alta"][escalon % 4];
   return '<div class="expediente">' +
