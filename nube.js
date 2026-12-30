@@ -391,6 +391,16 @@ function anunciar(tipo, texto) {
   guardarNube();
 }
 
+// Así se verá tu escuadra (ejemplo inventado, difuminado, para que se entienda de un vistazo)
+function escuadraDeEjemplo() {
+  const tu = datos.perfil ? datos.perfil.nombre : "Tú";
+  const filas = [["🥇", "Lucía", 5, 86], ["🥈", tu, estaDespertado() ? Math.min(7, Math.floor(puntosGlobal() / 100)) : 0, 64], ["🥉", "Marcos", 2, 51], ["4.", "Papá", 1, 38]];
+  return '<div class="escuadra-ejemplo" aria-hidden="true"><div class="clasificacion">' + filas.map(([pos, nombre, i, pl]) =>
+    '<div class="fila-liga' + (nombre === tu ? " yo" : "") + '"><span class="pos">' + pos + "</span>" + galon(i, "galon-mini") +
+    '<span class="quien"><b>' + esc(nombre) + "</b><small>esta semana</small></span>" + '<span class="pl">' + pl + " PL</span></div>").join("") +
+    '</div><p class="escuadra-ejemplo-sello">👥 Tu escuadra</p></div>';
+}
+
 // ----- Pantalla ESCUADRA -----
 async function mostrarEscuadra() {
   const caja = document.getElementById("escuadraContenido");
@@ -398,7 +408,8 @@ async function mostrarEscuadra() {
     const invitacion = invitacionPendiente();
     caja.innerHTML = (invitacion ? '<p class="aviso-mision">👥 Te han invitado a una escuadra (' + esc(invitacion) + "). Crea tu cuenta y te añadirá solo.</p>" : "") +
       '<p class="texto-suave">Nadie llega solo a la cima.</p>' +
-      '<p>Crea una cuenta para guardar tus datos en la nube y competir con tus amigos: clasificación de PL, sus placas y un muro con sus hazañas.</p>' +
+      escuadraDeEjemplo() +
+      '<p>Crea una cuenta y compite con tus amigos: clasificación de PL de la semana, sus placas y un muro con sus hazañas. Además, tus datos quedan guardados en la nube.</p>' +
       '<button type="button" id="irACuenta">CREAR CUENTA O ENTRAR</button>';
     document.getElementById("irACuenta").addEventListener("click", function () {
       pestanaActual = "pantallaAjustes";

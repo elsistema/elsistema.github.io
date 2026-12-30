@@ -64,8 +64,19 @@ let pantallaPrologo = 0;
 let temporizadorPrologo = null;
 let letrasEscritas = 0;
 
+// Lo primero que ve alguien nuevo: el emblema dorado, el nombre y la escalera de los 8 rangos
+function pintarHeroePrologo() {
+  let escalera = "";
+  for (let r = 0; r < 8; r++) escalera += '<span style="--i:' + r + '">' + galon(r, "galon-escala") + "</span>";
+  document.getElementById("prologoHeroe").innerHTML =
+    '<div class="heroe-emblema">' + galon(7, "galon-heroe") + "</div>" +
+    '<p class="heroe-marca">VENCEX</p><p class="heroe-lema">Vence cada día</p>' +
+    '<div class="heroe-escala">' + escalera + "</div>";
+}
+
 function empezarPrologo() {
   pantallaPrologo = 0;
+  pintarHeroePrologo();
   mostrar("pantallaPrologo");
   escribirPrologo();
 }
@@ -944,10 +955,11 @@ function dibujarLlama(llama, apagada) {
   const c2 = apagada ? "#9ca3af" : llama.color2;
   const clases = "llama" + (llama.desde > 0 && !apagada ? " viva" : "") + (llama.x >= 2 && !apagada ? " aura" : "");
   const t = llama.tamano;
-  return '<svg class="' + clases + '" viewBox="0 0 100 120" style="transform: scale(' + t + ')">' +
+  return '<div class="llama-caja" style="--t:' + t + ";--brillo:" + c1 + '">' +
+    '<svg class="' + clases + '" viewBox="0 0 100 120">' +
     '<path d="M50 5 C60 30 85 45 85 75 C85 100 68 115 50 115 C32 115 15 100 15 75 C15 55 30 45 35 30 C40 45 45 50 48 52 C46 35 48 20 50 5 Z" fill="' + c1 + '"/>' +
     '<path d="M50 50 C56 65 70 72 70 88 C70 103 61 110 50 110 C39 110 30 103 30 88 C30 76 40 70 44 60 C46 68 49 72 51 73 C50 65 49 58 50 50 Z" fill="' + c2 + '"/>' +
-    "</svg>";
+    "</svg></div>";
 }
 
 function mostrarRacha() {
@@ -1280,7 +1292,30 @@ document.getElementById("archivoCopia").addEventListener("change", function (eve
 });
 
 // ----- Pestaña: Expediente -----
+// Lo primero de Progreso: tus números del mes en grande y tu araña (día 1 en gris, ahora en color)
+function pintarResumenProgreso() {
+  const mes = hoy().slice(0, 7);
+  const delMes = Object.keys(datos.dias || {}).filter(f => f.startsWith(mes) && f <= hoy());
+  const cumplidos = delMes.filter(f => ["cumplido", "hoyCumplido"].includes(estadoDia(f))).length;
+  const entrenos = delMes.filter(f => datos.dias[f].entreno || datos.entrenos[f]).length;
+  const racha = datos.moribunda ? datos.rachaGuardada : datos.racha;
+  const tarjeta = (valor, texto, clase) => '<div class="cifra ' + clase + '"><b>' + valor + "</b><span>" + texto + "</span></div>";
+  let html = '<div class="cifras">' +
+    tarjeta("🔥 " + racha, racha === 1 ? "día de racha" : "días de racha", "cifra-racha") +
+    tarjeta(plEsteMes(), "PL este mes", "cifra-pl") +
+    tarjeta(cumplidos, cumplidos === 1 ? "día cumplido" : "días cumplidos", "cifra-dias") +
+    tarjeta(entrenos, entrenos === 1 ? "entreno" : "entrenos", "cifra-entrenos") + "</div>";
+  if (estaDespertado()) {
+    const uno = datos.diaUno;
+    const antes = uno ? Object.fromEntries(Object.keys(STATS).map(st => [st, Math.min(puntosStatReales(st, uno.marcas, uno.peso), 700)])) : null;
+    html += radarAtributos(antes);
+    if (antes) html += '<p class="radar-leyenda"><i class="ley-antes"></i> Día 1 · <i class="ley-ahora"></i> Ahora</p>';
+  }
+  document.getElementById("progresoResumen").innerHTML = html;
+}
+
 function mostrarExpediente() {
+  pintarResumenProgreso();
   const uno = datos.diaUno;
   document.getElementById("expedienteContenido").classList.toggle("oculto", uno === null);
   document.getElementById("expedienteVacio").classList.toggle("oculto", uno !== null);
@@ -1480,7 +1515,7 @@ function barraAtributo(puntos) {
 }
 
 // Gráfica de araña: un pico por atributo; cuanto más lejos del centro, más alto el rango (de Hierro a Maestro)
-function radarAtributos() {
+function radarAtributos(antes) {
   const stats = Object.keys(STATS);
   const n = stats.length, cx = 160, cy = 138, R = 92;
   const punto = (i, f) => {
@@ -1488,10 +1523,15 @@ function radarAtributos() {
     return [cx + Math.cos(a) * R * f, cy + Math.sin(a) * R * f];
   };
   const poligono = f => stats.map((_, i) => punto(i, f).map(v => v.toFixed(1)).join(",")).join(" ");
-  let s = '<svg class="radar" viewBox="0 0 320 280" role="img" aria-label="Tus atributos">';
+  let s = '<svg class="radar" viewBox="-34 0 388 280" role="img" aria-label="Tus atributos">';
   // Redes: una cada 2 rangos (Plata, Platino, Diamante, Maestro)
   for (const f of [0.25, 0.5, 0.75, 1]) s += '<polygon class="radar-red" points="' + poligono(f) + '"/>';
   stats.forEach((_, i) => { const [x, y] = punto(i, 1); s += '<line class="radar-eje" x1="' + cx + '" y1="' + cy + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>'; });
+  // Cómo estabas el día 1 (gris, debajo)
+  if (antes) {
+    const previos = stats.map(st => Math.max(0.06, Math.min(1, (antes[st] || 0) / 800)));
+    s += '<polygon class="radar-antes" points="' + previos.map((f, i) => punto(i, f).map(v => v.toFixed(1)).join(",")).join(" ") + '"/>';
+  }
   // Tu forma
   const valores = stats.map(st => Math.max(0.06, Math.min(1, puntosStat(st) / 800)));
   s += '<polygon class="radar-forma" points="' + valores.map((f, i) => punto(i, f).map(v => v.toFixed(1)).join(",")).join(" ") + '"/>';

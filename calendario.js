@@ -56,7 +56,8 @@ function mostrarCalendario() {
     if (estado === "hoy") { icono = descanso ? "😴" : "⏳"; clase += " cal-hoy"; }
     else if (estado === "hoyCumplido") { icono = "🔥"; clase += " cal-hoy cal-pendiente"; }
     else if (estado === "hoyParcial") { icono = "🟠"; clase += " cal-hoy cal-pendiente"; }
-    else if (estado !== null) icono = ICONOS_DIA[estado];
+    else if (estado !== null) { icono = ICONOS_DIA[estado]; clase += " cal-" + estado; }
+    if (estado === "hoyCumplido") clase += " cal-cumplido";
     if (fecha > hoy()) clase += " cal-futuro";
     if (descanso) {
       clase += " cal-descanso";
