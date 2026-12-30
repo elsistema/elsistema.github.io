@@ -1645,3 +1645,14 @@ details.mover-descanso .fila-mover { margin-top: 8px; }
 .crono-lado { margin: 0 0 6px; text-align: center; color: var(--acento); font-weight: 600; }
 /* Seguridad: un nombre larguísimo no rompe la pantalla */
 .quien b, .entrada-muro, .cal-detalle, #estadoAvisos p { overflow-wrap: anywhere; }
+/* Gráfica de araña de los atributos */
+.radar { display: block; width: 100%; max-width: 360px; margin: 0 auto 4px; overflow: visible; }
+.radar-red { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 1; }
+.radar-red:last-of-type { stroke: rgba(255, 255, 255, 0.25); }
+.radar-eje { stroke: rgba(255, 255, 255, 0.10); stroke-width: 1; }
+.radar-forma { fill: var(--acento); fill-opacity: 0.35; stroke: var(--acento); stroke-width: 2; stroke-linejoin: round; }
+.radar-punto { stroke: #0b0a12; stroke-width: 1.5; }
+.radar-nombre { fill: currentColor; font-size: 12.5px; font-weight: 600; }
+.radar-rango { fill: var(--acento); font-size: 11px; opacity: 0.9; }
+.atributos-detalle { margin: 0 0 8px; }
+.atributos-detalle summary { cursor: pointer; text-align: center; font-size: 13px; opacity: 0.75; margin-bottom: 8px; }

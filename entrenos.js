@@ -38,6 +38,15 @@ function abrirEntreno() {
   mostrar("pantallaEntreno");
 }
 
+// Ejercicios que se aguantan (isométricos): se apuntan por tiempo de entrada
+const ISOMETRICOS = ["Plancha"];
+
+// Segundos → "45 s" o "1:30 min"
+function tiempoCorto(seg) {
+  const s = Math.round(Number(seg) || 0);
+  return s < 60 ? s + " s" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " min";
+}
+
 function nuevoEjercicio(nombre) {
   return { nombre: nombre, otro: false, series: "", reps: "", kg: "", min: "", km: "" };
 }
@@ -83,7 +92,7 @@ function campoSerie(i, j, clave, texto, valor) {
 // Las series de un ejercicio: las distintas una a una, o todas iguales (series × reps × kg)
 function seriesDe(ej) {
   if (Array.isArray(ej.detalle) && ej.detalle.length > 0) return ej.detalle;
-  return [{ reps: ej.reps, kg: ej.kg }];
+  return [ej.porTiempo ? { seg: ej.seg, kg: ej.kg } : { reps: ej.reps, kg: ej.kg }];
 }
 
 function pintarEntreno() {
@@ -140,17 +149,23 @@ function pintarEntreno() {
       if (CON_NIVEL.includes(ej.nombre)) html += campo(i, "nivel", "Nivel", ej.nivel || "");
       html += "</div>";
     } else if (Array.isArray(ej.detalle)) {
-      // Series distintas: cada una con sus reps y su peso
+      // Series distintas: cada una con sus reps (o segundos) y su peso
       ej.detalle.forEach(function (serie, j) {
         html += '<div class="fila fila-serie"><span class="num-serie">' + (j + 1) + ".ª</span>" +
-          campoSerie(i, j, "reps", "Reps", serie.reps) + campoSerie(i, j, "kg", "Kg", serie.kg) +
+          (ej.porTiempo ? campoSerie(i, j, "seg", "Segundos", serie.seg) : campoSerie(i, j, "reps", "Reps", serie.reps)) +
+          campoSerie(i, j, "kg", "Kg", serie.kg) +
           '<button type="button" class="boton-mini" data-quitar-serie="' + i + "-" + j + '" aria-label="Quitar serie">✕</button></div>';
       });
       html += '<button type="button" class="enlace" data-anadir-serie="' + i + '">＋ Añadir serie</button>';
     } else {
-      html += '<div class="fila">' + campo(i, "series", "Series", ej.series) + campo(i, "reps", "Reps", ej.reps) +
+      html += '<div class="fila">' + campo(i, "series", "Series", ej.series) +
+        (ej.porTiempo ? campo(i, "seg", "Segundos", ej.seg) : campo(i, "reps", "Reps", ej.reps)) +
         campo(i, "kg", "Kg", ej.kg) + "</div>" +
-        '<button type="button" class="enlace" data-detalle="' + i + '">⚖ ¿Peso o reps distintos en cada serie?</button>';
+        '<button type="button" class="enlace" data-detalle="' + i + '">⚖ ¿' + (ej.porTiempo ? "Tiempos" : "Peso o reps") + ' distintos en cada serie?</button>';
+    }
+    if (!(esCardio(ej.nombre) && !ej.otro)) {
+      html += '<button type="button" class="enlace" data-por-tiempo="' + i + '">' +
+        (ej.porTiempo ? "🔁 Apuntar por repeticiones" : "⏱ Apuntar por tiempo (plancha, isométricos…)") + "</button>";
     }
     html += "</div>";
   });
@@ -207,6 +222,7 @@ document.getElementById("entrenoEjercicios").addEventListener("change", function
     ej.nombre = "";
   } else {
     ej.nombre = objetivo.value;
+    if (ISOMETRICOS.includes(ej.nombre)) ej.porTiempo = true;
   }
   pintarEntreno();
 });
@@ -217,14 +233,22 @@ document.getElementById("entrenoEjercicios").addEventListener("click", function 
   if (d.detalle !== undefined) {
     const ej = borrador.ejercicios[Number(d.detalle)];
     const n = Math.min(10, Math.max(1, Math.round(Number(ej.series)) || 3));
-    ej.detalle = Array.from({ length: n }, () => ({ reps: ej.reps, kg: ej.kg }));
+    ej.detalle = Array.from({ length: n }, () => (ej.porTiempo ? { seg: ej.seg, kg: ej.kg } : { reps: ej.reps, kg: ej.kg }));
     pintarEntreno();
     return;
   }
   if (d.anadirSerie !== undefined) {
     const ej = borrador.ejercicios[Number(d.anadirSerie)];
-    const ultima = ej.detalle[ej.detalle.length - 1] || { reps: "", kg: "" };
-    ej.detalle.push({ reps: ultima.reps, kg: ultima.kg });
+    const ultima = ej.detalle[ej.detalle.length - 1] || {};
+    ej.detalle.push(ej.porTiempo ? { seg: ultima.seg || "", kg: ultima.kg || "" } : { reps: ultima.reps || "", kg: ultima.kg || "" });
+    pintarEntreno();
+    return;
+  }
+  // Cambiar entre repeticiones y tiempo
+  if (d.porTiempo !== undefined) {
+    const ej = borrador.ejercicios[Number(d.porTiempo)];
+    ej.porTiempo = !ej.porTiempo;
+    delete ej.detalle; // las series se vuelven a escribir en la nueva forma
     pintarEntreno();
     return;
   }
@@ -266,12 +290,14 @@ document.getElementById("botonGuardarEntreno").addEventListener("click", functio
   // Series distintas: quita las vacías; series = cuántas hay; reps y kg = la mejor (para récords y versiones viejas)
   for (const ej of borrador.ejercicios) {
     if (!Array.isArray(ej.detalle)) continue;
-    ej.detalle = ej.detalle.filter(s => String(s.reps || "") !== "" || String(s.kg || "") !== "");
+    ej.detalle = ej.detalle.filter(s => String((ej.porTiempo ? s.seg : s.reps) || "") !== "" || String(s.kg || "") !== "");
     if (ej.detalle.length === 0) { delete ej.detalle; continue; }
     ej.series = String(ej.detalle.length);
-    const valor = s => Number(s.kg) > 0 && Number(s.reps) > 0 ? 100000 + maximoEstimado(Number(s.kg), Math.min(Number(s.reps), 10)) : Number(s.reps) || 0;
+    const valor = ej.porTiempo
+      ? s => (Number(s.seg) || 0) * 1000 + (Number(s.kg) || 0)
+      : s => Number(s.kg) > 0 && Number(s.reps) > 0 ? 100000 + maximoEstimado(Number(s.kg), Math.min(Number(s.reps), 10)) : Number(s.reps) || 0;
     const mejor = ej.detalle.reduce((a, s) => valor(s) > valor(a) ? s : a, ej.detalle[0]);
-    ej.reps = mejor.reps;
+    if (ej.porTiempo) ej.seg = mejor.seg; else ej.reps = mejor.reps;
     ej.kg = mejor.kg;
   }
   const hayWod = borrador.tipos.includes("wod") && borrador.wod.nombre.trim() !== "";
@@ -348,6 +374,14 @@ function textoEjercicio(ej) {
     return ej.nombre + (partes.length ? ": " + partes.join(", ") : "");
   }
   let texto = ej.nombre;
+  if (ej.porTiempo) {
+    if (Array.isArray(ej.detalle) && ej.detalle.length > 0) {
+      return texto + ": " + ej.detalle.map(s => (s.seg ? tiempoCorto(s.seg) : "?") + (s.kg ? " con " + s.kg + " kg" : "")).join(" · ");
+    }
+    if (ej.series || ej.seg) texto += ": " + (ej.series || "1") + " × " + (ej.seg ? tiempoCorto(ej.seg) : "?");
+    if (ej.kg) texto += " con " + ej.kg + " kg";
+    return texto;
+  }
   if (Array.isArray(ej.detalle) && ej.detalle.length > 0) {
     return texto + ": " + ej.detalle.map(s => (s.reps || "?") + (s.kg ? " × " + s.kg + " kg" : "")).join(" · ");
   }
@@ -404,6 +438,10 @@ function mostrarHistorialEntrenos() {
         if (!ej.km) continue;
         valor = Number(ej.km);
         texto = ej.km + " km" + (ej.min ? " en " + ej.min + " min" : "") + (ej.nivel ? " (nivel " + ej.nivel + ")" : "");
+      } else if (ej.porTiempo) {
+        if (!(Number(ej.seg) > 0)) continue;
+        valor = Number(ej.seg) * 1000 + (Number(ej.kg) || 0); // más tiempo es mejor
+        texto = tiempoCorto(ej.seg) + (ej.kg ? " con " + ej.kg + " kg" : "");
       } else if (Number(ej.kg) > 0 && Number(ej.reps) > 0) {
         valor = maximoEstimado(Number(ej.kg), Math.min(Number(ej.reps), 10)) + 100000; // con peso va por delante
         texto = ej.kg + " kg × " + ej.reps + " (máx. ≈ " + Math.round(valor - 100000) + " kg)";

@@ -1479,6 +1479,38 @@ function barraAtributo(puntos) {
   return '<span class="barra-atributo">' + tramos + "</span>";
 }
 
+// Gráfica de araña: un pico por atributo; cuanto más lejos del centro, más alto el rango (de Hierro a Maestro)
+function radarAtributos() {
+  const stats = Object.keys(STATS);
+  const n = stats.length, cx = 160, cy = 138, R = 92;
+  const punto = (i, f) => {
+    const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+    return [cx + Math.cos(a) * R * f, cy + Math.sin(a) * R * f];
+  };
+  const poligono = f => stats.map((_, i) => punto(i, f).map(v => v.toFixed(1)).join(",")).join(" ");
+  let s = '<svg class="radar" viewBox="0 0 320 280" role="img" aria-label="Tus atributos">';
+  // Redes: una cada 2 rangos (Plata, Platino, Diamante, Maestro)
+  for (const f of [0.25, 0.5, 0.75, 1]) s += '<polygon class="radar-red" points="' + poligono(f) + '"/>';
+  stats.forEach((_, i) => { const [x, y] = punto(i, 1); s += '<line class="radar-eje" x1="' + cx + '" y1="' + cy + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>'; });
+  // Tu forma
+  const valores = stats.map(st => Math.max(0.06, Math.min(1, puntosStat(st) / 800)));
+  s += '<polygon class="radar-forma" points="' + valores.map((f, i) => punto(i, f).map(v => v.toFixed(1)).join(",")).join(" ") + '"/>';
+  valores.forEach((f, i) => {
+    const [x, y] = punto(i, f);
+    const color = ASPECTO_RANGOS[Math.min(7, Math.floor(puntosStat(stats[i]) / 100))].c;
+    s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="' + color + '" class="radar-punto"/>';
+  });
+  // Nombres y rango de cada atributo
+  stats.forEach((st, i) => {
+    const [x, y] = punto(i, 1.2);
+    const ancla = x < cx - 10 ? "end" : x > cx + 10 ? "start" : "middle";
+    const yTexto = y < cy ? y - 4 : y + 6;
+    s += '<text x="' + x.toFixed(1) + '" y="' + yTexto.toFixed(1) + '" text-anchor="' + ancla + '" class="radar-nombre">' + esc(STATS[st]) + "</text>" +
+      '<text x="' + x.toFixed(1) + '" y="' + (yTexto + 15).toFixed(1) + '" text-anchor="' + ancla + '" class="radar-rango">' + esc(nombreRango(puntosStat(st))) + "</text>";
+  });
+  return s + "</svg>";
+}
+
 let fichaAbierta = false;
 
 function mostrarCabecera() {
@@ -1510,13 +1542,14 @@ function mostrarCabecera() {
       "</b>. Cuando las tengas todas recibirás tu rango.</p>";
   } else {
     if (puntos < 700) html += puzle(puntos);
-    html += '<div class="atributos">';
+    html += radarAtributos();
+    html += '<details class="atributos-detalle"><summary>Ver barras de cada atributo</summary><div class="atributos">';
     for (const stat of Object.keys(STATS)) {
       const p = puntosStat(stat);
       html += '<div class="atributo"><span class="atributo-nombre">' + STATS[stat] + "</span>" + barraAtributo(p) +
         galon(Math.min(7, Math.floor(p / 100)), "galon-mini") + "</div>";
     }
-    html += "</div>";
+    html += "</div></details>";
     if (!puedeDesafiar().si) html += htmlProximoCombate();
     const pieza = piezaMasCercana();
     if (pieza !== null) {
