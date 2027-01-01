@@ -557,13 +557,9 @@ function apuntarMarca(prueba, marca, origen) {
 // =====================================================
 let avisos = []; // mensajes del Mando para enseñar arriba
 
-// Suma (o resta) PL. Si estás INICIADO van a la reserva ❄️
+// Suma (o resta) PL. Desde la 10.38 cuentan desde el primer día, también sin rango (la reserva ❄️ solo queda de antes)
 function sumarPL(cantidad, fecha) {
-  if (estaDespertado()) {
-    datos.pl = Math.max(0, datos.pl + cantidad);
-  } else {
-    datos.reserva = Math.max(0, datos.reserva + cantidad);
-  }
+  datos.pl = Math.max(0, datos.pl + cantidad);
   if (cantidad > 0) {
     if (estaDespertado()) datos.plCombate = (datos.plCombate || 0) + cantidad; // para poder desafiar al guardián
     const mes = (fecha || hoy()).slice(0, 7);

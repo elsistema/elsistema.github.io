@@ -52,13 +52,9 @@ function fila(izquierda, derecha) {
   return '<div class="fila-stat"><span>' + izquierda + "</span><span>" + derecha + "</span></div>";
 }
 
-// ----- Prólogo (5 pantallas con efecto de máquina de escribir) -----
+// ----- Prólogo (una sola pantalla: el emblema, el lema y a empezar) -----
 const PROLOGO = [
-  "⚠ NOTIFICACIÓN DEL MANDO\n\nSe ha detectado un nuevo candidato.\nNivel actual: desconocido.",
-  "Aquí no hay atajos.\nNo hay suerte.\nCada punto que ganes, lo habrás sudado.",
-  "Llevo siglos observando. Millones de promesas cada enero.\nCasi ninguna llega a febrero.\nYo no escucho promesas. Mido hechos.",
-  "Ante ti se alza la Escala: ocho peldaños.\nHierro. Bronce. Plata. Oro. Platino. Esmeralda. Diamante. Maestro.\nCada peldaño tiene un guardián. Ninguno te dejará pasar por pedirlo.",
-  "Antes de subir, debo saber quién eres.\nTe mediré. Sin piedad y sin trampas.\n¿Aceptas?"
+  "⚠ NOTIFICACIÓN DEL MANDO\n\nNuevo candidato detectado.\nAquí no valen promesas: solo hechos."
 ];
 let pantallaPrologo = 0;
 let temporizadorPrologo = null;
@@ -85,7 +81,7 @@ function escribirPrologo() {
   const texto = traducirLargo(PROLOGO[pantallaPrologo]);
   const caja = document.getElementById("prologoTexto");
   const ultima = pantallaPrologo === PROLOGO.length - 1;
-  document.getElementById("botonPrologo").textContent = ultima ? "ACEPTO" : "SIGUIENTE";
+  document.getElementById("botonPrologo").textContent = ultima ? "EMPEZAR" : "SIGUIENTE";
   document.getElementById("botonSaltarPrologo").classList.toggle("oculto", ultima);
   clearInterval(temporizadorPrologo);
   letrasEscritas = 0;
@@ -138,9 +134,28 @@ document.getElementById("formRegistro").addEventListener("submit", function (eve
     sexo: document.querySelector('input[name="sexo"]:checked').value,
     material: document.querySelector('input[name="material"]:checked').value
   };
+  // En casa el peso no hace falta: se pone uno orientativo y no se enseña hasta que lo escribas
+  if (!(datos.perfil.peso > 0)) {
+    datos.perfil.peso = datos.perfil.sexo === "m" ? 62 : 75;
+    datos.perfil.pesoAuto = true;
+  }
   completarDatos();
   guardar();
-  empezarPruebas("despertar", PRUEBAS.map((p, i) => i), primeraPendiente(0));
+  // 10.38: sin pruebas al principio. Empiezas con la misión estándar y cada día toca una prueba
+  pestanaActual = "pantallaHoy";
+  avisos.push("Bienvenido, " + datos.perfil.nombre + ". Tu primera misión está lista. Cada día te pondré una prueba: al completar las " +
+    PRUEBAS.length + " recibirás tu rango.");
+  mostrarEstado();
+});
+
+// El peso solo se pide si vas a hacer las pruebas en el gimnasio (se usa para la barra)
+document.getElementById("formRegistro").addEventListener("change", function () {
+  const gimnasio = document.querySelector('input[name="material"]:checked');
+  const campo = document.getElementById("peso");
+  const pedir = gimnasio !== null && gimnasio.value === "gimnasio";
+  campo.classList.toggle("oculto", !pedir);
+  campo.required = pedir;
+  if (gimnasio !== null && !pedir) campo.value = "";
 });
 
 // ----- Pantalla 2: Pruebas -----
@@ -457,12 +472,17 @@ function pantallaHecha(prueba) {
   if (quedan === 0) {
     document.getElementById("hechaTexto").textContent = "¡Las tienes todas! Ya puedes ver tu rango.";
     document.getElementById("botonOtraPrueba").textContent = "VER MI RANGO";
+    document.getElementById("botonOtraPrueba").className = "";
     document.getElementById("botonBastaHoy").classList.add("oculto");
   } else {
-    document.getElementById("hechaTexto").textContent = "Llevas " + hechas + " de " + PRUEBAS.length +
-      ". Te quedan " + quedan + ": puedes seguir ahora o hacerlas otro día, cuando te venga bien.";
-    document.getElementById("botonOtraPrueba").textContent = "HACER OTRA";
-    document.getElementById("botonBastaHoy").classList.remove("oculto");
+    document.getElementById("hechaTexto").textContent = "Prueba del día hecha: llevas " + hechas + " de " + PRUEBAS.length +
+      ". Mañana te espera la siguiente: " + PRUEBAS[siguientePendiente(0)].nombre + ".";
+    document.getElementById("botonOtraPrueba").textContent = "Hacer otra ahora";
+    document.getElementById("botonOtraPrueba").className = "secundario";
+    document.getElementById("botonBastaHoy").textContent = "VOLVER A HOY";
+    document.getElementById("botonBastaHoy").className = "";
+    // «Volver a Hoy» va primero
+    document.getElementById("botonBastaHoy").after(document.getElementById("botonOtraPrueba"));
   }
   sonar("mision");
   mostrar("pantallaHecha");
@@ -491,10 +511,19 @@ function mostrarTarjetaNivel() {
     return;
   }
   const siguiente = PRUEBAS[siguientePendiente(0)];
-  caja.innerHTML = '<div class="tarjeta-nivel"><p class="pc-titulo">🎯 Tu prueba de nivel</p>' +
-    '<div class="puntos-nivel">' + puntosNivel() + "</div>" +
-    '<p class="texto-suave">' + hechas + " de " + PRUEBAS.length + " hechas. Con una al día vale. Siguiente: <b>" + siguiente.nombre + "</b>.</p>" +
-    '<button type="button" id="botonUnaPrueba">HACER UNA PRUEBA</button></div>';
+  const hechaHoy = PRUEBAS.some(p => (datos.historial[p.id] || []).some(h => h.origen === "despertar" && h.fecha === hoy()));
+  const puntos = '<div class="puntos-nivel">' + puntosNivel() + "</div>";
+  const cuenta = hechas + " de " + PRUEBAS.length + " · al completarlas recibes tu rango";
+  if (hechaHoy || esDescanso(hoy())) {
+    caja.innerHTML = '<div class="tarjeta-nivel hecha"><p class="pc-titulo">' + (hechaHoy ? "✔ Prueba del día hecha" : "😴 Hoy no hay prueba: descansas") + "</p>" + puntos +
+      '<p class="texto-suave">Mañana: <b>' + siguiente.nombre + "</b>. " + cuenta + ".</p>" +
+      '<button type="button" id="botonUnaPrueba" class="enlace">' + (hechaHoy ? "Hacer otra ahora" : "Hacerla igualmente") + "</button></div>";
+    return;
+  }
+  caja.innerHTML = '<div class="tarjeta-nivel"><p class="pc-titulo">⭐ Prueba del día</p>' + puntos +
+    '<p class="prueba-dia-nombre">' + siguiente.nombre + "</p>" +
+    '<p class="texto-suave">' + cuenta + ".</p>" +
+    '<button type="button" id="botonUnaPrueba">HACER LA PRUEBA</button></div>';
 }
 
 document.getElementById("tarjetaNivel").addEventListener("click", function (evento) {
@@ -758,7 +787,7 @@ function mostrarEstado() {
 
   document.getElementById("estadoNombre").textContent = tratamiento() + " " + perfil.nombre;
   document.getElementById("estadoTitulo").textContent = datos.titulo ? "☠ " + datos.titulo : (tituloVisible() ? "«" + tituloVisible() + "»" : "");
-  document.getElementById("estadoDatos").textContent = perfil.edad + " años · " + perfil.peso + " kg";
+  document.getElementById("estadoDatos").textContent = perfil.edad + " años" + (perfil.pesoAuto ? "" : " · " + perfil.peso + " kg");
 
   // Aviso de reevaluación
   const caja = document.getElementById("estadoReevaluacion");
@@ -1410,6 +1439,7 @@ function graficaEvolucion() {
 document.getElementById("formPeso").addEventListener("submit", function (evento) {
   evento.preventDefault();
   datos.perfil.peso = Number(document.getElementById("nuevoPeso").value);
+  delete datos.perfil.pesoAuto;
   document.getElementById("nuevoPeso").value = "";
   pestanaActual = "pantallaHoy";
   avisos.push("⚖ Peso actualizado: " + datos.perfil.peso + " kg. Tus marcas ya guardadas no cambian: el nuevo peso se usará en tus próximas marcas de fuerza.");
@@ -1599,7 +1629,7 @@ function mostrarCabecera() {
   }
   const mes = hoy().slice(0, 7);
   html += fila("Puntos de Liga", datos.pl + " PL");
-  if (!despertado) html += fila("PL en reserva ❄️", datos.reserva + " PL");
+  if (!despertado && datos.reserva > 0) html += fila("PL en reserva ❄️", datos.reserva + " PL");
   html += fila("Penalizaciones este mes", (datos.penalizaciones[mes] || 0) + " / " + MAX_PENALIZACIONES);
   document.getElementById("fichaContenido").innerHTML = html;
 

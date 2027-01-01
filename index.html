@@ -43,7 +43,6 @@
       <form id="formRegistro">
         <input id="nombre" type="text" placeholder="Tu nombre" maxlength="24" required>
         <input id="edad" type="number" min="10" max="100" placeholder="Edad" required>
-        <input id="peso" type="number" min="30" max="250" step="0.1" placeholder="Peso corporal (kg)" required>
         <p class="texto-suave">Tus baremos</p>
         <div class="signo">
           <label><input type="radio" name="sexo" value="h" required> Hombre</label>
@@ -54,8 +53,9 @@
           <label><input type="radio" name="material" value="gimnasio" required> 🏋️ Gimnasio (barra y discos)</label>
           <label><input type="radio" name="material" value="casa"> 🏠 Casa sin material</label>
         </div>
+        <input id="peso" class="oculto" type="number" min="30" max="250" step="0.1" placeholder="Peso corporal (kg)">
         <p class="aviso-salud">⚠ Las pruebas te piden tu máximo. Si tienes alguna lesión, problema de corazón, tensión alta o hace mucho que no haces deporte, consulta antes con tu médico. Calienta siempre y para si sientes dolor.</p>
-        <button type="submit">ACEPTAR</button>
+        <button type="submit">EMPEZAR</button>
       </form>
       <details class="ya-tengo-cuenta">
         <summary>¿Ya tienes cuenta? Entra y recupera tus datos</summary>
@@ -245,8 +245,8 @@
         </details>
         <details><summary>II. La prueba de nivel</summary>
           <p class="relato">Antes de subir, tengo que saber dónde estás.</p>
-          <p class="punto">• Son 9 pruebas, <b>de una en una</b>. Puedes hacerlas en varios días o saltar la que hoy no te venga bien.</p>
-          <p class="punto">• Hasta acabarlas eres <b>Iniciado</b>: ya puedes hacer misiones, y tus PL se guardan congelados ❄️ hasta entonces.</p>
+          <p class="punto">• Son 9 pruebas y cada día te toca <b>una: la prueba del día</b>. Si quieres ir más rápido, puedes hacer más.</p>
+          <p class="punto">• Mientras tanto eres <b>Iniciado</b>: haces la misión estándar y ganas PL y racha desde el primer día.</p>
           <p class="punto">• Al hacer la última recibes tu rango.</p>
         </details>
         <details><summary>III. Los 5 atributos</summary>

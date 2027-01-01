@@ -1724,3 +1724,8 @@ details.mover-descanso .fila-mover { margin-top: 8px; }
 .botones-idioma { display: grid; gap: 8px; margin-top: 8px; }
 .botones-idioma button { margin: 0; letter-spacing: normal; }
 .botones-idioma button.activo { border-color: var(--acento); color: var(--acento); }
+
+/* 10.38: prueba del día */
+.tarjeta-nivel .prueba-dia-nombre { font-family: var(--letra-titulo, inherit); font-size: 1.35rem; margin: 4px 0 2px; color: var(--texto); }
+.tarjeta-nivel.hecha { opacity: .85; }
+.tarjeta-nivel.hecha .pc-titulo { color: var(--acento); }
