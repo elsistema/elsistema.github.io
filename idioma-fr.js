@@ -1274,5 +1274,6 @@ Object.assign(IDIOMAS.fr, {
 "una: la prueba del día": "une : l'épreuve du jour",
 "Si quieres ir más rápido, puedes hacer más.": "Si tu veux aller plus vite, tu peux en faire plus.",
 "• Mientras tanto eres": "• En attendant, tu es",
-": haces la misión estándar y ganas PL y racha desde el primer día.": " : tu fais la mission standard et tu gagnes des PL et une série dès le premier jour."
+": haces la misión estándar y ganas PL y racha desde el primer día.": " : tu fais la mission standard et tu gagnes des PL et une série dès le premier jour.",
+"{n} años": "{n} ans"
 });

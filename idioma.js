@@ -103,6 +103,18 @@ function traducirFrase(limpio, interno) {
     p.tipos.forEach((tipo, i) => v[tipo].push(m[i + 1]));
     return rellenar(p.destino, v);
   }
+  // Un número delante de algo que sí está traducido («6 hip thrust a una pierna») → «6 » + traducción
+  // «1 min 25 s de X»: se traduce como «25 s de X» y se le pone delante «1 min»
+  const conMinutos = limpio.match(/^(\d+ min) (\d+ s .+)$/);
+  if (conMinutos) {
+    const resto = traducirFrase(conMinutos[2], true);
+    if (resto !== null) return conMinutos[1] + " " + resto;
+  }
+  const conNumero = limpio.match(/^(\d+(?:[.,]\d+)?(?: ?(?:s|min|m|km|kg|cm|x|×))?) (\D.*)$/);
+  if (conNumero) {
+    const resto = traducirFrase(conNumero[2], true);
+    if (resto !== null) return conNumero[1] + " " + resto;
+  }
   // Símbolos delante (✔ ⚔ ⭐ 💪 •…): se apartan y se vuelven a poner
   const delante = limpio.match(/^[^\p{L}\p{N}«¿¡(“"'+−-]+/u);
   if (delante && delante[0].length < limpio.length) {

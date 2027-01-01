@@ -1274,5 +1274,6 @@ Object.assign(IDIOMAS.en, {
 "una: la prueba del día": "one: the test of the day",
 "Si quieres ir más rápido, puedes hacer más.": "If you want to go faster, you can do more.",
 "• Mientras tanto eres": "• Meanwhile you are",
-": haces la misión estándar y ganas PL y racha desde el primer día.": ": you do the standard mission and earn PL and streak from day one."
+": haces la misión estándar y ganas PL y racha desde el primer día.": ": you do the standard mission and earn PL and streak from day one.",
+"{n} años": "{n} years old"
 });
