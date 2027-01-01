@@ -9,6 +9,8 @@ const FRENTE = [["w", "e", "s", "s2", "e2", "w2"], ["n", "p"], ["f", "k", "p", "
 const OTRA_PIERNA = [["p", "k2", "f2"]];
 const OTRO_BRAZO = [["n", "e2", "w2"]];
 const SILLA = [[12, 66, 32, 66], [14, 66, 14, 90], [30, 66, 30, 90], [14, 66, 14, 44]];
+// Silla a la derecha (para apoyar los pies)
+const SILLA_DCHA = [[70, 66, 90, 66], [72, 66, 72, 90], [88, 66, 88, 90]];
 const MESA = [[8, 60, 32, 60], [12, 60, 12, 90], [28, 60, 28, 90]];
 
 // Posturas que se repiten
@@ -152,6 +154,55 @@ const FIGURAS = {
     poses: [DE_PIE_FRENTE, { ...DE_PIE_FRENTE, e: [37, 18], w: [34, 7], e2: [63, 18], w2: [66, 7], k: [42, 72], f: [36, 90], k2: [58, 72], f2: [64, 90] }] },
   jackssuave: { lineas: FRENTE,
     poses: [DE_PIE_FRENTE, { ...DE_PIE_FRENTE, e: [37, 18], w: [34, 7], e2: [63, 18], w2: [66, 7], k2: [59, 72], f2: [68, 90] }] },
+
+  // ---------- 10.39: VERSIONES FÁCILES Y DIFÍCILES ----------
+  // Flexiones en la pared: cuerpo recto inclinado, manos en la pared
+  flexpared: { props: [[18, 8, 18, 90]],
+    poses: [{ c: [41, 23], n: [44, 32], e: [32, 33], w: [20, 34], p: [51, 57], k: [56, 74], f: [60, 90] },
+            { c: [28, 28], n: [32, 36], e: [26, 45], w: [20, 34], p: [44, 59], k: [52, 75], f: [60, 90] }] },
+  // Flexiones con los pies en una silla
+  declinadas: { props: SILLA_DCHA,
+    poses: [{ c: [17, 63], n: [26, 66], e: [26, 77], w: [26, 88], p: [54, 65], k: [70, 64.5], f: [86, 64] },
+            { c: [19, 82], n: [28, 80], e: [36, 78], w: [27, 88], p: [55, 72.6], k: [70, 68.3], f: [86, 64] }] },
+  // Flexión arquera (de lado): un brazo se dobla y el otro se queda estirado por delante
+  arqueras: { lejos: OTRO_BRAZO, vel: 0.5,
+    poses: [{ ...FLEX_ARRIBA, e2: [22, 76], w2: [13, 88] }, { ...FLEX_ABAJO, e2: [19, 86], w2: [7, 88] }] },
+  // Flexiones en pica con los pies en una silla
+  picaalta: { props: SILLA_DCHA,
+    poses: [{ c: [29, 73], n: [34, 66], e: [31, 77], w: [28, 88], p: [52, 48], k: [70, 58], f: [84, 65] },
+            { c: [28, 82], n: [36, 75], e: [43, 79], w: [28, 88], p: [54, 54], k: [70, 60], f: [84, 65] }] },
+  // Fondos con los pies en otra silla
+  fondospies: { props: SILLA.concat(SILLA_DCHA),
+    poses: [{ c: [33, 35], n: [32, 44], e: [31, 55], w: [30, 66], p: [36, 68], k: [56, 67], f: [76, 65] },
+            { c: [35, 49], n: [34, 58], e: [24, 61], w: [30, 66], p: [37, 81], k: [57, 74], f: [76, 65] }] },
+  // Sentadilla a una pierna agarrado a una puerta (la otra pierna, estirada delante)
+  pistol: { props: [[82, 6, 82, 90]], lejos: OTRA_PIERNA, vel: 0.5,
+    poses: [{ c: [50, 19], n: [50, 28], e: [63, 33], w: [76, 36], p: [50, 54], k: [50, 72], f: [50, 90], k2: [56, 71], f2: [64, 86] },
+            { c: [61, 42], n: [57, 50], e: [68, 52], w: [79, 48], p: [42, 71], k: [59, 75], f: [50, 90], k2: [60, 69], f2: [77, 67] }] },
+  // Marcha rápida en el sitio: rodillas arriba, alternando
+  marcha: { lejos: OTRA_PIERNA.concat(OTRO_BRAZO), vel: 0.9,
+    poses: [{ c: [50, 19], n: [50, 28], e: [44, 38], w: [40, 48], e2: [57, 37], w2: [63, 31], p: [50, 54], k: [64, 62], f: [62, 78], k2: [50, 72], f2: [50, 90] },
+            { c: [50, 19], n: [50, 28], e: [57, 37], w: [63, 31], e2: [44, 38], w2: [40, 48], p: [50, 54], k: [50, 72], f: [50, 90], k2: [64, 62], f2: [62, 78] }] },
+  // Bird-dog: a cuatro patas, brazo y pierna contrarios estirados
+  birddog: { lejos: OTRA_PIERNA.concat(OTRO_BRAZO), vel: 0.5,
+    poses: [{ c: [21, 62], n: [30, 66], e: [30, 77], w: [30, 88], e2: [31, 77], w2: [31, 88], p: [58, 70], k: [58, 88], f: [76, 88], k2: [59, 88], f2: [77, 88] },
+            { c: [21, 61], n: [30, 66], e: [18, 69], w: [6, 71], e2: [31, 77], w2: [31, 88], p: [58, 70], k: [58, 88], f: [76, 88], k2: [76, 69], f2: [93, 68] }] },
+  // Plancha con las rodillas apoyadas
+  planchar: { vel: 0.4,
+    poses: [{ c: [22, 67], n: [31, 72], e: [31, 88], w: [17, 88], p: [55, 82], k: [70, 88], f: [84, 82] },
+            { c: [22, 68], n: [31, 72], e: [31, 88], w: [17, 88], p: [55, 83], k: [70, 88], f: [84, 82] }] },
+  // Barquito fácil: boca arriba, rodillas dobladas en el aire y brazos junto al cuerpo
+  hollowfacil: { vel: 0.4,
+    poses: [{ c: [25, 79], n: [33, 83], e: [44, 82], w: [55, 80], p: [52, 87], k: [62, 76], f: [74, 78] },
+            { c: [25, 77], n: [33, 81], e: [44, 80], w: [55, 78], p: [52, 87], k: [62, 75], f: [74, 76] }] },
+  // Plancha lateral con las rodillas apoyadas
+  lateralrod: { lejos: OTRO_BRAZO, vel: 0.4,
+    poses: [{ c: [24, 57], n: [31, 64], e: [31, 88], w: [40, 88], e2: [31, 52], w2: [31, 40], p: [52, 79], k: [66, 88], f: [52, 88] },
+            { c: [24, 58], n: [31, 64], e: [31, 88], w: [40, 88], e2: [31, 52], w2: [31, 40], p: [52, 81], k: [66, 88], f: [52, 88] }] },
+  // Plancha levantando un pie, alternando
+  planchapie: { lejos: OTRA_PIERNA, vel: 0.6,
+    poses: [{ c: [22, 67], n: [31, 72], e: [31, 88], w: [17, 88], p: [58, 75], k: [73, 78], f: [88, 79], k2: [72, 81], f2: [87, 87] },
+            { c: [22, 67], n: [31, 72], e: [31, 88], w: [17, 88], p: [58, 75], k: [72, 81], f: [87, 87], k2: [73, 78], f2: [88, 79] }] },
 
   // ---------- MISIÓN: MOVILIDAD ----------
   movcadera: { secuencia: [

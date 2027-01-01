@@ -53,6 +53,12 @@
           <label><input type="radio" name="material" value="gimnasio" required> 🏋️ Gimnasio (barra y discos)</label>
           <label><input type="radio" name="material" value="casa"> 🏠 Casa sin material</label>
         </div>
+        <p class="texto-suave">Dificultad (la cambias cuando quieras en Ajustes)</p>
+        <div class="signo dificultad">
+          <label><input type="radio" name="dificultad" value="facil" required> 🌱 Fácil<small>Sin saltos, con apoyo</small></label>
+          <label><input type="radio" name="dificultad" value="medio"> 🎯 Medio<small>Lo normal</small></label>
+          <label><input type="radio" name="dificultad" value="dificil"> 🔥 Difícil<small>Versiones exigentes</small></label>
+        </div>
         <input id="peso" class="oculto" type="number" min="30" max="250" step="0.1" placeholder="Peso corporal (kg)">
         <p class="aviso-salud">⚠ Las pruebas te piden tu máximo. Si tienes alguna lesión, problema de corazón, tensión alta o hace mucho que no haces deporte, consulta antes con tu médico. Calienta siempre y para si sientes dolor.</p>
         <button type="submit">EMPEZAR</button>
@@ -116,6 +122,7 @@
       <h1 id="estadoNombre" class="oculto"></h1>
       <div id="combateListo"></div>
       <div id="tarjetaNivel"></div>
+      <div id="pistaDificultad"></div>
       <div id="estadoReevaluacion"></div>
       <details id="plegableMision" class="plegable plegable-mision" open>
         <summary><span class="prueba orden" id="tituloMision" data-icono="mision">Misión diaria</span><span id="resumenMision" class="plegable-resumen"></span></summary>
@@ -274,6 +281,8 @@
           <p class="punto">• <b>Si hoy entrenas, el día ya cuenta</b> (+1 de racha y los PL del entreno). Las tareas pasan a ser un extra: 3 de ellas te dan los PL de la misión, y si haces las 5, otros +5 PL más.</p>
           <p class="punto">• Todo se cuenta a las <b>00:00</b>: hasta entonces puedes marcar y desmarcar.</p>
           <p class="punto">• Se adapta a ti: menos repeticiones desde los 45 años, versiones suaves para las articulaciones, flexiones con rodillas si aún no pasas de 3, y menos repeticiones de brazos para chicas.</p>
+          <p class="punto">• <b>Dificultad</b> (Ajustes → Mi entreno): <b>Fácil</b> da versiones con apoyo y sin saltos; <b>Difícil</b>, versiones más exigentes. No cambia tus PL ni tu rango.</p>
+          <p class="punto">• Desde <b>Oro</b> los ejercicios suben de versión (y otra vez en <b>Diamante</b>) en lugar de sumar repeticiones sin fin.</p>
         </details>
         <details><summary>VI. Entrenos y deportes</summary>
           <p class="punto">• Pulsa <b>«He entrenado hoy»</b>: el día cuenta y ganas +20 PL a medianoche. Con <b>«Apuntar entreno»</b> anotas ejercicios, cardio, tu WOD o deportes.</p>
@@ -351,7 +360,10 @@
       <h1 data-icono="ajustes">Ajustes</h1>
       <button type="button" class="boton-codice" data-ir="pantallaCodice"><span data-icono="codice"></span> CÓDICE: CÓMO FUNCIONA TODO</button>
       <details class="plegable grupo-ajustes">
-        <summary><span class="plegable-titulo">🏋 Mi entreno</span><span class="plegable-resumen">descanso · pausa</span></summary>
+        <summary><span class="plegable-titulo">🏋 Mi entreno</span><span class="plegable-resumen">dificultad · descanso</span></summary>
+        <p class="prueba">🎚 Dificultad</p>
+        <div id="botonesDificultad" class="signo dificultad"></div>
+        <p id="notaDificultad" class="texto-suave">Cambia qué versión de cada ejercicio te toca (en Fácil, sin saltos). No cambia tus PL ni tu rango.</p>
         <p class="prueba">😴 Días de descanso (máx. 2)</p>
         <div id="estadoDescanso" class="dias"></div>
         <p class="texto-suave">Estos cambios cuentan desde mañana. ¿Quieres descansar hoy? Toca «😴 ¿Hoy descansas?» al final de la misión.</p>

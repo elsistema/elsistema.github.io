@@ -618,11 +618,49 @@ function pocasFlexiones() {
   return typeof marca === "number" && marca <= 3;
 }
 
-// La versión que te toca de un ejercicio: primero la de rodillas y, si tienes 45 o más, la suave (manda)
+// ----- Dificultad (10.39): Fácil / Medio / Difícil. No cambia los PL ni el rango: solo qué versión de cada ejercicio te toca -----
+const DIFICULTADES = ["facil", "medio", "dificil"];
+
+// La dificultad de hoy. Si la cambiaste con la misión ya empezada, la nueva cuenta desde mañana
+function dificultad() {
+  const nueva = datos.dificultadNueva;
+  if (nueva && hoy() >= nueva.desde) {
+    datos.dificultad = nueva.valor;
+    delete datos.dificultadNueva;
+  }
+  return DIFICULTADES.includes(datos.dificultad) ? datos.dificultad : "medio";
+}
+
+// Rango global para la escalera: 3 = Oro, 6 = Diamante (sin rango todavía: 0)
+function rangoEscalera() {
+  return estaDespertado() ? Math.floor(Math.min(799, puntosGlobal()) / 100) : 0;
+}
+
+// Peldaño de la escalera: Fácil 0, Medio 1, Difícil 2, y uno más en Oro y otro en Diamante
+function peldanoEjercicio() {
+  const rango = rangoEscalera();
+  return DIFICULTADES.indexOf(dificultad()) + (rango >= 3 ? 1 : 0) + (rango >= 6 ? 1 : 0);
+}
+
+// La versión que te toca de un ejercicio según el peldaño (y, en el peldaño normal, la de rodillas y la suave de +45)
 function versionEjercicio(e) {
+  let peldano = peldanoEjercicio();
+  if (pocasFlexiones() && e.rodillas) peldano = Math.min(peldano, 1); // si aún no haces flexiones, nada más difícil
+  const con = v => Object.assign({}, e, v);
   let r = e;
-  if (pocasFlexiones() && e.rodillas) r = Object.assign({}, r, e.rodillas);
-  if (esMayor() && e.suave) r = Object.assign({}, r, e.suave);
+  if (peldano <= 0 && esMayor() && e.suave) r = con(e.suave); // +45: la suave es más amable que la fácil (p. ej. fondos → mesa)
+  else if (peldano <= 0 && e.facil) r = con(e.facil);
+  else if (peldano <= 1) {
+    if (pocasFlexiones() && e.rodillas) r = con(e.rodillas);
+    if (esMayor() && e.suave) r = con(e.suave);
+  } else if (peldano === 2 && e.dificil) r = con(e.dificil);
+  else if (peldano >= 3) r = e.experto ? con(e.experto) : e.dificil ? con(e.dificil) : e;
+  // En Fácil (y desde los 55 años, en cualquier dificultad) nunca hay saltos
+  const edad = datos.perfil ? datos.perfil.edad : 30;
+  if ((dificultad() === "facil" || edad >= 55) && TECNICAS_CON_SALTO.includes(r.tec)) {
+    const sinSalto = [e.suave, e.facil, e.dificil, e].find(v => v && v.tec && !TECNICAS_CON_SALTO.includes(v.tec));
+    r = con(sinSalto || {});
+  }
   return r;
 }
 
@@ -713,9 +751,18 @@ function misionDeHoy() {
     // La movilidad no baja con la edad ni con la descarga: siempre viene bien
     // Las chicas: 60 % en los ejercicios de brazos (base 0)
     const sexo = (ejercicio.base === 0 && datos.perfil && datos.perfil.sexo === "m") ? FACTOR_EMPUJE_MUJER : 1;
-    const cantidad = ejercicio.base === 3
+    let cantidad = ejercicio.base === 3
       ? base[3] * ejercicio.f * (datos.castigo && !descansoHoy ? 2 : 1)
       : base[ejercicio.base] * ejercicio.f * multiplicador * sexo;
+    // 10.39: desde Oro, tope de repeticiones y de tiempo (se progresa con versiones más difíciles, no con más cantidad)
+    if (rangoEscalera() >= 3) {
+      const castigo = datos.castigo ? 2 : 1;
+      const porLado = /por (pierna|lado)/.test(ejercicio.nombre);
+      if (ejercicio.base <= 1) cantidad = Math.min(cantidad, (porLado ? TOPE_POR_LADO : TOPE_REPETICIONES) * castigo);
+      if (ejercicio.base === 2) cantidad = Math.min(cantidad, TOPE_MINUTOS * castigo);
+    }
+    // Topes de seguridad (revisión de fisioterapia): hombro con los pies en alto y barquito con los brazos arriba
+    if (TOPES_SEGURIDAD[ejercicio.tec] !== undefined) cantidad = Math.min(cantidad, TOPES_SEGURIDAD[ejercicio.tec]);
     let texto;
     if (ejercicio.base === 2) {
       texto = textoTiempo(cantidad) + " " + ejercicio.nombre;

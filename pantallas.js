@@ -139,6 +139,7 @@ document.getElementById("formRegistro").addEventListener("submit", function (eve
     datos.perfil.peso = datos.perfil.sexo === "m" ? 62 : 75;
     datos.perfil.pesoAuto = true;
   }
+  datos.dificultad = document.querySelector('input[name="dificultad"]:checked').value;
   completarDatos();
   guardar();
   // 10.38: sin pruebas al principio. Empiezas con la misión estándar y cada día toca una prueba
@@ -805,6 +806,7 @@ function mostrarEstado() {
   comprobarTratamiento();
   mostrarCabecera();
   mostrarTarjetaNivel();
+  pintarPistaDificultad();
   mostrarMision();
 
   document.getElementById("estadoPruebas").innerHTML = htmlListaPruebas(despertado);
@@ -1482,6 +1484,7 @@ document.getElementById("botonSonidos").addEventListener("click", function () {
 
 function mostrarAjustes() {
   mostrarCuenta();
+  pintarDificultad();
   pintarAvisos();
   const botonDescarga = document.getElementById("botonDescarga");
   const espera = diasParaDescarga();
@@ -2049,3 +2052,55 @@ window.addEventListener("popstate", function () {
 });
 // La marca se pone al primer toque (Chrome no la respeta si se pone sin que hayas tocado la pantalla)
 document.addEventListener("pointerdown", ponerMarcaAtras, { capture: true });
+
+// ----- Dificultad (10.39): Fácil / Medio / Difícil -----
+function pintarDificultad() {
+  // (dentro de la función: se puede llamar al arrancar, antes de que se lea el final de este archivo)
+  const NOMBRES_DIFICULTAD = { facil: "🌱 Fácil", medio: "🎯 Medio", dificil: "🔥 Difícil" };
+  const NOTAS_DIFICULTAD = { facil: "Sin saltos, con apoyo", medio: "Lo normal", dificil: "Versiones exigentes" };
+  const elegida = datos.dificultadNueva ? datos.dificultadNueva.valor : dificultad();
+  document.getElementById("botonesDificultad").innerHTML = DIFICULTADES.map(d =>
+    '<label><input type="radio" name="dificultadAjustes" value="' + d + '"' + (d === elegida ? " checked" : "") + "> " +
+    NOMBRES_DIFICULTAD[d] + "<small>" + NOTAS_DIFICULTAD[d] + "</small></label>").join("");
+  const nota = document.getElementById("notaDificultad");
+  nota.textContent = datos.dificultadNueva
+    ? "Cuenta desde mañana: hoy ya habías empezado la misión."
+    : "Cambia qué versión de cada ejercicio te toca (en Fácil, sin saltos). No cambia tus PL ni tu rango.";
+}
+
+function cambiarDificultad(valor) {
+  if (!DIFICULTADES.includes(valor)) return;
+  const empezada = registroDeHoy().tareas.some(Boolean);
+  delete datos.dificultadNueva;
+  if (empezada && valor !== dificultad()) {
+    datos.dificultadNueva = { valor: valor, desde: sumarDias(hoy(), 1) };
+  } else {
+    datos.dificultad = valor;
+  }
+  guardar();
+  sonar("click");
+  pintarDificultad();
+}
+
+document.getElementById("botonesDificultad").addEventListener("change", function (evento) {
+  cambiarDificultad(evento.target.value);
+});
+
+// Si fallas 2 días seguidos y no estás en Fácil: una pista suave
+function pintarPistaDificultad() {
+  const caja = document.getElementById("pistaDificultad");
+  const fallado = d => datos.dias[d] !== undefined && datos.dias[d].resultado === "fallado";
+  const mostrar = dificultad() !== "facil" && !datos.dificultadNueva &&
+    fallado(sumarDias(hoy(), -1)) && fallado(sumarDias(hoy(), -2));
+  caja.innerHTML = mostrar
+    ? '<p class="pista-dificultad">🌱 ¿Te cuesta? Prueba la dificultad Fácil: mismos PL, ejercicios más sencillos y sin saltos. ' +
+      '<button type="button" class="enlace" id="botonPasarFacil">Pasar a Fácil</button></p>'
+    : "";
+}
+
+document.getElementById("pistaDificultad").addEventListener("click", function (evento) {
+  if (evento.target.id !== "botonPasarFacil") return;
+  cambiarDificultad("facil");
+  avisos.push(registroDeHoy().tareas.some(Boolean) ? "🌱 Dificultad Fácil desde mañana." : "🌱 Dificultad Fácil desde hoy.");
+  mostrarEstado();
+});

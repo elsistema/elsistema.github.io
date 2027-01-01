@@ -157,38 +157,85 @@ const MISIONES = [
 // Ejercicios que van rotando cada día.
 // base: qué cantidad usa (0 empuje, 1 pierna, 2 core/tiempo, 3 movilidad) · f: multiplicador
 // rodillas: versión si tu marca de flexiones es de 3 o menos · suave: versión para mayores de 45 (manda sobre la de rodillas) · Cada lista tiene un largo distinto (6, 7, 5, 4) para que las combinaciones no se repitan
+// 10.39: escalera de versiones según la dificultad (Fácil / Medio / Difícil) y el rango (a partir de Oro y de Diamante, un peldaño más):
+// facil: peldaño 0 (sin saltos, con apoyo) · (el ejercicio tal cual): peldaño 1 · dificil: peldaño 2 · experto: peldaño 3 o más
 const EJERCICIOS = {
   empuje: [
     { nombre: "flexiones", tec: "flexiones", base: 0, f: 1,
-      rodillas: { nombre: "flexiones con las rodillas apoyadas", tec: "rodillas" } },
+      rodillas: { nombre: "flexiones con las rodillas apoyadas", tec: "rodillas" },
+      facil: { nombre: "flexiones inclinadas (manos en una mesa o banco)", tec: "inclinadas", f: 1 },
+      dificil: { nombre: "flexiones con los pies en una silla", tec: "declinadas", f: 0.6 },
+      experto: { nombre: "flexiones arqueras por lado", tec: "arqueras", f: 0.25 } },
     { nombre: "flexiones de tríceps (manos juntas)", tec: "triceps", base: 0, f: 0.6,
-      rodillas: { nombre: "flexiones de tríceps con las rodillas apoyadas" } },
+      rodillas: { nombre: "flexiones de tríceps con las rodillas apoyadas" },
+      facil: { nombre: "flexiones en la pared con las manos juntas", tec: "flexpared", f: 0.9 },
+      dificil: { nombre: "flexiones de tríceps lentas (3 s bajando)", tec: "triceps", f: 0.45 },
+      experto: { nombre: "flexiones de tríceps con los pies en una silla", tec: "declinadas", f: 0.35 } },
     { nombre: "flexiones en pica", tec: "pica", base: 0, f: 0.5,
-      rodillas: { nombre: "flexiones inclinadas (manos en una mesa o banco)", tec: "inclinadas", f: 1 } },
+      rodillas: { nombre: "flexiones inclinadas (manos en una mesa o banco)", tec: "inclinadas", f: 1 },
+      facil: { nombre: "flexiones en la pared", tec: "flexpared", f: 1 },
+      dificil: { nombre: "flexiones en pica con los pies en una silla", tec: "picaalta", f: 0.4 } },
     { nombre: "flexiones abiertas", tec: "abiertas", base: 0, f: 0.9,
-      rodillas: { nombre: "flexiones abiertas con las rodillas apoyadas" } },
+      rodillas: { nombre: "flexiones abiertas con las rodillas apoyadas" },
+      facil: { nombre: "flexiones abiertas en una mesa o banco", tec: "inclinadas", f: 1 },
+      dificil: { nombre: "flexiones abiertas lentas (3 s bajando)", tec: "abiertas", f: 0.6 },
+      experto: { nombre: "flexiones arqueras por lado", tec: "arqueras", f: 0.25 } },
     { nombre: "flexiones lentas (3 s bajando)", tec: "lentas", base: 0, f: 0.5,
-      rodillas: { nombre: "flexiones lentas con las rodillas apoyadas (3 s bajando)" } },
+      rodillas: { nombre: "flexiones lentas con las rodillas apoyadas (3 s bajando)" },
+      facil: { nombre: "flexiones con las rodillas apoyadas", tec: "rodillas", f: 0.45 },
+      dificil: { nombre: "flexiones con los pies en una silla", tec: "declinadas", f: 0.5 },
+      experto: { nombre: "flexiones con los pies en una silla, lentas (3 s bajando)", tec: "declinadas", f: 0.4 } },
     { nombre: "fondos en silla", tec: "fondos", base: 0, f: 0.6,
       rodillas: { nombre: "fondos en silla con las rodillas dobladas", tec: "fondosfacil" },
-      suave: { nombre: "flexiones inclinadas (manos en una mesa o banco)", tec: "inclinadas", f: 1 } }
+      suave: { nombre: "flexiones inclinadas (manos en una mesa o banco)", tec: "inclinadas", f: 1 },
+      facil: { nombre: "fondos en silla con las rodillas dobladas", tec: "fondosfacil", f: 0.6 },
+      dificil: { nombre: "fondos en silla lentos (3 s bajando)", tec: "fondos", f: 0.5 },
+      experto: { nombre: "fondos con los pies en otra silla", tec: "fondospies", f: 0.5 } }
   ],
   pierna: [
-    { nombre: "sentadillas", tec: "sentadillas", base: 1, f: 1 },
-    { nombre: "zancadas (total de las dos piernas)", tec: "zancadas", base: 1, f: 0.8 },
-    { nombre: "hip thrust en el suelo", tec: "hipthrust", base: 1, f: 1 },
-    { nombre: "sentadillas sumo", tec: "sumo", base: 1, f: 1 },
+    { nombre: "sentadillas", tec: "sentadillas", base: 1, f: 1,
+      facil: { nombre: "sentadillas a una silla (tocar y subir)", tec: "silla", f: 0.8 },
+      dificil: { nombre: "sentadillas con pausa abajo (2 s)", tec: "sentadillas", f: 0.7 },
+      experto: { nombre: "sentadillas con salto", tec: "sentsalto", f: 0.4 } },
+    { nombre: "zancadas (total de las dos piernas)", tec: "zancadas", base: 1, f: 0.8,
+      facil: { nombre: "subidas a un escalón agarrado a la barandilla (total)", tec: "escalon", f: 0.8 },
+      dificil: { nombre: "zancadas con pausa abajo (total de las dos piernas)", tec: "zancadas", f: 0.7 },
+      experto: { nombre: "zancadas con salto (total)", tec: "zancadasalto", f: 0.4 } },
+    { nombre: "hip thrust en el suelo", tec: "hipthrust", base: 1, f: 1,
+      dificil: { nombre: "hip thrust a una pierna, por pierna", tec: "puente", f: 0.35 },
+      experto: { nombre: "hip thrust a una pierna, lentos (3 s bajando), por pierna", tec: "puente", f: 0.3 } },
+    { nombre: "sentadillas sumo", tec: "sumo", base: 1, f: 1,
+      facil: { nombre: "sentadillas sumo sin bajar mucho", tec: "sumo", f: 0.8 },
+      dificil: { nombre: "sentadillas sumo con pausa abajo (2 s)", tec: "sumo", f: 0.7 } },
     { nombre: "sentadillas búlgaras por pierna (pie atrás en una silla)", tec: "bulgara", base: 1, f: 0.25,
-      suave: { nombre: "sentadillas a una silla (tocar y subir)", tec: "silla", f: 1 } },
-    { nombre: "zancadas hacia atrás (total de las dos piernas)", tec: "zancadasatras", base: 1, f: 0.8 },
-    { nombre: "de sentadilla en la pared (aguantando)", tec: "pared", base: 2, f: 0.75 }
+      suave: { nombre: "sentadillas a una silla (tocar y subir)", tec: "silla", f: 1 },
+      facil: { nombre: "sentadillas a una silla (tocar y subir)", tec: "silla", f: 0.8 },
+      dificil: { nombre: "sentadillas búlgaras lentas por pierna (3 s bajando)", tec: "bulgara", f: 0.22 },
+      experto: { nombre: "sentadillas a una pierna agarrado a una puerta, por pierna", tec: "pistol", f: 0.08 } },
+    { nombre: "zancadas hacia atrás (total de las dos piernas)", tec: "zancadasatras", base: 1, f: 0.8,
+      facil: { nombre: "sentadillas a una silla (tocar y subir)", tec: "silla", f: 0.8 },
+      dificil: { nombre: "zancadas hacia atrás con pausa abajo (total)", tec: "zancadasatras", f: 0.7 },
+      experto: { nombre: "zancadas hacia atrás lentas (3 s bajando, total)", tec: "zancadasatras", f: 0.6 } },
+    { nombre: "de sentadilla en la pared (aguantando)", tec: "pared", base: 2, f: 0.75,
+      facil: { nombre: "de sentadilla en la pared sin bajar mucho", tec: "pared", f: 0.6 },
+      dificil: { nombre: "de sentadilla en la pared con los muslos paralelos al suelo", tec: "pared", f: 0.9 } }
   ],
   core: [
-    { nombre: "de plancha", tec: "plancha", base: 2, f: 1 },
-    { nombre: "de hollow hold (barquito)", tec: "hollow", base: 2, f: 0.5 },
-    { nombre: "de plancha lateral por lado", tec: "lateral", base: 2, f: 0.5 },
-    { nombre: "de superman (tumbado boca abajo)", tec: "superman", base: 2, f: 0.75 },
-    { nombre: "de bicho muerto (dead bug), alternando lento", tec: "deadbug", base: 2, f: 1 }
+    { nombre: "de plancha", tec: "plancha", base: 2, f: 1,
+      facil: { nombre: "de plancha con las rodillas apoyadas", tec: "planchar", f: 0.75 },
+      dificil: { nombre: "de plancha levantando un pie, alternando", tec: "planchapie", f: 0.8 } },
+    { nombre: "de hollow hold (barquito)", tec: "hollow", base: 2, f: 0.5,
+      facil: { nombre: "de barquito con las rodillas dobladas", tec: "hollowfacil", f: 0.5 },
+      dificil: { nombre: "de hollow hold (barquito) con los brazos por encima de la cabeza", tec: "hollow", f: 0.6 } },
+    { nombre: "de plancha lateral por lado", tec: "lateral", base: 2, f: 0.5,
+      facil: { nombre: "de plancha lateral con las rodillas apoyadas por lado", tec: "lateralrod", f: 0.5 },
+      dificil: { nombre: "de plancha lateral por lado, brazo de arriba estirado al techo", tec: "lateral", f: 0.6 } },
+    { nombre: "de superman (tumbado boca abajo)", tec: "superman", base: 2, f: 0.75,
+      facil: { nombre: "de bird-dog (a cuatro patas, brazo y pierna contrarios), alternando", tec: "birddog", f: 1 },
+      dificil: { nombre: "de superman con balanceo", tec: "superman", f: 0.75 } },
+    { nombre: "de bicho muerto (dead bug), alternando lento", tec: "deadbug", base: 2, f: 1,
+      facil: { nombre: "de bird-dog (a cuatro patas, brazo y pierna contrarios), alternando", tec: "birddog", f: 1 },
+      dificil: { nombre: "de bicho muerto (dead bug) con pausa de 2 s en cada lado", tec: "deadbug", f: 1 } }
   ],
   movilidad: [
     { nombre: "de movilidad de cadera e isquios", tec: "movcadera", base: 3, f: 1 },
@@ -198,38 +245,70 @@ const EJERCICIOS = {
   ]
 };
 
+// Desde Oro: tope por tarea (repeticiones y minutos de core)
+const TOPE_REPETICIONES = 30;
+const TOPE_MINUTOS = 2;
+const TOPE_POR_LADO = 12; // ejercicios «por pierna» o «por lado»
+// Topes fijos por ejercicio (en repeticiones o, para el barquito, en minutos)
+const TOPES_SEGURIDAD = { picaalta: 20, fondospies: 20, hollow: 1 };
+
+// Ejercicios con salto: nunca salen en «Fácil»
+const TECNICAS_CON_SALTO = ["sentsalto", "rana", "zancadasalto", "burpees", "jacks"];
+
 // Las chicas hacen el 60 % en los ejercicios de brazos (base 0), según la proporción de las tablas de flexiones
 const FACTOR_EMPUJE_MUJER = 0.6;
 
 // Tarea extra según tu punto débil (el stat más bajo)
 const EXTRAS = {
   fuerza: [
-    { nombre: "zancadas por pierna", tec: "zancadas", base: 1, f: 0.35 },
+    { nombre: "zancadas por pierna", tec: "zancadas", base: 1, f: 0.35,
+      facil: { nombre: "sentadillas a una silla (tocar y subir)", tec: "silla", f: 0.5 },
+      dificil: { nombre: "zancadas con pausa abajo, por pierna", tec: "zancadas", f: 0.3 } },
     { nombre: "sentadillas búlgaras por pierna", tec: "bulgara", base: 1, f: 0.25,
-      suave: { nombre: "sentadillas a una silla (tocar y subir)", tec: "silla", f: 0.5 } },
-    { nombre: "hip thrust a una pierna, por pierna", tec: "puente", base: 1, f: 0.25 }
+      suave: { nombre: "sentadillas a una silla (tocar y subir)", tec: "silla", f: 0.5 },
+      facil: { nombre: "sentadillas a una silla (tocar y subir)", tec: "silla", f: 0.5 },
+      dificil: { nombre: "sentadillas búlgaras lentas por pierna (3 s bajando)", tec: "bulgara", f: 0.22 } },
+    { nombre: "hip thrust a una pierna, por pierna", tec: "puente", base: 1, f: 0.25,
+      facil: { nombre: "hip thrust en el suelo", tec: "hipthrust", f: 0.5 },
+      dificil: { nombre: "hip thrust a una pierna, lentos (3 s bajando), por pierna", tec: "puente", f: 0.25 } }
   ],
   control: [
-    { nombre: "de hollow hold (barquito)", tec: "hollow", base: 2, f: 0.5 },
+    { nombre: "de hollow hold (barquito)", tec: "hollow", base: 2, f: 0.5,
+      facil: { nombre: "de barquito con las rodillas dobladas", tec: "hollowfacil", f: 0.5 },
+      dificil: { nombre: "de hollow hold (barquito) con los brazos por encima de la cabeza", tec: "hollow", f: 0.6 } },
     { nombre: "flexiones en pica", tec: "pica", base: 0, f: 0.4,
-      rodillas: { nombre: "flexiones inclinadas (manos en una mesa o banco)", tec: "inclinadas", f: 0.8 } },
+      rodillas: { nombre: "flexiones inclinadas (manos en una mesa o banco)", tec: "inclinadas", f: 0.8 },
+      facil: { nombre: "flexiones en la pared", tec: "flexpared", f: 0.8 },
+      dificil: { nombre: "flexiones en pica con los pies en una silla", tec: "picaalta", f: 0.35 } },
     { nombre: "toques de hombro en plancha", tec: "toques", base: 0, f: 0.8,
-      rodillas: { nombre: "toques de hombro con las rodillas apoyadas", tec: "toques" } }
+      rodillas: { nombre: "toques de hombro con las rodillas apoyadas", tec: "toques" },
+      facil: { nombre: "toques de hombro con las rodillas apoyadas", tec: "toques", f: 0.8 },
+      dificil: { nombre: "toques de hombro en plancha, lentos (2 s cada uno)", tec: "toques", f: 0.6 } }
   ],
   resistencia: [
     { nombre: "burpees", tec: "burpees", base: 0, f: 0.75,
-      suave: { nombre: "burpees suaves (sin salto ni flexión)", tec: "burpeesuave", f: 0.75 } },
-    { nombre: "mountain climbers", tec: "climbers", base: 1, f: 1 },
+      suave: { nombre: "burpees suaves (sin salto ni flexión)", tec: "burpeesuave", f: 0.75 },
+      facil: { nombre: "burpees suaves (sin salto ni flexión)", tec: "burpeesuave", f: 0.75 },
+      dificil: { nombre: "burpees con flexión", tec: "burpees", f: 0.6 } },
+    { nombre: "mountain climbers", tec: "climbers", base: 1, f: 1,
+      facil: { nombre: "pasos de marcha rápida en el sitio (total)", tec: "marcha", f: 2 },
+      dificil: { nombre: "mountain climbers cruzados (rodilla al codo contrario)", tec: "climbers", f: 0.8 } },
     { nombre: "jumping jacks", tec: "jacks", base: 1, f: 1.5,
-      suave: { nombre: "jumping jacks sin salto (paso a un lado)", tec: "jackssuave", f: 1.5 } }
+      suave: { nombre: "jumping jacks sin salto (paso a un lado)", tec: "jackssuave", f: 1.5 },
+      facil: { nombre: "jumping jacks sin salto (paso a un lado)", tec: "jackssuave", f: 1.5 },
+      dificil: { nombre: "jumping jacks rápidos", tec: "jacks", f: 2 } }
   ],
   potencia: [
     { nombre: "sentadillas con salto", tec: "sentsalto", base: 1, f: 0.35,
-      suave: { nombre: "levantarse rápido de una silla", tec: "sillarapida", f: 0.35 } },
+      suave: { nombre: "levantarse rápido de una silla", tec: "sillarapida", f: 0.35 },
+      facil: { nombre: "levantarse rápido de una silla", tec: "sillarapida", f: 0.35 },
+      dificil: { nombre: "sentadillas con salto, aterrizando suave y con pausa abajo", tec: "sentsalto", f: 0.3 } },
     { nombre: "saltos de rana", tec: "rana", base: 1, f: 0.2,
-      suave: { nombre: "sentadillas rápidas (sube lo más rápido que puedas)", tec: "rapidas", f: 0.35 } },
+      suave: { nombre: "sentadillas rápidas (sube lo más rápido que puedas)", tec: "rapidas", f: 0.35 },
+      facil: { nombre: "sentadillas rápidas (sube lo más rápido que puedas)", tec: "rapidas", f: 0.35 } },
     { nombre: "zancadas con salto (total)", tec: "zancadasalto", base: 1, f: 0.3,
-      suave: { nombre: "subidas rápidas a un escalón (total)", tec: "escalon", f: 0.5 } }
+      suave: { nombre: "subidas controladas a un escalón, agarrado (total)", tec: "escalon", f: 0.5 },
+      facil: { nombre: "subidas controladas a un escalón, agarrado (total)", tec: "escalon", f: 0.5 } }
   ],
   movilidad: [
     { nombre: "extra de estiramientos de isquios", tec: "isquios", base: 3, f: 0.5 },
@@ -459,6 +538,18 @@ const TECNICA = {
   deadbug: { titulo: "Bicho muerto (dead bug)", texto: "1. Tumbado boca arriba, brazos estirados hacia el techo y rodillas dobladas a 90° en el aire.\n2. Pega la zona lumbar al suelo apretando el abdomen.\n3. Estira despacio un brazo hacia atrás y la pierna contraria hacia delante, sin tocar el suelo. Vuelve y cambia de lado.\n❌ Que la zona lumbar se despegue del suelo." },
   sillarapida: { titulo: "Levantarse rápido de una silla", texto: "1. Sentado en una silla estable (contra la pared), pies a la anchura de las caderas y brazos cruzados en el pecho.\n2. Levántate lo más rápido que puedas hasta quedar de pie del todo.\n3. Siéntate despacio y controlado. Cada vez que te levantas cuenta 1." },
   jackssuave: { titulo: "Jumping jacks sin salto", texto: "En vez de saltar, abre un pie hacia un lado mientras subes los brazos por encima de la cabeza, y vuelve. Luego con el otro pie. Ritmo constante." },
+  flexpared: { titulo: "Flexiones en la pared", texto: "1. De pie frente a una pared, a un paso largo de ella.\n2. Apoya las manos en la pared a la altura del pecho, algo más abiertas que los hombros.\n3. Con el cuerpo recto, dobla los codos y acerca el pecho a la pared.\n4. Empuja hasta estirar los brazos.\n💡 Cuanto más lejos pongas los pies, más difícil." },
+  declinadas: { titulo: "Flexiones con los pies en una silla", texto: "1. Pon los pies encima de una silla estable (contra la pared) y las manos en el suelo, algo más abiertas que los hombros.\n2. Cuerpo recto de la cabeza a los talones.\n3. Baja hasta que el pecho quede a un puño del suelo y sube.\n❌ Que la cadera se caiga." },
+  arqueras: { titulo: "Flexiones arqueras", texto: "1. Posición de flexión con las manos muy abiertas.\n2. Baja hacia una mano doblando ese brazo, mientras el otro se queda estirado hacia un lado.\n3. Sube y repite hacia el otro lado. Cada lado cuenta 1.\n💡 Más fácil: con las rodillas apoyadas." },
+  picaalta: { titulo: "Flexiones en pica con los pies en una silla", texto: "1. Pies encima de una silla estable y manos en el suelo, con la cadera muy alta: el cuerpo forma una V invertida.\n2. Dobla los codos y baja la cabeza hacia el suelo, por delante de las manos.\n3. Empuja hasta estirar los brazos.\nTrabaja mucho los hombros. ❌ Bajar sin control." },
+  fondospies: { titulo: "Fondos con los pies en otra silla", texto: "1. Manos en el borde de una silla estable (contra la pared) y los talones encima de otra silla, piernas estiradas.\n2. Baja hasta que los codos formen 90°.\n3. Sube hasta estirar los brazos.\n❌ Bajar demasiado o con los hombros hacia delante." },
+  pistol: { titulo: "Sentadilla a una pierna agarrado", texto: "1. De pie junto a una puerta abierta o un marco, agárrate con una o dos manos.\n2. Levanta una pierna estirada hacia delante.\n3. Baja despacio sobre la otra pierna, llevando la cadera atrás, todo lo que puedas controlar.\n4. Sube ayudándote lo justo con los brazos.\n❌ Que la rodilla se vaya hacia dentro." },
+  marcha: { titulo: "Marcha rápida en el sitio", texto: "Camina en el sitio subiendo las rodillas hasta la altura de la cadera y moviendo los brazos. Ritmo rápido, sin saltar. Cada paso cuenta 1.\n💡 Sin impacto: no molesta a los vecinos." },
+  birddog: { titulo: "Bird-dog", texto: "1. A cuatro patas: manos debajo de los hombros y rodillas debajo de la cadera.\n2. Estira a la vez un brazo hacia delante y la pierna contraria hacia atrás, hasta que queden en línea con la espalda.\n3. Aguanta 2 segundos, vuelve y cambia de lado.\n❌ Arquear la zona lumbar o girar la cadera." },
+  planchar: { titulo: "Plancha con las rodillas apoyadas", texto: "1. Apóyate en los antebrazos (codos debajo de los hombros) y en las rodillas.\n2. Cuerpo recto de la cabeza a las rodillas: no dobles la cadera.\n3. Aprieta el abdomen y aguanta mirando al suelo.\n💡 Cuando te resulte fácil, pasa a la plancha normal." },
+  hollowfacil: { titulo: "Barquito fácil", texto: "1. Tumbado boca arriba, pega la zona lumbar al suelo apretando el abdomen.\n2. Levanta las rodillas dobladas, los hombros y los brazos, estirados junto al cuerpo.\n3. Aguanta sin que la zona lumbar se despegue." },
+  lateralrod: { titulo: "Plancha lateral con las rodillas apoyadas", texto: "Túmbate de lado con las rodillas dobladas hacia atrás. Apóyate en un antebrazo (codo debajo del hombro) y en la rodilla, y sube la cadera hasta que el cuerpo quede recto de la cabeza a las rodillas. Aguanta y cambia de lado." },
+  planchapie: { titulo: "Plancha levantando un pie", texto: "En plancha sobre los antebrazos, levanta un pie unos centímetros sin mover la cadera, aguanta 2 segundos y cambia de pie. Sigue alternando todo el tiempo.\n❌ Girar o subir la cadera." },
   isquios: { titulo: "Estiramiento de isquios", texto: "Sentado en el suelo con una pierna estirada y la otra doblada, lleva el pecho hacia la rodilla estirada con la espalda recta, hasta notar tirantez detrás del muslo. 30 s por pierna, varias veces. Sin rebotes." }
 };
 
